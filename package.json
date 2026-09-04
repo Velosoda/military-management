@@ -1,0 +1,36 @@
+{
+  "name": "military-management",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.11.0 <25",
+    "pnpm": ">=9.0.0 <10"
+  },
+  "scripts": {
+    "bootstrap": "node ./scripts/bootstrap.mjs",
+    "doctor": "node ./scripts/doctor.mjs",
+    "lint": "eslint . --ext .ts,.tsx,.js,.mjs --max-warnings 0",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "check": "pnpm run lint && pnpm run typecheck && pnpm run test",
+    "dev": "pnpm -r --if-present --workspace-concurrency=1 dev",
+    "build": "pnpm -r --if-present build",
+    "db:migrate": "node ./scripts/db.mjs migrate",
+    "db:reset": "node ./scripts/db.mjs reset",
+    "db:status": "node ./scripts/db.mjs status",
+    "db:bootstrap": "node ./scripts/db.mjs bootstrap"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@typescript-eslint/eslint-plugin": "^8.16.0",
+    "@typescript-eslint/parser": "^8.16.0",
+    "@vitest/coverage-v8": "^2.1.8",
+    "eslint": "^9.16.0",
+    "prettier": "^3.4.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

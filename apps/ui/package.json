@@ -1,0 +1,10 @@
+{
+  "name": "@military-management/ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "echo \"UI shell is reserved for ENV-02; this package is a bootstrap boundary.\"",
+    "build": "echo \"UI shell is reserved for ENV-02; this package is a bootstrap boundary.\""
+  }
+}

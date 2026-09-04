@@ -1,0 +1,9 @@
+{
+  "name": "@military-management/persistence",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "echo \"Persistence package reserved for later milestones.\""
+  }
+}

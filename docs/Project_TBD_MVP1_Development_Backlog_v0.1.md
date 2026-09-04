@@ -1,8 +1,15 @@
-# PROJECT [TBD] — MVP1 DEVELOPMENT BACKLOG
+# Military Management — MVP1 DEVELOPMENT BACKLOG
 
 **Version:** 0.1  
 **Purpose:** Studio-quality implementation backlog derived from Game Design Document v0.1 and Software Design Document v0.1.  
 **Primary workflow:** Epic → Story → Task/Ticket. Each Task/Ticket is intended to be one movable Kanban card / Post-it.
+
+## Completed bootstrap tickets
+
+- [x] ENV-01-T01 — Initialize pnpm workspace and package manifests
+- [x] ENV-01-T02 — Add Node/pnpm version enforcement
+- [x] ENV-01-T03 — Create initial repository folder/package boundaries
+- [x] ENV-01-T04 — Create root developer README
 
 ## Backlog Operating Rules
 
