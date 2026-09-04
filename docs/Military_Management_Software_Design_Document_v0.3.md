@@ -2,11 +2,13 @@
 
 **SOFTWARE DESIGN DOCUMENT**
 
-Version 0.1 — MVP1 Architecture / Development Handoff
+Version 0.3 — MVP1 Architecture / Operational Grid Revision
 
 *Offline Desktop Military Management Simulation*
 
 Companion source: Game Design Document v0.1
+
+**Revision 0.3:** Retains the v0.2 engineering foundation and adds the locked small operational grid, cell-level formation location, route-aware movement Orders, proximity-based engagements, simplified Operation workspace, and MVP1 friendly-fire support boundary.
 
 # 0. Purpose, Audience, and Authority
 
@@ -27,13 +29,13 @@ MVP1 contains one small fictional conflict between a player nation and an enemy 
 | **Included**     | **MVP1 Requirement**                                                                                                      |
 |------------------|---------------------------------------------------------------------------------------------------------------------------|
 | Desktop delivery | Native-feeling Windows desktop game window; no external browser and no hosted service required.                           |
-| World            | 2 countries; approximately 3–5 strategically useful regions plus sectors/targets sufficient for a border conflict.        |
+| World            | 2 countries; approximately 3–5 strategically useful regions; each relevant Sector may contain a small operational grid.   |
 | Time             | Unlimited Command Phase; Advance Day simulates the next 24 hours.                                                         |
 | Personnel        | Hundreds to low-thousands of persistent service members.                                                                  |
 | Hierarchy        | Squad → Platoon → Company → Battalion; optional Brigade/Task Force container if operations require it.                    |
 | Government       | One leader; one active measurable Directive at a time.                                                                    |
-| Operations       | Persistent Operation Plan containing Orders/Projects, dependencies, history, reports, and emergency insertions.           |
-| Combat           | Small-arms ground combat with actual participating squads; no required air/heavy support for first combat prototype.      |
+| Operations       | Persistent objective/workspace with current simple Orders, optional routes, commander, decision points, reports/history.  |
+| Combat           | Adjacent localized squad contacts and same-cell serious engagements using actual subordinate squads/personnel.            |
 | Logistics        | Depots/bases, local unit inventory, shipment/transit, consumption, resupply.                                              |
 | Procurement      | Persistent suppliers with HQ regions, stock, fixed price, production rate, max stock, FIFO Work Orders, partial shipment. |
 | Information      | Truth/knowledge/presentation separation; MVP1 may initially mirror truth into perfect knowledge.                          |
@@ -47,23 +49,44 @@ Dynamic company finances/R&D/factory investment, market supply-demand pricing, d
 
 # 2. Recommended Technology Baseline
 
-| **Layer**         | **Baseline / Planned Stack**                                                             | **Rationale**                                                                                                                    |
-|-------------------|------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------|
-| Desktop shell     | Tauri                                                                                   | Produces a normal desktop application window while hosting a web UI; keeps offline/local architecture explicit.                  |
-| Frontend app      | React + TypeScript + Vite                                                                | Strong fit for data-heavy management screens, typing, fast local development, and modular UI composition.                       |
-| UI styling        | Tailwind CSS v4 + shadcn/ui + base UI primitives + Lucide React                        | Provides a rapid, consistent design system for tables, forms, navigation, iconography, and presentational polish.               |
-| State management  | React local state by default; Zustand where shared UI state is justified               | Keeps UI logic simple while allowing a small shared state layer for cross-screen or cross-panel coordination.                   |
-| Forms             | React Hook Form + Zod                                                                   | Ideal for validation-heavy management forms, command inputs, and domain-specific form rules.                                     |
-| Data grids        | TanStack Table v9                                                                       | Well suited to roster, logistics, procurement, and operational data tables.                                                     |
-| Map / visuals     | React + SVG for map layers; Recharts for charts and reports                            | Keeps strategic map rendering deterministic and lightweight while covering dashboards and operational summaries.                 |
-| Simulation/domain | TypeScript                                                                              | Minimizes MVP language/context switching; adequate for state-transition/probability simulation. Profile before introducing Rust. |
-| Persistence       | SQLite + repository abstraction                                                          | Single-player local relational state, transactions, indexing, migrations, portable campaign saves.                               |
-| DB access         | Typed repository/data-access layer; exact SQLite driver/query layer TBD during bootstrap | UI and domain logic must not scatter raw SQL throughout the application.                                                         |
-| Testing           | Vitest + React Testing Library + Playwright + fast-check                                | Covers unit/integration, UI behavior, end-to-end smoke flows, and property-style determinism checks.                           |
-| Package mgmt      | pnpm                                                                                    | Explicit workspace tooling and lockfile discipline for a multi-package TypeScript desktop game repo.                             |
-| Code quality      | ESLint + Prettier + TypeScript strict mode                                              | Keeps code quality, formatting, and typing consistent with a multi-engineer project using deterministic simulation rules.       |
+The following stack is the approved MVP1 baseline. Overlapping framework/library substitutions require an explicit architecture decision and SDD update; coding agents must not drift the stack opportunistically.
 
-The stack above is the planned implementation baseline for MVP1. Exact driver/query-layer plumbing for SQLite remains TBD during repository bootstrap, but the architectural role and dependency direction are fixed: UI/Desktop → Application → Domain; persistence implements interfaces consumed by application/domain code.
+| **Concern**              | **Approved baseline**                      | **Role / constraint**                                                                                 |
+|--------------------------|--------------------------------------------|-------------------------------------------------------------------------------------------------------|
+| Desktop shell            | Tauri                                      | Canonical desktop runtime and manual development environment.                                         |
+| Frontend                 | React + TypeScript + Vite                  | Data-heavy UI rendered inside the Tauri WebView; Vite provides HMR in development.                    |
+| Styling                  | Tailwind CSS v4                            | Utility layer driven by semantic design tokens, not arbitrary per-screen colors.                      |
+| UI components            | shadcn/ui using Base UI primitives         | Open-code component source lives in-repo and may be customized.                                       |
+| Icons                    | Lucide React                               | Default icon family.                                                                                  |
+| Shared UI state          | Zustand                                    | Use only for justified cross-screen/UI interaction state; do not mirror authoritative campaign state. |
+| Forms / validation       | React Hook Form + Zod                      | Form state and typed validation.                                                                      |
+| Data grids               | TanStack Table v9                          | Headless foundation for personnel, logistics, procurement, history, and other dense tables.           |
+| Strategic map            | React + SVG                                | MVP fictional map; do not introduce GIS/map frameworks until requirements justify them.               |
+| Charts                   | Recharts                                   | Supporting trend and summary charts; not authoritative state.                                         |
+| Simulation/domain        | TypeScript                                 | Domain and simulation remain framework-agnostic. Profile before introducing Rust.                     |
+| Persistence              | SQLite                                     | Local relational campaign state with migrations and transactions.                                     |
+| DB access                | Typed repository/data-access layer         | React components must not query or mutate SQLite directly.                                            |
+| Unit/integration tests   | Vitest + React Testing Library             | Fast domain, application, component, and SQLite-backed testing.                                       |
+| E2E tests                | Playwright                                 | Automates representative player workflows and captures traces/screenshots on failure.                 |
+| Property/invariant tests | fast-check                                 | Property-based validation for invariants and state-machine behavior where valuable.                   |
+| Package manager          | pnpm                                       | Workspace/monorepo package management and stable root commands.                                       |
+| Code quality             | ESLint + Prettier + TypeScript strict mode | Required local/CI quality gates.                                                                      |
+
+## 2.1 Frontend Design-System Rules
+
+The intended presentation is military staff software + operations map + intelligence briefing + Football Manager information density. Avoid both a generic SaaS dashboard and a shooter HUD.
+
+Use semantic tokens such as `--background`, `--panel`, `--panel-raised`, `--border`, `--text`, `--muted`, `--danger`, `--warning`, `--success`, `--intel-unknown`, and `--intel-confirmed`. Do not scatter arbitrary Tailwind palette classes across product screens when a semantic token should exist.
+
+Low-level primitives belong under `components/ui/`. Reusable game-specific presentation belongs under `components/game/` (for example DataTable, StatBar, ReadinessIndicator, UnitBadge, IntelConfidence, FormationTree, OrderStatus, OperationTimeline, ReportCard, and SectorSummary). Product screens compose those layers instead of inventing new one-off UI patterns.
+
+## 2.2 Frontend State Rule
+
+Authoritative campaign state remains in the application/domain/persistence stack. Zustand is reserved for UI/application interaction state such as selected entities, sidebar state, open panels, table preferences, and Simulation Lab controls. Do not copy the campaign database into a frontend store. Redux is not part of the approved stack.
+
+## 2.3 Dependency Governance
+
+Do not introduce a new framework or library that overlaps an approved dependency without an explicit architecture decision. A new dependency must solve a concrete requirement not reasonably served by the approved stack and must document its role, ownership, and removal risk.
 
 ## Desktop Packaging Constraint
 
@@ -142,17 +165,18 @@ React may request commands and read models; it must not directly implement simul
 | Campaign               | Seed, current date/day, schema/game version, countries, active wars, global metadata.                               |
 | Country                | Government, military ownership, procurement funds, relations/threat fields needed by MVP1.                          |
 | Region                 | Political owner, sectors/targets, connections, supplier HQ presence.                                                |
-| Sector                 | Terrain, presence, strategic targets, defensive preparation; control is derived.                                    |
+| Sector                 | Owns a small operational grid plus sector-level metadata/connections; control remains derived.                      |
+| OperationalCell        | Stable cell identity/coordinate, terrain/features, targets/infrastructure references, defensive preparation.        |
 | Person                 | Identity, career, status, skills/tendencies, health, experience, history references.                                |
-| Formation              | Type, parent/children, leader, members/subformations, location, readiness inputs, local inventory.                  |
+| Formation              | Type, hierarchy, leader/members, Sector + OperationalCell location where maneuver-relevant, readiness, inventory.   |
 | Company                | Identity, HQ region, product lines; future financial fields reserved but not simulated in MVP1.                     |
 | ProductLine            | Item type, unit price, on-hand, max stock, production quantity/interval, production progress.                       |
 | WorkOrder              | Customer, product line, original quantity, remaining, ready/reserved, queue sequence, destination/shipment history. |
 | Inventory              | Owner/location, item quantities/condition/compatibility.                                                            |
 | Shipment               | Source, destination, cargo, departure, ETA/progress, status, commercial/military type.                              |
 | Directive              | Government objective, reason, urgency, completion predicate/status.                                                 |
-| Operation              | Objective, commander, assigned scope/resources, status, plan/history.                                               |
-| Order                  | Action, target, formations/resources, dependencies, parameters, status, timestamps.                                 |
+| Operation              | Objective, commander, assigned scope/resources, current Orders, decision state, reports/history.                    |
+| Order                  | Actor/formation, simple action, destination/target, optional route, parameters/policy, status, timestamps.          |
 | Project                | Targeted construction/repair effort, resources, progress, status.                                                   |
 | Engagement             | Participating squads, sector, tick state, effects, start/end/history.                                               |
 | KnowledgeRecord        | Observer/owner, subject, estimate, confidence, observed/updated timestamps.                                         |
@@ -313,21 +337,77 @@ Minimum useful set: identity, age, career track, rank, fitness, combat skill, di
 
 Training is a timed domain process that consumes facility capacity and creates skill/status changes. Completion applies pass/fail rules and routes graduates to compatible vacancies or replacement pools.
 
-# 12. Operation Plan and Command Model
+# 12. Operational Grid, Orders, and Command Model
 
-Operation is the primary player-authored wartime planning aggregate. It owns plan ordering/dependencies and references assigned formations/resources. It does not autonomously invent strategic objectives.
+## Operational Grid
 
-- Plan items retain chronological history even when failed/cancelled.
+Each operationally modeled Sector owns a small grid, initially approximately 5×5 or 6×6 for MVP1 scenarios. `OperationalCell` is the lowest authoritative geographic unit. Do not introduce authoritative sub-cell coordinates.
 
-- Future Orders may reference planned resources without hard-locking them until reservation/activation.
+The grid is authoritative Truth. Terrain/features, infrastructure/targets, defensive preparation, and true maneuver-relevant formation locations are persisted or deterministically scenario-generated before observation. Knowledge records may reveal, hide, estimate, or stale those facts independently.
 
-- Commander is a Person/Officer ID with a command-role assignment.
+MVP1 should first ship a handcrafted reference grid/scenario. General procedural operational-grid generation is not a prerequisite for the vertical slice.
 
-- Commander recommendations are generated from knowledge + officer stats + operation state.
+### Suggested authoritative relationships
 
-- Emergency Orders are created by a CommanderService with authority reason, linked triggering event, and emergency flag, then inserted into the plan.
+- `Sector` → ordered set of `OperationalCell`.
+- `OperationalCell` → terrain/features and target/infrastructure references.
+- maneuver-relevant `Formation` → `sector_id` + `cell_id`.
+- `OrderRoute` → ordered cell IDs associated with a movement-related Order.
+- knowledge/observation records → subjects that may include cells, features, targets, routes, defenses, or formations.
 
-- Player may accept/continue, modify, supersede, or cancel an emergency action on the next Command Phase.
+Coordinates are suitable stable presentation/topology identifiers, not meters.
+
+## Order Domain
+
+Operational Orders should remain deliberately small. MVP1 core verbs are `Move`, `Recon`, `Attack`, `Hold`, `Withdraw`, and `Support`. Institutional/logistics actions may use separate command/order types.
+
+A movement-related Order contains:
+
+- responsible formation;
+- destination cell/target;
+- optional ordered route of valid neighboring cells;
+- engagement policy / small execution parameters;
+- source of route selection (`player` or `commander`) where useful for history/debugging.
+
+If no explicit route is supplied, a commander routing service selects/proposes a route using the actor's Knowledge. MVP1 routing may use deterministic shortest/weighted-path logic over valid neighboring cells with terrain movement cost and known-enemy-risk weighting. It must not inspect hidden enemy Truth.
+
+The player may override the proposed route before commitment. Once active, movement follows the route until completed, stalled, blocked, interrupted, cancelled, or changed by permitted emergency behavior.
+
+## Operation Aggregate
+
+Operation remains the player-authored wartime aggregate, but MVP1 should not require a large rigid dependency graph. It owns/references:
+
+- objective;
+- real officer commander;
+- assigned forces/resources;
+- current/planned Orders;
+- optional future intent/dependencies;
+- reports;
+- decision-point state;
+- historical Order/outcome records.
+
+The primary execution loop is `Situation → Orders → Commit → AdvanceDay → Outcome/Report → Decision → Revised Orders`.
+
+Completed/failed/cancelled Orders remain historically visible. Existing Order state-machine concepts remain valid; dependency support should be simple and optional rather than the dominant player interaction.
+
+## Decision Points
+
+A Decision Point is derived from meaningful events that materially affect operational assumptions or require higher-command choice. Candidate triggers include consequential Order completion/failure, important recon discovery, unexpected contact, major casualty/readiness threshold, blocked route, stalled attack, supply crisis, target/control change, commander request/recommendation, and Emergency Order.
+
+Do not pause/interrupt for every minor adjacent skirmish. Decision significance should be configurable/testable. The Operation read model should surface the event, affected Orders/formations, commander assessment/recommendation, and available player actions.
+
+## Commander Authority
+
+Commanders:
+
+- select routes when the player delegates routing;
+- execute tactical/local decisions beneath the Order abstraction;
+- report meaningful developments;
+- request/recommend changes;
+- use only their available Knowledge;
+- may create narrow Emergency Orders under existing authority rules.
+
+Commander competence affects route choice quality, assessment, reporting, anticipation, coordination, and emergency judgment rather than applying a generic combat multiplier.
 
 # 13. Advance Day Simulation Pipeline
 
@@ -364,47 +444,47 @@ Exact sub-day combat tick size remains prototype-configurable. The player-facing
 
 - Changing formula versions may intentionally change results; regression tests pin behavior to a declared simulation version.
 
-# 14. Small-Arms Combat Prototype
+# 14. Proximity and Small-Arms Combat Prototype
 
-The first combat model resolves actual participating squads without tactical pathfinding. It prioritizes plausible relationships and testability over final realism.
+The combat prototype uses the operational grid to determine interaction scale while continuing to resolve actual subordinate squads/personnel beneath the maneuver abstraction.
 
-## Inputs
+## Proximity Rules
 
-- Active soldiers and weapon availability.
+- **Separated cells:** no routine direct small-arms engagement. Eligible long-range support/recon may act according to capability rules.
+- **Adjacent hostile cells:** generate bounded localized-contact opportunities. Select small actual subordinate elements (normally squads; occasionally larger as tuning allows) for patrol/skirmish outcomes. Adjacency is not continuous company-scale combat.
+- **Same contested cell:** enables serious formation-scale engagement. Select a materially larger set of eligible subordinate squads from the formations contesting the cell.
 
-- Combat skill/training and experience.
+Orders, engagement policy, detection/knowledge, terrain, readiness and RNG affect whether contact occurs/escalates. Same-cell occupancy is not permission for the UI to position squads tactically.
 
-- Cohesion and current suppression.
+## Support Eligibility
 
-- Leadership.
+For MVP1, an indirect artillery/air strike target cell is ineligible when friendly ground forces occupy that cell. This is a simple hard friendly-fire boundary.
 
-- Ammo availability.
+- `friendly_ground_present(target_cell) == true` → normal indirect/air strike command rejected/unavailable.
+- Direct attached/assigned ground support such as tanks may participate in same-cell engagement.
+- Danger Close is a future rule and must not be silently implemented as an MVP1 probability.
+- Sophisticated air warfare remains deferred; artillery support is optional for the first vertical-slice combat scenario.
 
-- Terrain/cover and defensive preparation.
+## Combat Inputs
 
-- Fatigue/readiness if implemented in MVP1.
+- eligible actual soldiers/squads from participating formations;
+- proximity/contact scale;
+- weapons/ammunition;
+- training/experience;
+- cohesion/suppression;
+- leadership;
+- terrain/cover and defensive preparation;
+- fatigue/readiness where implemented;
+- current Order and engagement policy;
+- eligible direct/support capabilities.
 
-- Current Order/engagement posture.
+## Resolution
 
-## Per Combat Tick
+Use aggregate fire/suppression/casualty resolution and attribute resulting casualties/equipment losses to actual eligible entities. Adjacent skirmish participation/intensity must be bounded below same-cell serious-engagement participation/intensity under equivalent conditions.
 
-8.  Select eligible participating squads based on sector, current engagement, activity, and availability.
+Outputs include suppression/cohesion change, casualties, ammunition consumption, equipment damage, halted movement, withdrawal, Order stall/failure, cell occupancy changes, and meaningful events/reports.
 
-9.  Derive outgoing effective fire from active personnel, weapon capability, skill, cohesion, suppression, ammo, leadership, and bounded RNG.
-
-10. Derive target exposure/protection from cover, terrain, defensive preparation, posture, cohesion/leadership, and bounded RNG.
-
-11. Convert incoming effective fire into two separate probabilistic effects: suppression and casualties.
-
-12. Consume actual compatible ammunition.
-
-13. Attribute aggregate casualty outcomes to actual eligible people/equipment in participating squads.
-
-14. Update cohesion/resolve/suppression and evaluate behavior: fighting, pinned/hunkered, withdrawing, broken/surrender candidate.
-
-15. Evaluate local positional progress/retreat and engagement continuation.
-
-Prototype coefficients must be centralized in configuration and never scattered as magic numbers. Batch scenario simulations determine tuning. Small-arms fire should generally create suppression/disruption more frequently than catastrophic immediate casualties.
+Prototype coefficients remain centralized/configurable and deterministic under seeded RNG.
 
 # 15. Enemy Controller
 
@@ -484,8 +564,8 @@ Write operations are explicit commands; UI reads use purpose-built query/read mo
 > IssueResupplyOrder  
 > AdvanceDay  
 > PromotePerson  
-> StartTraining  
->   
+> StartTraining
+>
 > Read models:  
 > InboxView  
 > StrategicMapView  
@@ -505,16 +585,16 @@ Write operations are explicit commands; UI reads use purpose-built query/read mo
 
 # 20. UI / Screen Architecture
 
-| **Screen**              | **MVP1 Responsibilities**                                                                       |
-|-------------------------|-------------------------------------------------------------------------------------------------|
-| Inbox                   | Reports, requests, warnings, links to relevant operation/map/entity.                            |
-| Map                     | Regions/sectors, control, friendly truth, enemy knowledge, targets, routes, operation overlays. |
-| Operations              | Plan timeline/checklist, dependencies, commander, assigned resources, reports/history.          |
-| Military                | Formation tree, readiness, inventory, leaders, location.                                        |
-| Personnel               | Search/filter/compare; career/assignment/history; promotion/appointment.                        |
-| Logistics & Procurement | Depots, shipments, shortages, suppliers, catalogs, Work Orders, partial shipment.               |
-| History / In Memoriam   | Events, operations, casualties, persistent personnel history.                                   |
-| Simulation Lab (DEV)    | Load scenarios, inspect state, advance/batch-run, trace RNG/events/AI, assert invariants.       |
+| **Screen**              | **MVP1 Responsibilities**                                                                                                   |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| Inbox                   | Reports, requests, warnings, links to relevant operation/map/entity.                                                        |
+| Map                     | Strategic regions/sectors plus operational-cell grid view, known terrain/targets, formations, routes, control, uncertainty. |
+| Operations              | Objective + operational grid workspace, current Orders/routes, commander, decision points, reports/history.                 |
+| Military                | Formation tree, readiness, inventory, leaders, location.                                                                    |
+| Personnel               | Search/filter/compare; career/assignment/history; promotion/appointment.                                                    |
+| Logistics & Procurement | Depots, shipments, shortages, suppliers, catalogs, Work Orders, partial shipment.                                           |
+| History / In Memoriam   | Events, operations, casualties, persistent personnel history.                                                               |
+| Simulation Lab (DEV)    | Load scenarios, inspect state, advance/batch-run, trace RNG/events/AI, assert invariants.                                   |
 
 # 21. Testing and Validation Strategy
 
@@ -709,51 +789,112 @@ MVP1 should optimize for correctness and observability before premature micro-op
 
 These tools should be gated from release builds or hidden behind an explicit developer flag.
 
+## 25.1 Canonical Development Workflow
+
+The Tauri development build is the canonical manual development environment. Browser-only development may exist as a frontend convenience, but it must not define alternate game behavior or alternate gameplay implementations. Platform adapters are limited to genuinely native concerns such as persistence connection, filesystem, windowing, and external integrations.
+
+After first-time bootstrap, normal manual development is:
+
+``` bash
+pnpm dev
+```
+
+That root command must orchestrate the required development services and open the Tauri application window using the real development SQLite database. React/Vite frontend changes should hot reload in that window. Deeper Tauri/native changes may restart the native shell as required.
+
+Stable root commands are the developer interface:
+
+``` bash
+pnpm dev
+pnpm build
+pnpm test
+pnpm test:watch
+pnpm test:e2e
+pnpm test:simulation
+pnpm check
+pnpm doctor
+pnpm db:migrate
+pnpm db:reset
+pnpm db:seed
+pnpm scenario <scenario-name>
+```
+
+Developers should not need to remember internal `cd` paths, Vite commands, Cargo commands, or migration implementation details for routine work.
+
+## 25.2 One-Command Environment Bootstrap
+
+A supported Windows developer must be able to clone the repository and run:
+
+``` powershell
+./scripts/bootstrap.ps1
+```
+
+A macOS/Linux companion `./scripts/bootstrap.sh` should provide equivalent project-local setup where practical. The bootstrap must:
+
+1.  Check the operating system and environment.
+2.  Verify Node, pnpm/Corepack, Rust, Cargo, and Tauri prerequisites.
+3.  Install project packages.
+4.  Ensure required repository/dev-data directories exist.
+5.  Create `.env.local` from `.env.example` only when absent.
+6.  Initialize the development SQLite database.
+7.  Run migrations.
+8.  Seed baseline development data/scenarios.
+9.  Run TypeScript/environment smoke checks.
+10. Report a clear success state and the next command (`pnpm dev`).
+
+The script must be **idempotent and non-destructive**. Running it repeatedly must verify or repair readiness without deleting campaigns, overwriting user configuration, or resetting the development database. Destructive development reset is a separate explicit command such as `pnpm db:reset`.
+
+Some workstation-level prerequisites (for example Windows C++ build tooling) may require administrator/user intervention. Bootstrap must detect these cases and print precise remediation instead of pretending setup succeeded.
+
+## 25.3 Environment Doctor
+
+`pnpm doctor` checks environment health without modifying it. It should report supported Node/pnpm, Rust/Cargo, Tauri prerequisites, WebView/runtime requirements, build tools, database/migration reachability, and any actionable failure.
+
+## 25.4 Local Configuration
+
+Check in `.env.example`. Bootstrap creates `.env.local` only if it does not already exist. MVP1 should keep configuration minimal and local; representative values include `APP_ENV=development`, `DEV_DATABASE_PATH=./dev-data/game.db`, `LOG_LEVEL=debug`, and `ENABLE_SIMULATION_LAB=true`.
+
 # 26. Proposed Repository Boundaries
 
-> src/  
-> desktop/ \# Tauri integration / native commands  
-> ui/  
-> screens/  
-> components/  
-> read-models/  
-> application/  
-> commands/  
-> queries/  
-> advance-day/  
-> domain/  
-> world/  
-> personnel/  
-> formations/  
-> training/  
-> procurement/  
-> inventory/  
-> logistics/  
-> operations/  
-> combat/  
-> knowledge/  
-> reporting/  
-> ai/  
-> history/  
-> persistence/  
-> sqlite/  
-> repositories/  
-> migrations/  
-> scenarios/  
-> definitions/  
-> builders/  
-> assertions/  
-> testing/  
-> factories/  
-> invariant-checks/  
-> statistical/  
-> shared/  
-> ids/  
-> rng/  
-> time/  
-> result/
+MVP1 uses a pnpm workspace/monorepo even though it ships as one game. The workspace boundaries exist to make architectural dependency direction obvious to humans and coding agents.
 
-Exact folder naming is not normative. Dependency direction is: UI/Desktop → Application → Domain; Persistence implements interfaces consumed by Application/Domain. Domain must not import React/Tauri.
+``` text
+military-management/
+├─ apps/
+│  └─ desktop/
+│     ├─ src/
+│     ├─ src-tauri/
+│     └─ package.json
+├─ packages/
+│  ├─ application/
+│  ├─ domain/
+│  ├─ simulation/
+│  ├─ persistence/
+│  ├─ shared/
+│  └─ scenarios/
+├─ tests/
+│  ├─ integration/
+│  ├─ simulation/
+│  ├─ regression/
+│  └─ e2e/
+├─ dev-data/
+│  └─ .gitkeep
+├─ scripts/
+│  ├─ bootstrap.ps1
+│  ├─ bootstrap.sh
+│  ├─ reset-dev-db.ts
+│  └─ verify-environment.ts
+├─ docs/
+├─ pnpm-workspace.yaml
+├─ package.json
+├─ tsconfig.base.json
+├─ eslint.config.js
+├─ prettier.config.js
+└─ README.md
+```
+
+Dependency direction is: Desktop/UI → Application → Domain/Simulation; Persistence implements repository/data-access interfaces consumed through the application/domain boundary. Domain and simulation packages must not import React or Tauri. React must not directly query SQLite.
+
+Exact subfolder names inside these packages may evolve, but collapsing the package boundaries requires an explicit architecture decision.
 
 # 27. MVP1 Acceptance Criteria
 
@@ -793,18 +934,18 @@ Exact folder naming is not normative. Dependency direction is: UI/Desktop → Ap
 
 # 28. Implementation Sequence / Technical Milestones
 
-| **Milestone**          | **Deliverable**                                                                                           |
-|------------------------|-----------------------------------------------------------------------------------------------------------|
-| M0 — Skeleton          | Tauri/React/TS app, SQLite connection/migrations, CI, test runner, deterministic RNG, empty Scenario Lab. |
-| M1 — Core World        | Campaign, countries, regions/sectors, people/formations, repositories, inspectors.                        |
-| M2 — Procurement       | Companies, product lines, funds, stock, FIFO WorkOrders, partial shipments, procurement scenarios/tests.  |
-| M3 — Logistics         | Depots/inventories, shipments, resupply, conservation invariants.                                         |
-| M4 — Operations        | Directives, Operations, Orders/dependencies, commander assignment, plan UI.                               |
-| M5 — Day Engine        | AdvanceDay orchestrator, phase tracing, deterministic replay, invariant gate.                             |
-| M6 — Combat            | Detection/contact, squad combat prototype, suppression/cohesion/casualties, statistical harness.          |
-| M7 — Reporting/History | Knowledge adapter, reports/inbox, events, casualty history/In Memoriam.                                   |
-| M8 — Enemy AI          | Shared commands, scoring controller, debug score inspector, disruption scenarios.                         |
-| M9 — Vertical Slice    | Map/read models, E2E workflows, performance/soak, packaging/offline smoke test.                           |
+| **Milestone**          | **Deliverable**                                                                                              |
+|------------------------|--------------------------------------------------------------------------------------------------------------|
+| M0 — Skeleton          | Tauri/React/TS app, SQLite connection/migrations, CI, test runner, deterministic RNG, empty Scenario Lab.    |
+| M1 — Core World        | Campaign, countries, regions/sectors, people/formations, repositories, inspectors.                           |
+| M2 — Procurement       | Companies, product lines, funds, stock, FIFO WorkOrders, partial shipments, procurement scenarios/tests.     |
+| M3 — Logistics         | Depots/inventories, shipments, resupply, conservation invariants.                                            |
+| M4 — Operations        | Directives, operational grid, simple Orders/routes, commander delegation, operation workspace/decision loop. |
+| M5 — Day Engine        | AdvanceDay orchestrator, phase tracing, deterministic replay, invariant gate.                                |
+| M6 — Combat            | Adjacent localized contact, same-cell serious combat, support eligibility, casualties, statistical harness.  |
+| M7 — Reporting/History | Knowledge adapter, reports/inbox, events, casualty history/In Memoriam.                                      |
+| M8 — Enemy AI          | Shared commands, scoring controller, debug score inspector, disruption scenarios.                            |
+| M9 — Vertical Slice    | Map/read models, E2E workflows, performance/soak, packaging/offline smoke test.                              |
 
 # 29. Decisions Deferred to Prototype / v0.2
 

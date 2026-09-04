@@ -67,9 +67,9 @@ The bootstrap script is intentionally idempotent and non-destructive. It creates
 
 ## References
 
-- Game Design Document: `docs/Project_TBD_Game_Design_Document_v0.1.md`
-- Software Design Document: `docs/Project_TBD_Software_Design_Document_v0.1.md`
-- Development Backlog: `docs/Project_TBD_MVP1_Development_Backlog_v0.1.md`
+- Game Design Document: `docs/Military_Management_Game_Design_Document_v0.2.md`
+- Software Design Document: `docs/Military_Management_Software_Design_Document_v0.3.md`
+- Development Backlog: `docs/Military_Management_MVP1_Development_Backlog_v0.3.md`
 - Engineering Contract: `docs/AGENTS.md`
 
 ## Safety / scope
