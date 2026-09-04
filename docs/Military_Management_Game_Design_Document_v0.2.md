@@ -2,15 +2,15 @@
 
 **GAME DESIGN DOCUMENT**
 
-Version 0.1 — Foundation / Pre-Prototype
+Version 0.2 — Operational Grid / Operations Revision
 
 *Persistent Military Management Simulation*
 
-Status: Working source of truth. Established decisions are stated directly; unresolved mechanics are explicitly marked TBD.
+Status: Working source of truth. Revision 0.2 locks the small operational grid, proximity-based engagement model, simplified operational Orders, route delegation, and decision-point wartime loop.
 
 # Document Purpose
 
-This document defines the intended player experience, simulation model, major systems, rules, and interface philosophy for Project \[TBD\]. It is not a balance sheet and it is not a software architecture specification. Exact formulas, tuning constants, database structures, and implementation details belong in the Software Design Document (SDD) unless they materially define player-facing behavior.
+This document defines the intended player experience, simulation model, major systems, rules, and interface philosophy for Military Management. It is not a balance sheet and it is not a software architecture specification. Exact formulas, tuning constants, database structures, and implementation details belong in the Software Design Document (SDD) unless they materially define player-facing behavior.
 
 The game is deliberately designed around a high-granularity persistent simulation presented through low-friction management interfaces. The player should make consequential military decisions without being required to micromanage individual soldiers in combat or race through menus in real time.
 
@@ -25,7 +25,7 @@ The game is deliberately designed around a high-granularity persistent simulatio
 
 # Executive Summary
 
-Project \[TBD\] is a persistent, turn-based military-management simulation in which the player serves as the senior professional military leader of a fictional nation. Across decades of peace, crisis, and war, the player recruits and develops personnel, organizes formations, maintains equipment, builds stockpiles and infrastructure, develops an officer corps, and positions forces. When the government issues a strategic directive, the player must accomplish a measurable military objective using the institution they actually built.
+Military Management is a persistent, turn-based military-management simulation in which the player serves as the senior professional military leader of a fictional nation. Across decades of peace, crisis, and war, the player recruits and develops personnel, organizes formations, maintains equipment, builds stockpiles and infrastructure, develops an officer corps, and positions forces. When the government issues a strategic directive, the player must accomplish a measurable military objective using the institution they actually built.
 
 War is not a separate tactical game. The same persistent people, formations, equipment, ammunition, fuel, infrastructure, logistics networks, officers, and historical records continue into conflict. The player builds an operation as an evolving plan composed of Orders and Projects. The simulation advances one day at a time. Enemy action, incomplete information, casualties, logistics failures, and unexpected opportunities disrupt the plan. Operation commanders report what occurred, request resources, recommend changes, and exercise narrow emergency authority; the player decides how the plan changes.
 
@@ -186,9 +186,29 @@ Regions are the primary strategic geography unit. A region contains sectors, str
 
 - Connections — neighboring regions/sectors and transport relationships.
 
-## Sectors
+## Sectors and Operational Grid
 
-Sectors provide the sub-regional spatial abstraction required for movement, contact, combat, local control, civilian exposure, and target defense. They may represent logical geographic areas such as a northern approach, forest line, city outskirts, port district, or valley rather than a visible hex grid.
+LOCKED: A Sector is the lowest strategic geographic container, but each Sector contains a small operational grid used for maneuver, proximity, contact, terrain, targets, and local control. The grid is part of simulation truth rather than a purely decorative UI.
+
+Cells are operational abstractions. They do not require a fixed real-world size and there is no simulated geographic layer beneath a cell. The game must not introduce sub-cells, building-by-building positioning, exact tactical coordinates, or squad-level map maneuver as a hidden lower layer.
+
+At campaign/scenario creation, terrain, infrastructure, routes, targets, defensive works, and true formation locations already exist on the grid. Reconnaissance and observation reveal or refine Knowledge about that existing Truth; they do not generate geography or enemy positions when discovered.
+
+MVP1 should use a deliberately small grid, initially approximately 5×5 or 6×6, and a handcrafted reference sector before procedural generation is required. Operationally meaningful features may include forest, open ground/farmland, hills, urban/town cells, roads, rivers, bridges, depots, bases, and other strategic targets.
+
+The grid exists to answer: where should formations go, what might happen while getting there, what positions do they create, and what can those positions enable or deny? It is not a tactical RTS battlefield.
+
+### Maneuver Scale
+
+Company is the expected normal MVP1 maneuver element. Battalions may move as grouped formations where appropriate. Squads, soldiers, and equipment remain persistent subordinate entities and participate in combat resolution, but they do not require independent operational-grid positions.
+
+Multiple friendly formations may occupy the same cell. Opposing formations may also contest the same cell, creating the conditions for serious formation-scale ground engagement.
+
+### Emergent Spatial Effects
+
+Operational effects should emerge from grid state rather than requiring bespoke high-level buttons whenever practical. Examples include surrounding a town, blocking a withdrawal route, isolating a force, threatening a supply connection, creating a reserve position, or approaching an objective from another direction.
+
+For example, "encircle" does not need to be an MVP1 Order verb. A target is encircled when hostile movement/resupply routes are sufficiently blocked by actual friendly positions and control. Exact encirclement and route-validity thresholds remain prototype-tunable.
 
 ## Strategic Targets
 
@@ -330,55 +350,90 @@ Deployable units carry local supply for their current activity. Resupply transfe
 
 # 11. Orders, Projects, and Operations
 
-These are the core action abstractions. All three are resource-consuming containers, but they differ in purpose and resolution.
-
-| **Type**  | **Definition**                                                   | **Example**                                   |
-|-----------|------------------------------------------------------------------|-----------------------------------------------|
-| Order     | Time + resources → continuing military behavior/action           | Advance 3rd Division into Western Sector      |
-| Project   | Time + resources → completed physical/organizational asset       | Build FOB at Kessel                           |
-| Operation | Organizes Orders/Projects/resources around a strategic objective | Operation Iron Gate: restore control of Damos |
+These are the core operational action abstractions. Revision 0.2 simplifies Orders because the operational grid now carries much of the spatial meaning that previously had to be encoded as Order parameters.
 
 ## Order Model
 
-An Order is a bucket built from an action, optional/required target, assigned tools/resources, and a small number of parameters. The player does not define tactical execution inside the bucket.
+LOCKED: Operational Orders should be simple verbs applied to a formation/location. The situation should be complicated; the Order form should not be.
 
-Conceptual form: ACTION + TARGET + ASSIGNED RESOURCES + PARAMETERS
+Conceptual form:
 
-### Initial Order Vocabulary
+**WHO + ACTION + DESTINATION/TARGET + optional ROUTE + small execution parameters**
 
-Advance, Attack, Hold, Defend, Recon, Withdraw, Relocate, Resupply, Rest/Reorganize, Support, Train.
+The player defines operational intent. Subordinate commanders handle tactical execution beneath that abstraction.
 
-This vocabulary is intentionally incomplete. New verbs should be added only when pseudo-play/prototyping demonstrates a real missing action.
+### MVP1 Operational Order Vocabulary
+
+The target MVP1 vocabulary is intentionally small:
+
+- **Move** — move a formation toward a destination.
+- **Recon** — gather information about a cell, target, route, or nearby force.
+- **Attack** — attempt to enter/seize/clear a hostile or contested destination.
+- **Hold** — remain in position and resist displacement; defensive preparation may improve over time.
+- **Withdraw** — break contact/leave a position and move toward a safer destination.
+- **Support** — allocate an eligible capability/formation to assist another formation, Order, cell, or engagement.
+
+Resupply, Rest/Reorganize, Training, construction, repair, and fortification remain valid military actions, but they may be represented by logistics/institutional Orders or Projects rather than expanding the core operational maneuver vocabulary.
+
+MVP1 should not add special verbs such as Flank, Encircle, Cut Supply, or Block Retreat when the same result can emerge from Move/Hold/Attack and actual grid position.
+
+## Routes and Commander Delegation
+
+LOCKED: Movement-related Orders have a destination and may contain an explicit route through operational cells.
+
+If the player supplies a route, the formation attempts that route subject to contact, terrain, availability, and commander emergency authority. If the player supplies only a destination, the responsible commander selects/proposes a valid route using available Knowledge.
+
+The player may review and override a commander-selected route before commitment when the command situation permits. Commander route selection must use the commander's available Knowledge, not omniscient enemy Truth.
+
+For MVP1, route selection may be simple: shortest/lowest-cost valid path with basic terrain and known-enemy-risk weighting. Sophisticated traffic, exact road capacity, line-of-sight, and tactical pathfinding are not required.
+
+## Order Commitment and Execution
+
+An Order becomes consequential when committed/executed. Once committed, the assigned formation attempts the action during Advance Day until it completes, fails, stalls, is interrupted, is cancelled, or reaches a decision requiring higher command input.
+
+Orders expose understandable expected commitment/risk/effect where useful. "Reward" is not an artificial score. Successful Orders change the actual world or player Knowledge: occupy a useful cell, reveal an enemy, open a route, isolate a target, preserve a position, restore freedom of maneuver, or otherwise improve the operational situation.
 
 ## Projects
 
-Initial project vocabulary includes Construct, Repair, and Fortify, with specific project types such as FOBs, depots, bridge repair, transport repair, and prepared defenses.
+Projects remain long-running resource/time actions that create or restore physical/organizational assets, including Construct, Repair, and Fortify. Examples include FOBs, depots, bridge repair, transport repair, and prepared defenses.
 
-## Operations as Evolving Plans
+## Operations as Persistent Problem-Solving Workspaces
 
-LOCKED: An Operation is not an autonomous strategic AI. It is a persistent container and evolving checklist/timeline of planned, active, completed, failed, delayed, blocked, cancelled, inserted, and emergency Orders/Projects.
+LOCKED: An Operation organizes an objective, commander, assigned forces/resources, current Orders, reports, and history. It is the primary wartime workspace where the player repeatedly evaluates the current situation and decides what to do next.
 
-The player should be able to see the clean original plan gradually transform into the actual history of the operation. Completed, failed, and cancelled items remain visible rather than being deleted.
+The dominant player loop is:
 
-| **Plan State** | **Meaning**                                                              |
-|----------------|--------------------------------------------------------------------------|
-| Planned        | Future action intended but not yet executing                             |
-| Blocked        | Cannot begin until a dependency/condition is satisfied                   |
-| Active         | Currently executing                                                      |
-| Stalled        | Executing but failing to make meaningful progress                        |
-| Delayed        | Intentionally postponed; remains part of the plan                        |
-| Completed      | Order achieved its defined completion condition                          |
-| Failed         | Order ended without achieving its condition                              |
-| Cancelled      | Removed from future execution because the plan changed                   |
-| Emergency      | Inserted by commander under emergency authority during the simulated day |
+**SITUATION → ISSUE/MODIFY ORDERS → COMMIT → ADVANCE DAY → OUTCOME/REPORT → WHAT DO YOU WANT TO DO NOW? → REVISE**
 
-## Dependencies
+Operations may retain future intent, phases, and dependencies, but MVP1 must not require the player to program a long rigid workflow before execution. The current set of Orders and the evolving situation are more important than a large pre-authored dependency graph.
 
-Future Orders may depend on prior Orders or conditions. Initial implementation can use simple explicit dependencies (e.g., Order 03 blocked by Order 02) rather than a complex workflow language.
+The Operation history must preserve what was ordered, what actually happened, what changed, and what the player/commander did in response.
+
+### Operation / Order States
+
+Useful states remain Planned, Blocked, Active, Stalled, Delayed, Completed, Failed, Cancelled, and Emergency. Exact state transitions belong in the SDD.
+
+### Decision Points
+
+A Decision Point is a meaningful development that returns operational attention to the player rather than allowing the plan to continue blindly. Examples include:
+
+- completion or failure of a consequential Order;
+- important reconnaissance discovery;
+- unexpected enemy contact;
+- serious casualties or loss of readiness;
+- route blockage;
+- attack stall;
+- supply crisis;
+- target/control change;
+- enemy reinforcement or withdrawal;
+- commander recommendation/request;
+- Emergency Order or other material assumption change.
+
+Not every minor event should interrupt the player. If an Order completes and the assumptions supporting the next action remain valid, the commander/operation may continue according to authorized intent. Exact continuation/notification policy is prototype-tunable.
 
 ## Planned vs. Committed Resources
 
-A future Order may identify resources intended for later use without making them unavailable today. Resources become committed when the Order activates or the player explicitly reserves them. This allows plans to exist without freezing the entire military.
+Future intent may identify resources without hard-locking them. Resources become committed when an Order activates or the player explicitly reserves them. This allows planning without freezing the entire military.
 
 # 12. Operation Commanders and Authority
 
@@ -460,55 +515,55 @@ The Inbox is the player's primary first interaction with war. The map is a diffe
 
 A useful commander report answers four questions: What happened? What does it mean? What is needed? What is recommended? The player remains free to reject the recommendation and allocate less than requested.
 
-# 14. Detection, Contact, and Combat
+# 14. Detection, Proximity, Contact, and Combat
 
-## Detection and Contact
+LOCKED: Operational proximity changes the scale and intensity of possible ground interaction. Proximity alone does not guarantee casualties; Orders, detection, posture, capabilities, terrain, and bounded randomness determine what actually occurs.
 
-Hostile forces sharing a sector may detect one another based on presence/density, activity/order, reconnaissance capability, terrain/cover, signatures, defensive preparation, and time. The conceptual progression is Unknown → Detected → Contact → Engagement.
+## Detection and Knowledge
 
-Detection does not automatically cause combat. Existing Orders and engagement policy determine whether formations seek, accept, avoid, or disengage from contact.
+The conceptual information progression remains **Unknown → Detected/Observed → Contact → Engagement**. Reconnaissance can reveal terrain details, routes, defenses, and enemy positions that already exist in Truth.
+
+## Proximity Bands
+
+### Separated Cells
+
+Routine direct small-arms combat does not occur. Reconnaissance, observation, artillery, air support, and other capabilities may influence separated cells when eligible.
+
+### Adjacent Cells — Localized Contact
+
+Opposing formations in neighboring cells are close enough that subordinate elements are likely to encounter one another. Patrols, scouts, squads, and occasionally platoon-sized elements may produce localized skirmishes, observation, probing, sniper/small-arms fire, or minor casualties.
+
+Adjacency does not mean the entire companies are continuously fighting. Many adjacent-force simulation intervals may produce observation or no significant contact at all.
+
+### Same Cell — Serious Ground Engagement
+
+When opposing formations occupy/contest the same cell, the simulation may involve substantial portions of the companies/formations present. This is the primary condition for serious formation-scale ground engagement in MVP1.
+
+Actual squads and soldiers remain the participants used for suppression, cohesion, ammunition consumption, casualties, and historical attribution. The player does not position those squads inside the cell.
 
 ## Engagement Policy
 
-A small operational policy parameter may communicate broad intent, such as Avoid Contact, Defensive, Standard, or Aggressive. The exact naming and effects are TBD. This should not become a legal ROE simulator.
+A small operational policy parameter may communicate broad intent, such as Avoid Contact, Defensive, Standard, or Aggressive. It influences whether formations seek, accept, break, or escalate contact without becoming a detailed ROE simulator.
 
-## Who Participates
+## Support and Friendly-Fire Boundary
 
-Combat is resolved through actual low-level formations, primarily squads. When contact occurs, a subset of actual squads in the relevant sector becomes engaged based on location, activity, frontage/terrain, and availability. Additional squads may enter or leave an ongoing engagement over time.
+LOCKED for MVP1: indirect artillery fire and air strikes cannot normally target a cell containing friendly ground forces. This makes support most useful before friendly forces enter the enemy cell or against other enemy-only cells.
 
-## Derived Squad State
+A future Danger Close mechanic may allow explicit authorization of fires into a friendly-occupied contested cell with meaningful friendly-fire risk. Danger Close is not required for MVP1.
 
-Squad-level combat behavior derives from the actual members, leader, equipment, supplies, and circumstances. Aggregation is semantically appropriate rather than always a simple arithmetic mean.
+Direct ground-support capabilities that physically fight with the formation, including tanks/armored vehicles, remain eligible in same-cell engagements subject to terrain, condition, ammunition/fuel, and enemy capability.
 
-| **Derived State**  | **Primary Inputs**                                                       |
-|--------------------|--------------------------------------------------------------------------|
-| Combat proficiency | Participating soldiers, training, experience, weapons                    |
-| Resolve            | Individual tendencies, experience, casualties, exhaustion, situation     |
-| Cohesion           | Familiarity, training, leadership, casualties, suppression, replacements |
-| Leadership         | Disproportionately influenced by current squad leader/NCO                |
-| Suppression        | Incoming fire/effects, cover, duration, leadership, prior state          |
+Detailed air warfare is deferred. MVP1 may omit air support entirely. Artillery may be represented by one simplified support implementation if needed to prove the sequencing/support rule.
 
-## Behavioral Outcomes
+## Engagement Resolution
 
-Resolve, cohesion, suppression, orders, and immediate circumstances determine whether a squad is effectively fighting, hunkered down/pinned, attempting to withdraw, broken, or potentially surrendering.
+Combat derives participating subordinate elements from the actual formations involved, their current proximity/contact state, activity, availability, terrain, defensive preparation, equipment, ammunition, suppression/cohesion, leadership, and support.
 
-## Combat Outputs
+Small-arms fire should generally produce suppression/disruption more frequently than catastrophic immediate casualties. Adjacent skirmishes should normally be smaller than same-cell engagements.
 
-9.  Personnel and equipment losses — persistent physical damage.
+Engagements can cause casualties, ammunition consumption, equipment damage, suppression/cohesion change, halted movement, withdrawal, failed/stalled Orders, reinforcement, and cell occupancy/control changes.
 
-10. Cohesion/suppression change — temporary or recoverable reduction in effective fighting ability.
-
-11. Position/progress — local territorial or positional change within the sector.
-
-Exact casualty and equipment-loss equations are PROTOTYPE work. Resolution should calculate aggregate effects for participating entities, then attribute losses to actual personnel/equipment so history remains grounded.
-
-## Support
-
-Artillery, air, naval, engineering, and other support are actual resources, not abstract buffs. Requests depend on threat, priority, range, availability, communications, and ammunition/fuel. Support consumption must remove compatible resources and can create its own historical events.
-
-## Engagement End
-
-Engagements persist across internal combat ticks. Each side evaluates position viability using losses, remaining capability, ammunition, cohesion, enemy estimate, supply, retreat route, position importance, commander tendencies, and orders. If continuing is no longer viable, a force may withdraw; if no viable retreat exists and collapse conditions are met, surrender becomes possible.
+An engagement ends or de-escalates when forces break contact, withdraw, are destroyed/captured, cease attempting to contest the location, or otherwise no longer meet the relevant proximity/contact conditions.
 
 # 15. Aggregation Up the Hierarchy
 
@@ -690,16 +745,17 @@ Adjacent archives may include Veterans and Military History. The long-term tonal
 
 ## Primary Surfaces
 
-| **Surface**             | **Purpose**                                                                             |
-|-------------------------|-----------------------------------------------------------------------------------------|
-| Inbox / Command Reports | First contact with changing world; reports, requests, warnings, recommendations         |
-| Strategic Map           | Known/estimated spatial state, operations, units, targets, routes, control, uncertainty |
-| Operation Plan          | Evolving checklist/timeline of Orders and Projects                                      |
-| Military Organization   | Formation hierarchy, readiness, assignments, commanders                                 |
-| Personnel               | Search, compare, promote, inspect careers                                               |
-| Logistics / Stockpiles  | Resource availability, allocations, transit, shortages                                  |
-| Training / Recruitment  | Pipelines, standards, capacity, graduates                                               |
-| History / In Memoriam   | Persistent records and causal history                                                   |
+| **Surface**             | **Purpose**                                                                                                  |
+|-------------------------|--------------------------------------------------------------------------------------------------------------|
+| Inbox / Command Reports | First contact with changing world; reports, requests, warnings, recommendations                              |
+| Strategic Map           | Regions/sectors, control, operations, and entry into operational sector views                                |
+| Operational Sector Map  | Small grid showing known terrain, targets, routes, formations, planned paths, proximity, and contested cells |
+| Operation Workspace     | Objective, current situation/map, current Orders, commander, reports, decision points, and history           |
+| Military Organization   | Formation hierarchy, readiness, assignments, commanders                                                      |
+| Personnel               | Search, compare, promote, inspect careers                                                                    |
+| Logistics / Stockpiles  | Resource availability, allocations, transit, shortages                                                       |
+| Training / Recruitment  | Pipelines, standards, capacity, graduates                                                                    |
+| History / In Memoriam   | Persistent records and causal history                                                                        |
 
 ## Drill-Down Principle
 
@@ -819,9 +875,9 @@ The first prototype should prove the command loop with menus, numbers, reports, 
 
 40. A small equipment/ammunition inventory model.
 
-41. Operation Plan with Order dependencies and state changes.
+41. Operation workspace with simple current Orders, routes, commander delegation, reports/history, and meaningful Decision Points.
 
-42. Movement, detection, squad participation, and simplified engagement resolution.
+42. Handcrafted small operational grid with company maneuver, persistent Truth/Knowledge, adjacent localized skirmishes, same-cell serious engagements, and simplified support restrictions.
 
 43. Commander report/request/recommendation and Emergency Order insertion.
 
@@ -837,7 +893,7 @@ The first prototype should prove the command loop with menus, numbers, reports, 
 
 - A government Directive produces a measurable military problem.
 
-- The player can create a multi-step Operation Plan and advance days.
+- The player can create an Operation, issue simple formation Orders on a small grid, accept/override a commander route, and advance days.
 
 - Enemy action can invalidate the plan and force a meaningful revision.
 
@@ -859,7 +915,7 @@ The first prototype should prove the command loop with menus, numbers, reports, 
 
 - Government Directives have measurable strategic military objectives.
 
-- World → Country → Region → Sector/Target spatial hierarchy.
+- World → Country → Region → Sector → small operational grid is the locked spatial hierarchy; cells are the lowest geographic simulation unit.
 
 - Political ownership, military control, and military presence are distinct.
 
@@ -869,15 +925,15 @@ The first prototype should prove the command loop with menus, numbers, reports, 
 
 - Formations aggregate from actual subordinate entities.
 
-- Orders are action/resource buckets; Projects are time/resource asset buckets.
+- Operational Orders are simple WHO + ACTION + DESTINATION/TARGET instructions with optional routes/parameters; Projects remain time/resource asset buckets.
 
-- Operations are persistent evolving plans/checklists, not autonomous AI agents.
+- Operations are persistent problem-solving workspaces: situation → Orders → commit → outcome/report → decision → revision.
 
 - Player creates/revises operational plans; commanders execute, report, request, recommend, and use narrow emergency authority.
 
 - Emergency Orders are inserted into the plan/history automatically.
 
-- Combat uses actual low-level formations, primarily squads.
+- Companies/formations maneuver on the grid; actual low-level formations, primarily squads, resolve the fighting beneath that abstraction.
 
 - Combat outputs physical loss, suppression/cohesion change, and positional progress.
 
