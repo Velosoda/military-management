@@ -2,8 +2,5 @@
   "name": "@military-management/shared",
   "private": true,
   "version": "0.1.0",
-  "type": "module",
-  "scripts": {
-    "build": "echo \"Shared package reserved for later milestones.\""
-  }
+  "type": "module"
 }

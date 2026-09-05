@@ -18,31 +18,47 @@ export default function App() {
         </div>
 
         <nav className="nav" aria-label="Main navigation">
-          <button className="nav-item active">Inbox</button>
-          <button className="nav-item">Strategic Map</button>
-          <button className="nav-item">Operations</button>
-          <button className="nav-item">Military</button>
-          <button className="nav-item">Personnel</button>
-          <button className="nav-item">Logistics</button>
-          <button className="nav-item">History</button>
+          <button className="nav-item active" disabled>
+            Inbox
+          </button>
+          <button className="nav-item" disabled>
+            Strategic Map
+          </button>
+          <button className="nav-item" disabled>
+            Operations
+          </button>
+          <button className="nav-item" disabled>
+            Military
+          </button>
+          <button className="nav-item" disabled>
+            Personnel
+          </button>
+          <button className="nav-item" disabled>
+            Logistics
+          </button>
+          <button className="nav-item" disabled>
+            History
+          </button>
         </nav>
       </aside>
 
       <main className="main-panel">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Campaign</p>
-            <h2>Command Phase</h2>
+            <p className="eyebrow">Military Management</p>
+            <h2>Application preview</h2>
           </div>
-          <button className="primary-button">Advance Day</button>
+          <button className="primary-button" disabled>
+            Advance Day
+          </button>
         </header>
 
         <section className="hero">
           <div>
-            <p className="eyebrow">Current objective</p>
-            <h3>Restore Arden control over Damos</h3>
+            <p className="eyebrow">No campaign loaded</p>
+            <h3>Campaign creation and daily turns are coming soon.</h3>
           </div>
-          <div className="status-pill">Urgency: Critical</div>
+          <div className="status-pill">Preview</div>
         </section>
 
         <section className="panel-grid" aria-label="Overview panels">
