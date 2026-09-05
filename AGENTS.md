@@ -13,7 +13,7 @@ This repository is implemented from the authoritative design and architecture do
 
 - Work Epic → Story → Task/Ticket.
 - A Task/Ticket is the normal unit of implementation and review.
-- Identify the active ticket from the current branch. Set its backlog Status to `In progress` before working on it, and use that status for any other ticket actively being repaired.
+- Use exactly one ticket per branch and PR. Identify that ticket from the branch and set only its backlog Status to `In progress` before working on it. Defer unrelated repairs and ticket-status changes to their own branches and PRs.
 - Mark a ticket `Completed` only after checking its own acceptance criteria against the actual code and validation evidence. Keep unfinished work `In progress`; do not infer completion from an existing scaffold or from another ticket's success.
 - Do not begin downstream tickets before blocking dependencies are complete.
 - Do not silently implement unresolved TBD design decisions.
