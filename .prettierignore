@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+**/Cargo.lock
+**/node_modules/
+**/dist/
+**/target/
+**/gen/
+**/buildlog.txt
+coverage/
+.cache/
+dev-data/
+# Authored design documents retain their existing table layout.
+docs/Military_Management_*.md

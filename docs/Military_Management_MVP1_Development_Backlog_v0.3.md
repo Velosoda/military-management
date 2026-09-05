@@ -9,6 +9,7 @@
 - **Epics** group major product or engineering capability areas.
 - **Stories** describe a coherent player, system, QA, or engineering capability delivered by multiple tasks.
 - **Tasks/Tickets** are the units expected to move across the Kanban board.
+- Identify the active task from the current branch and set its Status to `In progress` before work begins. Use `Completed` only when that task's acceptance criteria have passed; partial scaffolding remains `In progress`.
 - A task should be independently understandable, reviewable, and testable. If implementation reveals that a task cannot reasonably complete in one focused change, split it before work continues.
 - Ticket IDs are stable references for commits, pull requests, Codex prompts, scenarios, and test names.
 - `P0` = required foundation/core MVP1 proof; `P1` = required MVP1 capability; `P2` = important but can trail the first playable slice; `P3` = defer if schedule pressure requires.
@@ -21,7 +22,7 @@
 
 `Backlog → Ready → In Progress → Code Review → QA / Scenario Verification → Done`
 
-**Current implementation status:** ENV-01 is Completed. ENV-02-T01 is Completed. All remaining tickets are Not yet started.
+**Current implementation status (2026-09-05 audit):** ENV-02-T01 and the current branch ticket ENV-02-T02 are Completed: root development-window launch, release build and executable launch smoke passed. ENV-01-T01/T03/T07 and ENV-04-T08 are also verified Completed; unfinished foundation work remains In progress. Full fresh-PC bootstrap, HMR workflow (ENV-02-T09) and networking-disabled startup (ENV-02-T10) are not complete. See `docs/project_audit.md` for per-ticket evidence.
 
 ## Task Card Minimum Definition
 
@@ -47,17 +48,19 @@ Create a deterministic, testable, offline desktop development environment that a
 
 **Story:** As a developer, I need a reproducible repository, package workspace, and one-command bootstrap so all subsequent work starts from a known baseline.
 
+**Clarified bootstrap target (2026-09-05):** On a fresh PC, a developer downloads the repository and runs bootstrap to install all required dependencies and configure a working development environment. The existing scripts are partial implementation, not proof of that end-to-end outcome. This audit repairs existing setup code; completing the fresh-PC installer/bootstrap is deferred to the bootstrap tickets and their database/scenario dependencies.
+
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------ | --------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------ | ---------- | ------------- | --- |
 | ENV-01-T01 | Completed | DevEx | Initialize pnpm workspace and package manifests | Create the root pnpm workspace and package manifests; pin supported Node/pnpm versions and package-manager metadata. | Clean clone can run `pnpm install`; lockfile committed; workspace packages resolve. | None | Bootstrap smoke | P0 | SDD §2, §26 |
-| ENV-01-T02 | Completed | DevEx | Enforce Node and pnpm versions | Configure Corepack/packageManager and explicit version checks. | Unsupported versions fail with actionable remediation; supported versions pass locally and in CI. | ENV-01-T01 | Version-check test | P0 | SDD §25 |
+| ENV-01-T02 | In progress | DevEx | Enforce Node and pnpm versions | Configure Corepack/packageManager and explicit version checks. | Unsupported versions fail with actionable remediation; supported versions pass locally and in CI. | ENV-01-T01 | Version-check test | P0 | SDD §25 |
 | ENV-01-T03 | Completed | Architecture | Create workspace package boundaries | Create `apps/desktop`, application, domain, simulation, persistence, shared, scenarios, tests, scripts, docs and dev-data boundaries. | Packages typecheck; domain/simulation do not depend on React/Tauri; documented dependency direction holds. | ENV-01-T01 | Architecture/typecheck smoke | P0 | SDD §26 |
-| ENV-01-T04 | Completed | DevEx | Add environment verification script | Implement read-only environment checks for Node, pnpm, Rust/Cargo, Tauri prerequisites, WebView/build tools, and project readiness. | Script returns non-zero on unmet requirements and prints precise remediation. | ENV-01-T02 | Verification fixture/smoke | P0 | SDD §25.3 |
-| ENV-01-T05 | Completed | DevEx | Implement idempotent Windows bootstrap | Create `scripts/bootstrap.ps1` that verifies prerequisites, installs packages, provisions directories/config, initializes DB/migrations/seeds, and runs smoke validation. | Running bootstrap twice is safe; existing config/data are not destroyed; successful run ends with `pnpm dev` instruction. | ENV-01-T03, ENV-01-T04 | Fresh-clone + repeat-run bootstrap tests | P0 | SDD §25.2 |
-| ENV-01-T06 | Completed | DevEx | Add macOS/Linux bootstrap companion | Create `scripts/bootstrap.sh` with equivalent project-local setup where practical and clear prerequisite remediation. | Supported non-Windows environment can reach project-ready state without divergent project behavior. | ENV-01-T05 | Shell bootstrap smoke | P1 | SDD §25.2 |
+| ENV-01-T04 | In progress | DevEx | Add environment verification script | Implement read-only environment checks for Node, pnpm, Rust/Cargo, Tauri prerequisites, WebView/build tools, and project readiness. | Script returns non-zero on unmet requirements and prints precise remediation. | ENV-01-T02 | Verification fixture/smoke | P0 | SDD §25.3 |
+| ENV-01-T05 | In progress | DevEx | Implement idempotent Windows bootstrap | Create `scripts/bootstrap.ps1` that verifies prerequisites, installs packages, provisions directories/config, initializes DB/migrations/seeds, and runs smoke validation. | Running bootstrap twice is safe; existing config/data are not destroyed; successful run ends with `pnpm dev` instruction. | ENV-01-T03, ENV-01-T04 | Fresh-clone + repeat-run bootstrap tests | P0 | SDD §25.2 |
+| ENV-01-T06 | In progress | DevEx | Add macOS/Linux bootstrap companion | Create `scripts/bootstrap.sh` with equivalent project-local setup where practical and clear prerequisite remediation. | Supported non-Windows environment can reach project-ready state without divergent project behavior. | ENV-01-T05 | Shell bootstrap smoke | P1 | SDD §25.2 |
 | ENV-01-T07 | Completed | Configuration | Add environment configuration templates | Add `.env.example`; bootstrap creates `.env.local` only when absent; document development paths/flags. | Existing `.env.local` is never overwritten by bootstrap. | ENV-01-T05 | Idempotence/config test | P0 | SDD §25.4 |
-| ENV-01-T08 | Completed | DevEx | Add root developer command surface | Define stable root commands for dev/build/test/check/doctor/database/scenario workflows. | Routine development requires no manual package-directory or internal tool commands. | ENV-01-T03 | Command smoke | P0 | SDD §25.1 |
-| ENV-01-T09 | Completed | Documentation | Create root developer README | Document prerequisites, bootstrap, `pnpm dev`, checks/tests, DB commands, Simulation Lab, build, recovery, and troubleshooting. | New developer can reach a running dev build using README alone. | ENV-01-T05, ENV-01-T08 | Fresh-clone manual validation | P0 | SDD §25 |
+| ENV-01-T08 | In progress | DevEx | Add root developer command surface | Define stable root commands for dev/build/test/check/doctor/database/scenario workflows. | Routine development requires no manual package-directory or internal tool commands. | ENV-01-T03 | Command smoke | P0 | SDD §25.1 |
+| ENV-01-T09 | In progress | Documentation | Create root developer README | Document prerequisites, bootstrap, `pnpm dev`, checks/tests, DB commands, Simulation Lab, build, recovery, and troubleshooting. | New developer can reach a running dev build using README alone. | ENV-01-T05, ENV-01-T08 | Fresh-clone manual validation | P0 | SDD §25 |
 
 ## ENV-02 — Desktop application shell and approved frontend foundation
 
@@ -66,7 +69,7 @@ Create a deterministic, testable, offline desktop development environment that a
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------ | ---------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ----------------------------- | ---------- | --------------- | --- |
 | ENV-02-T01 | Completed | Frontend | Create React + TypeScript + Vite application shell | Create the desktop UI package with strict TypeScript and Vite development/build configuration. | Root `pnpm dev` can start frontend through the project orchestration; typecheck succeeds. | ENV-01-T03 | UI smoke | P0 | SDD §2 |
-| ENV-02-T02 | Not yet started | Desktop | Integrate Tauri desktop shell | Wrap the UI in Tauri and configure local development/production builds. | `pnpm dev` opens a dedicated Tauri window; `pnpm build` produces launchable desktop artifact; no external browser required. | ENV-02-T01 | Desktop launch smoke | P0 | SDD §2, §25.1 |
+| ENV-02-T02 | Completed | Desktop | Integrate Tauri desktop shell | Wrap the UI in Tauri and configure local development/production builds. | `pnpm dev` opens a dedicated Tauri window; `pnpm build` produces launchable desktop artifact; no external browser required. | ENV-02-T01 | Desktop launch smoke | P0 | SDD §2, §25.1 |
 | ENV-02-T03 | Not yet started | Frontend | Configure Tailwind v4 and semantic design tokens | Add Tailwind and semantic tokens for surfaces, text, borders, operational states and intelligence states. | Core shell uses semantic tokens; arbitrary palette classes are not required for product-state meaning. | ENV-02-T01 | Style/build smoke | P0 | SDD §2.1 |
 | ENV-02-T04 | Not yet started | Frontend | Install shadcn/ui with Base UI primitives | Establish in-repo UI primitives and approved component-generation convention. | Representative Button/Dialog/Tabs/Tooltip render; source lives in repository. | ENV-02-T03 | Component smoke | P0 | SDD §2 |
 | ENV-02-T05 | Not yet started | Frontend | Add Lucide icon foundation | Configure Lucide React and icon usage convention. | Representative navigation/status icons render without another icon family. | ENV-02-T04 | Component smoke | P1 | SDD §2 |
@@ -94,15 +97,15 @@ Create a deterministic, testable, offline desktop development environment that a
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------ | ------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------ | ---------- | ---------------- | --- |
-| ENV-04-T01 | Not yet started | QA | Configure Vitest unit/integration runner | Configure Vitest with coverage, aliases and deterministic environment. | `pnpm test` fails non-zero on failures and produces coverage. | ENV-01-T03 | Self-test | P0 | SDD §21 |
+| ENV-04-T01 | In progress | QA | Configure Vitest unit/integration runner | Configure Vitest with coverage, aliases and deterministic environment. | `pnpm test` fails non-zero on failures and produces coverage. | ENV-01-T03 | Self-test | P0 | SDD §21 |
 | ENV-04-T02 | Not yet started | QA | Configure React Testing Library | Add component test utilities using the approved UI stack. | Representative game/UI component renders and is interactable in test. | ENV-02-T04, ENV-04-T01 | Component smoke | P0 | SDD §21 |
 | ENV-04-T03 | Not yet started | QA | Create real-SQLite test harness | Create disposable SQLite DBs with migrations applied automatically. | Isolated tests leave no persistent state and can exercise repositories. | ENV-03-T02, ENV-04-T01 | Repository integration smoke | P0 | SDD §21 |
 | ENV-04-T04 | Not yet started | QA | Configure Playwright E2E harness | Configure representative player workflow tests with trace/screenshots on failure. | Smoke test launches supported app workflow, navigates and asserts content. | ENV-02-T08 | E2E smoke | P0 | SDD §21 |
 | ENV-04-T05 | Not yet started | QA | Configure fast-check property testing | Add property-testing support for invariants/state machines where useful. | Example property test runs from root test workflow. | ENV-04-T01 | Property smoke | P1 | SDD §21 |
 | ENV-04-T06 | Not yet started | QA | Create invariant test framework | Registry/runner supports automated tests and Simulation Lab. | Intentional invalid fixture fails with precise invariant report. | ENV-04-T01 | Invariant framework tests | P0 | SDD §21 |
 | ENV-04-T07 | Not yet started | QA | Create deterministic RNG service | Implement explicit seeded RNG/derived streams and prohibit uncontrolled simulation `Math.random()`. | Same seed reproduces sequence; simulation direct randomness is lint/review blocked where practical. | ENV-01-T03 | RNG tests | P0 | SDD §13 |
-| ENV-04-T08 | Not yet started | DevEx | Configure ESLint, Prettier and strict TypeScript checks | Establish shared code-quality configuration across workspace. | Root lint/format/typecheck commands cover all packages. | ENV-01-T03 | Config smoke | P0 | SDD §2 |
-| ENV-04-T09 | Not yet started | DevEx | Add aggregate `pnpm check` | Run format check, lint, typecheck, unit/integration and critical invariants in stable order. | One root command is suitable for pre-commit/pre-PR validation. | ENV-04-T01, ENV-04-T08 | CI execution | P0 | SDD §25.1, §30 |
+| ENV-04-T08 | Completed | DevEx | Configure ESLint, Prettier and strict TypeScript checks | Establish shared code-quality configuration across workspace. | Root lint/format/typecheck commands cover all packages. | ENV-01-T03 | Config smoke | P0 | SDD §2 |
+| ENV-04-T09 | In progress | DevEx | Add aggregate `pnpm check` | Run format check, lint, typecheck, unit/integration and critical invariants in stable order. | One root command is suitable for pre-commit/pre-PR validation. | ENV-04-T01, ENV-04-T08 | CI execution | P0 | SDD §25.1, §30 |
 
 ## ENV-05 — CI and diagnostics
 
@@ -178,7 +181,7 @@ Implement persistent individual service members, command positions, hierarchy, t
 | PERS-01-T01 | Not yet started | Backend | Create Person entity/schema | Implement MVP identity, age, career track, rank, skills, health/status, experience and timestamps. | Person persists and validates ranges/status. | WORLD-01-T01 | Unit + integration | P0 | SDD §5, §11 |
 | PERS-01-T02 | Not yet started | Backend | Create person repository/search | Support ID lookup and filters for status, career, rank, assignment and name. | Queries return campaign-scoped stable results. | PERS-01-T01 | Repository tests | P1 | SDD §19 |
 | PERS-01-T03 | Not yet started | Frontend | Build Personnel list/detail read models | Expose roster/search and persistent person detail with status/history placeholders. | Person can be found and opened by ID/name. | PERS-01-T02 | Read-model tests + E2E | P1 | SDD §20 |
-| PERS-01-T04 | Not yet started | QA | Add personnel lifecycle invariants | Dead/retired cannot occupy active positions; conflicting primary assignments prohibited. | Invalid fixtures fail exact invariant checks. | PERS-01-T01, ENV-04-T04 | Invariant tests | P0 | SDD §21 |
+| PERS-01-T04 | Not yet started | QA | Add personnel lifecycle invariants | Dead/retired cannot occupy active positions; conflicting primary assignments prohibited. | Invalid fixtures fail exact invariant checks. | PERS-01-T01, ENV-04-T06 | Invariant tests | P0 | SDD §21 |
 
 ## PERS-02 — Formation hierarchy
 
@@ -244,7 +247,7 @@ Implement item definitions, compatibility, local inventories, condition-ready co
 | INV-01-T02 | Not yet started | Backend | Implement compatibility rules | Model ammo→weapon and fuel/resource compatibility. | Compatible pairs pass; incompatible consumption/transfer fails with typed reason. | INV-01-T01 | Unit/property tests | P0 | GDD equipment compatibility |
 | INV-01-T03 | Not yet started | Backend | Create Inventory entity/schema | Support owner/location, item quantities, reserved quantities and condition/status fields as required. | Inventory round-trips; negative/reserved-over-available state rejected. | INV-01-T01 | Integration + invariant | P0 | SDD §5, §10 |
 | INV-01-T04 | Not yet started | Backend | Implement inventory transfer primitives | Atomically reserve, release, debit and credit quantities with audit references. | No transfer can duplicate/loss material absent explicit event/loss. | INV-01-T03 | Unit + integration | P0 | SDD §10 |
-| INV-01-T05 | Not yet started | QA | Implement global material conservation checker | Reconcile selected item totals across company stock, reservations, shipments, depots and units plus explicit production/loss. | Known balanced world passes; injected duplication/loss fails with diagnostic. | INV-01-T04, ENV-04-T04 | Invariant/property tests | P0 | SDD §21 |
+| INV-01-T05 | Not yet started | QA | Implement global material conservation checker | Reconcile selected item totals across company stock, reservations, shipments, depots and units plus explicit production/loss. | Known balanced world passes; injected duplication/loss fails with diagnostic. | INV-01-T04, ENV-04-T06 | Invariant/property tests | P0 | SDD §21 |
 
 ## INV-02 — Formation inventory/readiness
 
@@ -399,7 +402,7 @@ Implement the simplified operational command model: formations receive small ver
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------ | --------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------ | ------------------------------- | ---------- | -------------------------- | --- |
 | OPS-01-T01 | Not yet started | Backend | Define operational Order model | Persist actor formation, action, destination/target, optional route, engagement policy/parameters, status and timestamps. | Model supports Move/Recon/Attack/Hold/Withdraw/Support without bespoke flank/encircle verbs. | WORLD grid model | Unit + repository integration | P0 | GDD §11; SDD §12 |
-| OPS-01-T02 | Not yet started | Backend | Implement Order state transitions | Support Planned/Blocked/Active/Stalled/Delayed/Completed/Failed/Cancelled/Emergency with explicit valid transitions. | Invalid transitions fail without partial mutation. | OPS-01-T01 | Unit/property | P0 | SDD §8, §12 |
+| OPS-01-T02 | Not yet started | Backend | Implement Order state transitions | Support Planned/Ready/Blocked/Active/Stalled/Completed/Failed/Cancelled with explicit valid transitions; represent Emergency as an origin/authority flag per SDD section 8. | Invalid transitions fail without partial mutation. | OPS-01-T01 | Unit/property | P0 | SDD §8, §12 |
 | OPS-01-T03 | Not yet started | Backend | Implement Order commands | Create/modify/commit/cancel permitted Orders through application layer. | UI/AI use same commands; active incompatible duplicate Orders rejected. | OPS-01-T02 | Integration | P0 | SDD application commands |
 | OPS-01-T04 | Not yet started | QA | Add Order invariants | Validate actor/target existence, route validity, status consistency and resource availability. | Corrupt/incompatible Orders fail invariant gate. | OPS-01-T03 | Property/invariant | P0 | SDD invariants |
 
@@ -610,7 +613,7 @@ Implement meaningful immutable historical events, causal references, person/oper
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------- | ---------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------ | ---------- | ------------------------ | --- |
-| HIST-03-T01 | Not yet started | Backend | Create operation timeline read model | Merge Order/Project status transitions, inserted emergency actions, reports and meaningful events chronologically. | Cancelled/failed/completed plan items remain visible with causal context. | OPS-01-T05, CMD-03-T01, HIST-01-T03 | Read-model tests | P1 | GDD evolving checklist |
+| HIST-03-T01 | Not yet started | Backend | Create operation timeline read model | Merge Order/Project status transitions, inserted emergency actions, reports and meaningful events chronologically. | Cancelled/failed/completed plan items remain visible with causal context. | OPS-01-T02, OPS-03-T01, CMD-03-T01, HIST-01-T03 | Read-model tests | P1 | GDD evolving checklist |
 | HIST-03-T02 | Not yet started | Frontend | Render operation history/timeline | Show plan evolution and linked reports/events on Operation detail. | E2E demonstrates stalled original order plus inserted emergency/revised orders without deleting history. | HIST-03-T01 | E2E | P1 | SDD §20 |
 
 # EPIC-13 — Enemy Military Controller
@@ -624,7 +627,7 @@ Implement a simple explainable enemy controller that uses the same commands/reso
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ----------- | -------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | --------------------------- | ------------------- | ---------- | ------------ | --- |
 | AI-01-T01 | Not yet started | Architecture | Define Controller interface/application command gateway | Expose legal military commands without direct state mutation. | Both PlayerController and AIController can invoke same validated command services. | OPS-02-T03, COMBAT-01-T02 | Architecture/unit | P0 | SDD AI |
-| AI-01-T02 | Not yet started | QA | Add anti-cheat controller invariants | Assert AI cannot create inventory, bypass movement, ignore assignment conflicts or spend player resources. | Intentional cheating controller fixture fails tests. | AI-01-T01, ENV-04-T04 | Invariant tests | P0 | SDD §15 |
+| AI-01-T02 | Not yet started | QA | Add anti-cheat controller invariants | Assert AI cannot create inventory, bypass movement, ignore assignment conflicts or spend player resources. | Intentional cheating controller fixture fails tests. | AI-01-T01, ENV-04-T06 | Invariant tests | P0 | SDD §15 |
 
 ## AI-02 — Daily tactical/operational scoring
 
@@ -636,7 +639,7 @@ Implement a simple explainable enemy controller that uses the same commands/reso
 | AI-02-T02 | Not yet started | Backend | Implement explainable action scoring | Score limited candidate actions with centralized weights and reason breakdown. | Fixed state gives deterministic ranking; score trace lists contributing factors. | AI-02-T01 | Unit/snapshot | P1 | SDD §15 |
 | AI-02-T03 | Not yet started | Backend | Implement AI command issuance phase | Choose legal action(s) and issue through shared gateway during AdvanceDay. | AI command cannot bypass validation; failures are logged/explainable. | AI-02-T02, WORLD-03-T02 | Simulation test | P1 | SDD §13 |
 | AI-02-T04 | Not yet started | Frontend | Expose AI score trace in Simulation Lab | Show candidate actions, scores, rejected actions and issued commands. | Developer can explain why enemy chose an action on a given day/seed. | AI-02-T03, ENV-06-T03 | Simulation Lab E2E | P2 | SDD §25 |
-| AI-02-T05 | Not yet started | QA | Create plan-disruption enemy scenario | Enemy reinforcement/counterattack can stall or invalidate a player plan. | Scenario produces materially different next decision without AI cheating. | AI-02-T03, OPS-02-T06, COMBAT-05-T02 | Scenario regression | P0 | MVP proof loop |
+| AI-02-T05 | Not yet started | QA | Create plan-disruption enemy scenario | Enemy reinforcement/counterattack can stall or invalidate a player plan. | Scenario produces materially different next decision without AI cheating. | AI-02-T03, OPS-03-T05, COMBAT-04-T04 | Scenario regression | P0 | MVP proof loop |
 
 # EPIC-14 — Integrated Daily Simulation, Reporting & Vertical Slice
 
@@ -650,7 +653,7 @@ Connect all systems in deterministic order and prove the complete MVP loop from 
 | ------------ | --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------- | ---------- | -------------- | --- |
 | DAY-01-T01 | Not yet started | Backend | Replace no-op phases with system phase adapters | Wire production, AI, logistics, movement, detection, combat, emergency reactions, projects/training, control, directives, aggregation, reports/events, invariants and commit. | Declared phase order matches SDD and trace records each phase duration/result. | WORLD-03-T02 and implemented system phases | System integration | P0 | SDD §13 |
 | DAY-01-T02 | Not yet started | Backend | Create day simulation trace/replay descriptor | Record campaign/day/root seed, derived phase streams, player commands and simulation version sufficient for reproduction. | A failed/interesting day can be re-run from pre-day scenario/save under same version with same result. | DAY-01-T01 | Deterministic replay regression | P0 | SDD §13, §23 |
-| DAY-01-T03 | Not yet started | QA | Run global invariants at day boundary | Execute registered invariants before commit in dev/test and according to production policy. | Injected invalid phase mutation blocks commit and names failing invariant. | DAY-01-T01, ENV-04-T04 | Integration regression | P0 | SDD §21 |
+| DAY-01-T03 | Not yet started | QA | Run global invariants at day boundary | Execute registered invariants before commit in dev/test and according to production policy. | Injected invalid phase mutation blocks commit and names failing invariant. | DAY-01-T01, ENV-04-T06 | Integration regression | P0 | SDD §21 |
 | DAY-01-T04 | Not yet started | Backend | Add per-phase performance timings | Measure phase time/entity counts for profiling. | Simulation Lab/logs display timing without affecting deterministic result. | DAY-01-T01 | Performance smoke | P2 | SDD §22, §25 |
 
 ## DAY-02 — Command-phase player workflow
@@ -659,8 +662,8 @@ Connect all systems in deterministic order and prove the complete MVP loop from 
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | ------------ | ---------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------ | ---------------- | ---------- | ------------------- | --- |
-| DAY-02-T01 | Not yet started | Frontend | Connect Inbox → Map/Operation entity navigation | Report links open relevant known sector, formation, order or operation. | E2E follows a report into operation/map and returns to Command Phase. | CMD-03-T03, MAP-01-T02, OPS-02-T05 | E2E | P1 | GDD Inbox-first |
-| DAY-02-T02 | Not yet started | Frontend | Connect operational revision controls after reports | Allow add/cancel/reprioritize orders and resource assignments in response to yesterday's result. | E2E changes plan after stalled order before next Advance Day. | OPS-02-T03, CMD-03-T03 | E2E | P0 | MVP adaptive loop |
+| DAY-02-T01 | Not yet started | Frontend | Connect Inbox → Map/Operation entity navigation | Report links open relevant known sector, formation, order or operation. | E2E follows a report into operation/map and returns to Command Phase. | CMD-03-T03, MAP-01-T02, OPS-03-T04 | E2E | P1 | GDD Inbox-first |
+| DAY-02-T02 | Not yet started | Frontend | Connect operational revision controls after reports | Allow add/cancel/reprioritize orders and resource assignments in response to yesterday's result. | E2E changes plan after stalled order before next Advance Day. | OPS-01-T03, OPS-02-T03, OPS-03-T04, CMD-03-T03 | E2E | P0 | MVP adaptive loop |
 
 ## SLICE-01 — MVP vertical slice scenario
 
@@ -712,8 +715,8 @@ Validate that the vertical slice survives long runs, migration, packaging and of
 ## Backlog Summary
 
 - **Epics:** 16
-- **Stories:** 53
-- **Kanban tasks/tickets:** 203
+- **Stories:** 55
+- **Kanban tasks/tickets:** 217
 
 ## First Coding Sequence
 

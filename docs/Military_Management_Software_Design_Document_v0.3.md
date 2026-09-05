@@ -6,7 +6,7 @@ Version 0.3 — MVP1 Architecture / Operational Grid Revision
 
 *Offline Desktop Military Management Simulation*
 
-Companion source: Game Design Document v0.1
+Companion source: Game Design Document v0.2
 
 **Revision 0.3:** Retains the v0.2 engineering foundation and adds the locked small operational grid, cell-level formation location, route-aware movement Orders, proximity-based engagements, simplified Operation workspace, and MVP1 friendly-fire support boundary.
 
@@ -811,7 +811,7 @@ pnpm test:watch
 pnpm test:e2e
 pnpm test:simulation
 pnpm check
-pnpm doctor
+pnpm run doctor
 pnpm db:migrate
 pnpm db:reset
 pnpm db:seed
@@ -821,6 +821,8 @@ pnpm scenario <scenario-name>
 Developers should not need to remember internal `cd` paths, Vite commands, Cargo commands, or migration implementation details for routine work.
 
 ## 25.2 One-Command Environment Bootstrap
+
+**Clarified target (2026-09-05):** A new developer on a fresh PC should be able to download the repository and run bootstrap to install the required dependencies and configure the project for development. Current prerequisite detection and project-local setup are only partial implementation of that target. Full dependency installation and downstream database/scenario initialization remain bootstrap-ticket work; the current Tauri-shell ticket does not expand into that implementation.
 
 A supported Windows developer must be able to clone the repository and run:
 
@@ -847,7 +849,7 @@ Some workstation-level prerequisites (for example Windows C++ build tooling) may
 
 ## 25.3 Environment Doctor
 
-`pnpm doctor` checks environment health without modifying it. It should report supported Node/pnpm, Rust/Cargo, Tauri prerequisites, WebView/runtime requirements, build tools, database/migration reachability, and any actionable failure.
+`pnpm run doctor` checks environment health without modifying it. It should report supported Node/pnpm, Rust/Cargo, Tauri prerequisites, WebView/runtime requirements, build tools, database/migration reachability, and any actionable failure.
 
 ## 25.4 Local Configuration
 

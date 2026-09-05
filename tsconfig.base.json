@@ -15,6 +15,6 @@
     "baseUrl": ".",
     "types": ["node"]
   },
-  "include": ["apps/**/*", "packages/**/*", "scripts/**/*", "*.d.ts"],
+  "include": ["packages/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.d.ts"],
   "exclude": ["node_modules", "dist", "build", ".turbo"]
 }

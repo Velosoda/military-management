@@ -14,7 +14,9 @@
   box-sizing: border-box;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   margin: 0;
   min-height: 100%;
   min-height: 100vh;
@@ -27,6 +29,11 @@ body {
 
 button {
   font: inherit;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
 }
 
 .app-shell {

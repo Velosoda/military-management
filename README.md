@@ -1,77 +1,99 @@
 # Military Management
 
-This repository is the implementation foundation for Military Management, a persistent offline desktop military management simulation.
+An offline desktop military management simulation: build a persistent institution, issue operational orders, advance daily turns, and inspect the consequences through reports and individual service histories.
 
-## Current implementation status
+## Current state
 
-This branch is intentionally limited to the bootstrap foundation for EPIC-00 / ENV-01. Gameplay systems, desktop shell implementation, and simulation logic are intentionally deferred until the repository has a verified baseline.
+The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Campaigns, SQLite, simulation, working navigation, the approved component system, and Simulation Lab are not implemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
 
-## Environment requirements
+## Windows setup
 
-- Node.js 20 LTS, 22 LTS, or 24 current runtime
-- pnpm 9.x
-- Windows 10+ or Windows 11 for the supported bootstrap flow
+The eventual bootstrap goal is a fresh PC: download this repository, run bootstrap, have all required dependencies installed and the project configured, then start development. The existing scripts implement only part of that goal. In particular, they detect missing native prerequisites rather than installing them, and database/scenario initialization is unfinished. Completing that broader bootstrap is deferred to its owning tickets.
 
-## Quick start
+Required project versions: Node `>=20.11.0 <25`, Corepack, and pnpm 9.x (pinned to 9.15.0). Corepack must be installed and available on PATH. The wrappers use `corepack pnpm`, so a global pnpm shim is optional.
 
-```powershell
-corepack enable
-pnpm install
-pnpm bootstrap
-pnpm doctor
-pnpm check
-```
+Native development requires Visual Studio's **Desktop development with C++** workload, a Windows 10/11 SDK, WebView2, and Rust/Cargo using the **MSVC** toolchain. Follow the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/). Do not add hard-coded compiler or MSYS directories to the user PATH to repair native builds.
 
-## Root command interface
-
-The root package is the stable developer interface for bootstrap and validation work.
+If Rust currently selects GNU, these are the workstation setup commands to run from the repository root:
 
 ```powershell
-pnpm bootstrap   # idempotent repository bootstrap and workspace boundary creation
-pnpm doctor      # read-only environment verification
-pnpm check       # lint, typecheck, and test validation
-pnpm dev         # reserved for future app packages
-pnpm build       # reserved for future app packages
-pnpm db:status   # database bootstrap status
-pnpm db:migrate  # reserved until SQLite foundation is implemented
-pnpm db:reset    # explicit destructive reset command; intentionally deferred
+rustup toolchain install stable-msvc
+rustup override set stable-msvc
 ```
 
-## Repository structure
+The override applies to this repository; it does not change the user's default toolchain. Installation requires network access. Then run the shell bootstrap:
+
+```powershell
+./scripts/bootstrap.ps1
+```
+
+If PowerShell rejects unsigned local scripts, invoke this reviewed project script with a process-only policy override: `powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/bootstrap.ps1`. This does not change the machine's execution policy.
+
+It preserves existing config/data, installs locked frontend packages, runs read-only diagnostics, and validates the code. Missing prerequisites produce a failure with remediation. This does not yet initialize SQLite or scenarios; those remain ENV-03/ENV-06 work. A macOS/Linux companion exists at `scripts/bootstrap.sh`, but native verification on those platforms remains unfinished and doctor reports that explicitly.
+
+For frontend validation without a working native compiler:
+
+```powershell
+corepack pnpm install --frozen-lockfile
+corepack pnpm bootstrap
+corepack pnpm check
+corepack pnpm build:ui
+```
+
+## Root commands
+
+Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
+
+| Command                                    | Behavior                                                                                                                               |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `bootstrap`                                | Provision repository directories and copy `.env.example` only when `.env.local` is absent; does not install tools or initialize SQLite |
+| `run doctor`                               | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; reports pending database support          |
+| `check`                                    | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                  |
+| `test` / `test:watch`                      | Foundation regression suite / watch mode                                                                                               |
+| `format` / `format:check`                  | Apply / check source formatting; versioned design-document table layout is preserved                                                   |
+| `dev`                                      | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                       |
+| `build`                                    | Native production bundle; needs native prerequisites                                                                                   |
+| `dev:ui` / `build:ui`                      | Browser preview / frontend-only build of the same React source                                                                         |
+| `db:status`                                | Report that SQLite is not implemented                                                                                                  |
+| `db:migrate` / `db:reset` / `db:bootstrap` | Explicitly fail until persistence is implemented; never report successful no-op database work                                          |
+
+E2E, simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
+
+## Structure and ownership
 
 ```text
-apps/
-  desktop/      # reserved for ENV-02 desktop shell
-  ui/           # reserved for ENV-02 UI shell
-packages/
-  application/  # command/query and orchestration layer boundary
-  domain/       # simulation-domain logic boundary
-  persistence/  # SQLite repository boundary
-  scenarios/    # scenario definition and fixture boundary
-  testing/      # test harness and assertions boundary
-  shared/       # common IDs, time, RNG, result types, and helpers
-scripts/
-  bootstrap.mjs # idempotent bootstrap for Windows-friendly setup
-  doctor.mjs    # environment verification
-  db.mjs        # database interface placeholder for ENV-03+
+apps/desktop/           React presentation, Vite configuration and Tauri shell
+packages/application/  Commands, queries and orchestration (reserved)
+packages/domain/       Entities and invariants (reserved)
+packages/simulation/   Deterministic daily simulation (reserved)
+packages/persistence/  SQLite adapters, repositories and migrations (reserved)
+packages/shared/       Shared types and utilities (reserved)
+packages/scenarios/    Reusable deterministic fixtures (reserved)
+tests/integration/     Foundation tests; future cross-package/SQLite tests
+tests/simulation/      Reserved daily simulation tests
+tests/regression/      Reserved scenario regressions
+tests/e2e/             Reserved workflow tests
+scripts/               Project setup and diagnostics
+dev-data/              Ignored development campaigns; tracked .gitkeep only
+docs/                  Design, backlog and audit
 ```
 
-## Windows bootstrap notes
+Dependency direction: Desktop → Application → Domain/Simulation. Persistence implements repository boundaries. Domain/simulation must not import React or Tauri; UI must not directly mutate SQLite. Empty packages deliberately contain no fake build commands or invented domain models.
 
-The bootstrap script is intentionally idempotent and non-destructive. It creates missing workspace directories, validates required files, and leaves the repo in a known-good foundation state without building gameplay systems.
+The `.env.example` settings describe future development adapters and are not yet consumed by the preview. Bootstrap never overwrites `.env.local`. Build outputs, Tauri-generated schemas and local logs are ignored. Tauri icons are committed assets generated from `apps/desktop/src-tauri/icons/source.svg`; Cargo builds never rewrite source assets.
 
-## Configuration templates
+## Troubleshooting
 
-- `.env.example` contains the base local settings template.
-- Copy it to `.env.local` for local overrides when required by downstream milestones.
+- `pnpm` not found: use `corepack pnpm`; no global PATH edit is needed.
+- Native build selects GNU or cannot find `dlltool`: select the repository MSVC toolchain as above and run doctor.
+- Port 5173 occupied: stop the existing server or change both Vite's port and Tauri's `devUrl`; strict port checking prevents silently loading the wrong server.
+- Doctor cannot verify tools/runtime: its result is a failed readiness check, not proof that a tool is absent outside the current process permissions. Follow the diagnostic and rerun in a normal terminal when necessary.
+- Database commands fail: persistence has not been implemented; this is expected at the current milestone.
 
-## References
+## Authority
 
-- Game Design Document: `docs/Military_Management_Game_Design_Document_v0.2.md`
-- Software Design Document: `docs/Military_Management_Software_Design_Document_v0.3.md`
-- Development Backlog: `docs/Military_Management_MVP1_Development_Backlog_v0.3.md`
-- Engineering Contract: `docs/AGENTS.md`
-
-## Safety / scope
-
-This repository intentionally does not implement gameplay logic or the Tauri React application shell before the infrastructure bootstrap is verified. That work belongs to ENV-02 and later epics.
+- [Engineering contract](AGENTS.md), applied at the repository root.
+- [Game design v0.2](docs/Military_Management_Game_Design_Document_v0.2.md).
+- [Software design v0.3](docs/Military_Management_Software_Design_Document_v0.3.md).
+- [MVP1 backlog v0.3](docs/Military_Management_MVP1_Development_Backlog_v0.3.md).
+- [Audit and outstanding decisions](docs/project_audit.md).
