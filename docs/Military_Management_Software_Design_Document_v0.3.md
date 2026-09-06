@@ -82,7 +82,7 @@ Low-level primitives belong under `components/ui/`. Reusable game-specific prese
 
 ## 2.2 Frontend State Rule
 
-Authoritative campaign state remains in the application/domain/persistence stack. Zustand is reserved for UI/application interaction state such as selected entities, sidebar state, open panels, table preferences, and Simulation Lab controls. Do not copy the campaign database into a frontend store. Redux is not part of the approved stack.
+Authoritative campaign state remains in the application/domain/persistence stack. Zustand is reserved for UI/application interaction state such as selected entities, sidebar state, open panels, table preferences, and Simulation Lab controls. Do not copy the campaign database into a frontend store. Redux is not approved for application state or direct imports/dependencies. Recharts may use Redux internally as a transitive dependency (ENV-02-T06 user decision, 2026-09-06); application code must not use it directly.
 
 ## 2.3 Dependency Governance
 

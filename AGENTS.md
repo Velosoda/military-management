@@ -12,6 +12,7 @@ This repository is implemented from the authoritative design and architecture do
 ## Work Discipline
 
 - Work Epic → Story → Task/Ticket.
+- Before implementing a new ticket, follow [the kickoff workflow](docs/ticket_kickoff.md): summarize the intended outcome, ask an open-ended question about unresolved expectations, and wait for the response before dependent implementation. For game features, clarify the player workflow and a concrete acceptance example. Reuse decisions already supplied; do not restart kickoff when resuming agreed work.
 - A Task/Ticket is the normal unit of implementation and review.
 - Use exactly one ticket per branch and PR. Identify that ticket from the branch and set only its backlog Status to `In progress` before working on it. Defer unrelated repairs and ticket-status changes to their own branches and PRs.
 - Mark a ticket `Completed` only after checking its own acceptance criteria against the actual code and validation evidence. Keep unfinished work `In progress`; do not infer completion from an existing scaffold or from another ticket's success.
@@ -22,6 +23,8 @@ This repository is implemented from the authoritative design and architecture do
 - Store ticket-specific PR writeups under `docs/pull_requests/`; use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
 
 ## Architecture
+
+- Follow [React engineering standards](docs/react_standards.md) for frontend work: colocate state, derive values, use composition, avoid premature abstractions, and test observable behavior.
 
 - Canonical dependency direction: Desktop/UI → Application → Domain/Simulation; Persistence sits behind repository/data-access boundaries.
 - Domain and simulation code must not depend on React or Tauri.
@@ -51,7 +54,7 @@ This repository is implemented from the authoritative design and architecture do
 - pnpm workspaces
 - ESLint + Prettier + TypeScript strict mode
 
-Do not introduce an overlapping framework/library without an explicit architecture decision. Redux is not approved.
+Do not introduce an overlapping framework/library without an explicit architecture decision. Redux is not approved for application state or direct imports/dependencies. Recharts' internal Redux dependencies are permitted (ENV-02-T06 decision); application code must not use them directly.
 
 ## Simulation Rules
 

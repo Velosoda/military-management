@@ -89,6 +89,8 @@ Continue the remaining ENV-02 frontend foundation tickets, starting with ENV-02-
 
 ## External implementation references
 
+ENV-02-T06 follow-up (2026-09-06): TanStack Table 9.2.4 is a published stable release and the ticket uses its v9 APIs. Recharts 3 has internal Redux dependencies, while Recharts 2 is deprecated. The user explicitly approved the internal dependency only; SDD §2.2, the ticket, and AGENTS.md now clarify that direct Redux dependencies/imports and application state remain prohibited. See `frontend_utilities.md` for the decision and integration evidence.
+
 - [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/).
 - [Tauri Vite integration](https://v2.tauri.app/start/frontend/vite/).
 - [Microsoft WebView2 detection](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).

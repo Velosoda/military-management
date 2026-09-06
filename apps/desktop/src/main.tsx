@@ -3,10 +3,12 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-const Root =
-  import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'ui'
-    ? React.lazy(() => import('./dev/PrimitivePreview'))
-    : App;
+let Root: React.ComponentType = App;
+if (import.meta.env.DEV) {
+  const preview = new URLSearchParams(window.location.search).get('preview');
+  if (preview === 'ui') Root = React.lazy(() => import('./dev/PrimitivePreview'));
+  if (preview === 'utilities') Root = React.lazy(() => import('./dev/UtilityPreview'));
+}
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
