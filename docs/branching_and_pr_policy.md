@@ -16,6 +16,7 @@ PR naming:
 PR description pattern:
 
 - Use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
+- Store ticket-specific PR writeups in `docs/pull_requests/`, named `<TICKET-ID>_<summary>.md`.
 - Include: Ticket, Summary, What I changed, How to test, Artifacts, Checklist, Related Tickets.
 
 Agent guidance:

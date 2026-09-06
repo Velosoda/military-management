@@ -19,6 +19,7 @@ This repository is implemented from the authoritative design and architecture do
 - Do not silently implement unresolved TBD design decisions.
 - Keep changes scoped. If a task becomes too large for one focused change, split it before continuing.
 - Reference ticket IDs in commits, PRs, tests, scenarios, and implementation notes where practical.
+- Store ticket-specific PR writeups under `docs/pull_requests/`; use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
 
 ## Architecture
 
