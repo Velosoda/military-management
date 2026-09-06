@@ -128,7 +128,7 @@ coherent UI system.
 | ENV-02-T07 | Completed | Frontend | Create reusable game component layer | Establish `components/game` and initial DataTable/status/readiness/intel component contracts using approved primitives. | Product screens can compose shared game components instead of one-off UI implementations. | ENV-02-T04, ENV-02-T06 | Component tests | P1 | SDD §2.1 |
 | ENV-02-T08 | Completed | Frontend | Add base application navigation | Add placeholders for Inbox, Strategic Map, Operations, Military, Personnel, Logistics/Procurement, History, and dev-only Simulation Lab. | All routes reachable; Simulation Lab hidden by release configuration. | ENV-02-T04 | Navigation E2E | P0 | SDD §20, §25 |
 | ENV-02-T09 | Completed | Desktop | Verify canonical Tauri HMR workflow | Confirm `pnpm dev` opens Tauri, uses development SQLite path when available, and React/Vite changes hot reload without browser-only gameplay path. | Manual/automated smoke demonstrates save-edit-refresh cycle in Tauri; browser convenience does not define alternate behavior. | ENV-02-T02, ENV-02-T08 | Dev workflow smoke | P0 | SDD §25.1 |
-| ENV-02-T10 | Not yet started | Desktop | Verify offline production startup | Ensure production app requires no hosted backend, account, external browser, or always-on network. | Built app reaches main shell with networking disabled. | ENV-02-T02 | Offline packaging smoke | P0 | SDD §24 |
+| ENV-02-T10 | Completed | Desktop | Verify offline production startup | Ensure production app requires no hosted backend, account, external browser, or always-on network. | Built app reaches main shell with networking disabled. | ENV-02-T02 | Offline packaging smoke | P0 | SDD §24 |
 
 ## ENV-03 --- SQLite and migrations
 

@@ -44,6 +44,8 @@ corepack pnpm build:ui
 
 See [desktop development and hot-reload verification](docs/desktop_development.md) for the normal edit/save workflow and port-conflict recovery.
 
+See [offline production startup](docs/offline_startup.md) for testing the built desktop shell without a development server or internet connection.
+
 Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
 
 | Command                                    | Behavior                                                                                                                               |
