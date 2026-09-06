@@ -42,6 +42,8 @@ corepack pnpm build:ui
 
 ## Root commands
 
+See [desktop development and hot-reload verification](docs/desktop_development.md) for the normal edit/save workflow and port-conflict recovery.
+
 Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
 
 | Command                                    | Behavior                                                                                                                               |
