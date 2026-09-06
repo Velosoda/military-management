@@ -51,7 +51,7 @@ This repository is implemented from the authoritative design and architecture do
 - pnpm workspaces
 - ESLint + Prettier + TypeScript strict mode
 
-Do not introduce an overlapping framework/library without an explicit architecture decision. Redux is not approved.
+Do not introduce an overlapping framework/library without an explicit architecture decision. Redux is not approved for application state or direct imports/dependencies. Recharts' internal Redux dependencies are permitted (ENV-02-T06 decision); application code must not use them directly.
 
 ## Simulation Rules
 
