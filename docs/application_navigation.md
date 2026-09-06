@@ -21,7 +21,11 @@ The normal shell has no campaign: commander details, totals, and branch data are
 
 Home and Inbox receive the same read-only `InboxView`. The unread count is supplied, not inferred from category or report priority. `?preview=navigation` supplies two clearly labeled sample reports in development for testing the shared queue and unread badge; this fixture is excluded from production.
 
-## Validation
+## Future report reading experience
+
+User feedback after navigation review: navigation is smooth and accepted. For later inbox work, prefer a full report reading experience over the current modal. An email-style inbox is a candidate: a subject/sender list on the left, with the selected report's full message and relevant links on the right. A dedicated report page is also acceptable. Confirm the final choice and reading workflow at the owning ticket's kickoff; this preference does not expand ENV-02-T08.
+
+## Validation procedure
 
 Run `corepack pnpm dev:ui` and open `http://127.0.0.1:5173/`. Visit every core screen, then Help, Settings, and Inbox from the top bar. Reload a deep link and use back/forward. Verify current-link markers and heading focus. Check that the top controls remain visible while page content scrolls.
 

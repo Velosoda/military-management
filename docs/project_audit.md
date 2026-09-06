@@ -89,6 +89,8 @@ Continue the remaining ENV-02 frontend foundation tickets, starting with ENV-02-
 
 ## External implementation references
 
+Backlog consolidation (2026-09-06): at the user's request, v0.4 replaces the stale v0.3 backlog, which remains available in Git history. All 217 original ticket statuses are preserved, including completed ENV-02-T08; 14 additions remain not started within their gameplay epics and are deferred behind foundation work and prerequisites. Corrected swapped COMBAT-06/07 story headings and corresponding internal dependencies while preserving ticket IDs. AGENTS.md and README now reference v0.4. Report reading layout feedback is recorded in `application_navigation.md` for a later ticket.
+
 ENV-02-T08 layout decision (2026-09-06): the user approved Home as the summary landing page with the inbox queue, while retaining Inbox as an omnipresent top-bar destination outside core navigation. The player card sits top left; global controls are Help, Settings, Inbox, and Advance Day. SDD §20 and `application_navigation.md` record this refinement. Navigation, including development-only Simulation Lab exclusion from production, passed browser E2E; campaign behavior and later infrastructure tickets remain separate.
 
 ENV-02-T06 follow-up (2026-09-06): TanStack Table 9.2.4 is a published stable release and the ticket uses its v9 APIs. Recharts 3 has internal Redux dependencies, while Recharts 2 is deprecated. The user explicitly approved the internal dependency only; SDD §2.2, the ticket, and AGENTS.md now clarify that direct Redux dependencies/imports and application state remain prohibited. See `frontend_utilities.md` for the decision and integration evidence.
