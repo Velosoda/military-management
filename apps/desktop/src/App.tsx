@@ -1,3 +1,5 @@
+import { Button } from '@/components/ui/button';
+
 const panels = [
   { title: 'Inbox', detail: 'Reports, requests, and warnings' },
   { title: 'Strategic Map', detail: 'Regions, sectors, routes, and control' },
@@ -48,9 +50,7 @@ export default function App() {
             <p className="eyebrow">Military Management</p>
             <h2>Application preview</h2>
           </div>
-          <button className="primary-button" disabled>
-            Advance Day
-          </button>
+          <Button disabled>Advance Day</Button>
         </header>
 
         <section className="hero">

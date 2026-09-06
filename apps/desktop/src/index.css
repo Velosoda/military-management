@@ -143,16 +143,6 @@
     margin-bottom: 24px;
   }
 
-  .primary-button {
-    border: none;
-    border-radius: 10px;
-    padding: 10px 16px;
-    background: linear-gradient(135deg, var(--primary), var(--primary-end));
-    color: var(--on-primary);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
   .hero {
     background: var(--panel);
     border: 1px solid var(--border);
