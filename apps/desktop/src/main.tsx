@@ -3,8 +3,15 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
+const Root =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).get('preview') === 'ui'
+    ? React.lazy(() => import('./dev/PrimitivePreview'))
+    : App;
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <React.Suspense fallback={<p>Loading preview…</p>}>
+      <Root />
+    </React.Suspense>
   </React.StrictMode>
 );

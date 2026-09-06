@@ -37,6 +37,7 @@
   --color-foreground-strong: var(--text-strong);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
+  --color-primary-highlight: var(--primary-highlight);
   --color-on-primary: var(--on-primary);
   --color-selected: var(--selected);
   --color-selected-border: var(--selected-border);
