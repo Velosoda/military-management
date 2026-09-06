@@ -9,6 +9,7 @@ if (import.meta.env.DEV) {
   if (preview === 'ui') Root = React.lazy(() => import('./dev/PrimitivePreview'));
   if (preview === 'utilities') Root = React.lazy(() => import('./dev/UtilityPreview'));
   if (preview === 'command') Root = React.lazy(() => import('./dev/CommandOverviewPreview'));
+  if (preview === 'navigation') Root = React.lazy(() => import('./dev/NavigationPreview'));
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

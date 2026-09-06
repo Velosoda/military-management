@@ -1,90 +1,71 @@
-import { Button } from '@/components/ui/button';
-import { History, Inbox, Info, Map, Shield, Target, Truck, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { emptyInbox, type InboxView } from './app/inbox-view';
+import { resolveRoute } from './app/routes';
+import { useRouteHash } from './app/use-route';
+import { PlayerCard } from './components/layout/PlayerCard';
+import { Sidebar } from './components/layout/Sidebar';
+import { Topbar } from './components/layout/Topbar';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/ui/dialog';
+import { HomePage } from './pages/home/HomePage';
+import { InboxPage } from './pages/inbox/InboxPage';
+import { PlaceholderPage } from './pages/shared/PlaceholderPage';
 
-const navigation = [
-  { label: 'Inbox', icon: Inbox },
-  { label: 'Strategic Map', icon: Map },
-  { label: 'Operations', icon: Target },
-  { label: 'Military', icon: Shield },
-  { label: 'Personnel', icon: Users },
-  { label: 'Logistics', icon: Truck },
-  { label: 'History', icon: History }
-];
-
-const panels = [
-  { title: 'Inbox', detail: 'Reports, requests, and warnings' },
-  { title: 'Strategic Map', detail: 'Regions, sectors, routes, and control' },
-  { title: 'Operations', detail: 'Objectives, commanders, and current orders' },
-  { title: 'Military', detail: 'Formations, readiness, and command structure' }
-];
-
-export default function App() {
+export default function App({ inbox = emptyInbox }: { inbox?: InboxView }) {
+  const hash = useRouteHash();
+  const route = resolveRoute(hash);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [reportId, setReportId] = useState<string | null>(null);
+  const report = inbox.reports.find((item) => item.id === reportId);
+  useEffect(() => {
+    document.title = `${route?.title ?? 'Page not found'} — Military Management`;
+    heading.current?.focus();
+    heading.current?.scrollIntoView({ block: 'start' });
+  }, [hash, route?.title]);
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand-block">
-          <div className="brand-mark">MM</div>
+      <a
+        href="#main-content"
+        className="skip-link"
+        onClick={(event) => {
+          event.preventDefault();
+          heading.current?.focus();
+        }}
+      >
+        Skip to page content
+      </a>
+      <PlayerCard />
+      <Topbar activeId={route?.id} unreadCount={inbox.unreadCount} />
+      <Sidebar activeId={route?.id} />
+      <main id="main-content" className="main-panel">
+        <h1 ref={heading} tabIndex={-1} className="mb-6 text-2xl outline-none">
+          {route?.title ?? 'Page not found'}
+        </h1>
+        {route?.id === 'home' ? (
+          <HomePage inbox={inbox} onOpenReport={setReportId} />
+        ) : route?.id === 'inbox' ? (
+          <InboxPage inbox={inbox} onOpenReport={setReportId} />
+        ) : route ? (
+          <PlaceholderPage description={route.description} />
+        ) : (
           <div>
-            <p className="eyebrow">Command</p>
-            <h1>Military Management</h1>
+            <p>This destination is unavailable.</p>
+            <a className="text-primary-highlight underline" href="#/home">
+              Return Home
+            </a>
           </div>
-        </div>
-
-        <nav className="nav" aria-label="Main navigation">
-          {navigation.map(({ label, icon: Icon }) => (
-            <button
-              key={label}
-              className={`nav-item${label === 'Inbox' ? ' active' : ''}`}
-              disabled
-            >
-              <Icon
-                size={16}
-                strokeWidth={2}
-                className="shrink-0"
-                aria-hidden="true"
-                focusable="false"
-              />
-              {label}
-            </button>
-          ))}
-        </nav>
-      </aside>
-
-      <main className="main-panel">
-        <header className="topbar">
-          <div>
-            <p className="eyebrow">Military Management</p>
-            <h2>Application preview</h2>
-          </div>
-          <Button disabled>Advance Day</Button>
-        </header>
-
-        <section className="hero">
-          <div>
-            <p className="eyebrow">No campaign loaded</p>
-            <h3>Campaign creation and daily turns are coming soon.</h3>
-          </div>
-          <div className="status-pill inline-flex items-center gap-2 bg-panel-raised text-muted">
-            <Info
-              size={16}
-              strokeWidth={2}
-              className="shrink-0"
-              aria-hidden="true"
-              focusable="false"
-            />
-            Preview
-          </div>
-        </section>
-
-        <section className="panel-grid" aria-label="Overview panels">
-          {panels.map((panel) => (
-            <article key={panel.title} className="panel-card">
-              <p className="eyebrow">{panel.title}</p>
-              <h4>{panel.detail}</h4>
-            </article>
-          ))}
-        </section>
+        )}
       </main>
+      <Dialog
+        open={Boolean(report)}
+        onOpenChange={(open) => {
+          if (!open) setReportId(null);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>{report?.title ?? 'Report'}</DialogTitle>
+          <DialogDescription>{report?.summary ?? ''}</DialogDescription>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

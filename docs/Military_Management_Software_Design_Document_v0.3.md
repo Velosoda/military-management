@@ -585,6 +585,8 @@ Write operations are explicit commands; UI reads use purpose-built query/read mo
 
 # 20. UI / Screen Architecture
 
+ENV-02-T08 user decision: Home is the landing summary and includes the inbox queue. The player summary sits at top left; core game screens use left navigation. A persistent top bar provides Help, Settings, Inbox with an unread indicator, and Advance Day, in that order. Inbox remains a dedicated screen outside core navigation. Home summarizes military totals, ongoing work, and branches as their campaign read models become available. This ticket establishes navigation and placeholders only; campaign behavior remains with its owning tickets. See [application navigation](application_navigation.md).
+
 | **Screen**              | **MVP1 Responsibilities**                                                                                                   |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------|
 | Inbox                   | Reports, requests, warnings, links to relevant operation/map/entity.                                                        |

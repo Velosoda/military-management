@@ -1,0 +1,85 @@
+import {
+  FlaskConical,
+  History,
+  House,
+  Map,
+  Shield,
+  Target,
+  Truck,
+  Users,
+  type LucideIcon
+} from 'lucide-react';
+
+export type AppRoute = { id: string; title: string; description: string; icon?: LucideIcon };
+export const coreRoutes: AppRoute[] = [
+  { id: 'home', title: 'Home', description: 'Your command summary.', icon: House },
+  {
+    id: 'map',
+    title: 'Strategic Map',
+    description: 'Regions, routes, and known positions will appear here.',
+    icon: Map
+  },
+  {
+    id: 'operations',
+    title: 'Operations',
+    description: 'Operations, objectives, and military orders will appear here.',
+    icon: Target
+  },
+  {
+    id: 'military',
+    title: 'Military',
+    description: 'Branches, formations, readiness, and equipment will appear here.',
+    icon: Shield
+  },
+  {
+    id: 'personnel',
+    title: 'Personnel',
+    description: 'Personnel records and assignments will appear here.',
+    icon: Users
+  },
+  {
+    id: 'logistics',
+    title: 'Logistics / Procurement',
+    description: 'Supplies, procurement, and deliveries will appear here.',
+    icon: Truck
+  },
+  {
+    id: 'history',
+    title: 'History',
+    description: 'Campaign events and service history will appear here.',
+    icon: History
+  }
+];
+export const navigationRoutes: AppRoute[] = [
+  ...coreRoutes,
+  ...(import.meta.env.DEV
+    ? [
+        {
+          id: 'simulation-lab',
+          title: 'Simulation Lab',
+          description: 'Development scenario controls will appear here.',
+          icon: FlaskConical
+        }
+      ]
+    : [])
+];
+export const routes: AppRoute[] = [
+  ...navigationRoutes,
+  { id: 'inbox', title: 'Inbox', description: 'Reports, requests, and alerts.' },
+  { id: 'settings', title: 'Settings', description: 'Game preferences will be available here.' },
+  {
+    id: 'help',
+    title: 'Help',
+    description: 'Guides and reference material will be available here.'
+  }
+];
+
+export function resolveRoute(hash: string, available: AppRoute[] = routes): AppRoute | undefined {
+  const id =
+    hash === '' || hash === '#' || hash === '#/'
+      ? 'home'
+      : hash.startsWith('#/')
+        ? hash.slice(2)
+        : '';
+  return available.find((route) => route.id === id);
+}

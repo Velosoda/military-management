@@ -95,5 +95,5 @@ The `.env.example` settings describe future development adapters and are not yet
 - [Engineering contract](AGENTS.md), applied at the repository root.
 - [Game design v0.2](docs/Military_Management_Game_Design_Document_v0.2.md).
 - [Software design v0.3](docs/Military_Management_Software_Design_Document_v0.3.md).
-- [MVP1 backlog v0.3](docs/Military_Management_MVP1_Development_Backlog_v0.3.md).
+- [MVP1 backlog v0.4](docs/Military_Management_MVP1_Development_Backlog_v0.4.md).
 - [Audit and outstanding decisions](docs/project_audit.md).
