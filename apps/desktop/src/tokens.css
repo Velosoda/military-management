@@ -1,0 +1,48 @@
+/* ENV-02-T03: palette ownership lives here; screens use semantic names.
+   Operational/intelligence colors supplement visible text, never replace it. */
+:root {
+  --background: #09131d;
+  --background-start: #0b1723;
+  --background-end: #0f1e2c;
+  --panel: #0e1c27;
+  --panel-raised: #142536;
+  --border: rgba(137, 168, 205, 0.2);
+  --text: #e8edf6;
+  --text-strong: #edf4ff;
+  --muted: #8aa4c4;
+
+  --primary: #3d7ae5;
+  --primary-highlight: #7db6ff;
+  --primary-end: #5ea0ff;
+  --on-primary: #ffffff;
+  --selected: rgba(59, 123, 220, 0.12);
+  --selected-border: rgba(125, 182, 255, 0.35);
+
+  --danger: #ffc5c5;
+  --warning: #e9c46a;
+  --success: #a3d9a5;
+  --intel-unknown: #8aa4c4;
+  --intel-confirmed: #96c8ff;
+}
+
+/* Tailwind v4 aliases resolve against the same runtime tokens as plain CSS.
+   Remove default palette utilities so product colors have semantic names. */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-border: var(--border);
+  --color-foreground: var(--text);
+  --color-foreground-strong: var(--text-strong);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-selected: var(--selected);
+  --color-selected-border: var(--selected-border);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-intel-unknown: var(--intel-unknown);
+  --color-intel-confirmed: var(--intel-confirmed);
+}

@@ -58,7 +58,7 @@ export default function App() {
             <p className="eyebrow">No campaign loaded</p>
             <h3>Campaign creation and daily turns are coming soon.</h3>
           </div>
-          <div className="status-pill">Preview</div>
+          <div className="status-pill bg-panel-raised text-muted">Preview</div>
         </section>
 
         <section className="panel-grid" aria-label="Overview panels">
