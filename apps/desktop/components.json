@@ -3,6 +3,7 @@
   "style": "base-nova",
   "rsc": false,
   "tsx": true,
+  "iconLibrary": "lucide",
   "tailwind": {
     "config": "",
     "css": "src/index.css",

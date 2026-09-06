@@ -1,4 +1,15 @@
 import { Button } from '@/components/ui/button';
+import { History, Inbox, Info, Map, Shield, Target, Truck, Users } from 'lucide-react';
+
+const navigation = [
+  { label: 'Inbox', icon: Inbox },
+  { label: 'Strategic Map', icon: Map },
+  { label: 'Operations', icon: Target },
+  { label: 'Military', icon: Shield },
+  { label: 'Personnel', icon: Users },
+  { label: 'Logistics', icon: Truck },
+  { label: 'History', icon: History }
+];
 
 const panels = [
   { title: 'Inbox', detail: 'Reports, requests, and warnings' },
@@ -20,27 +31,22 @@ export default function App() {
         </div>
 
         <nav className="nav" aria-label="Main navigation">
-          <button className="nav-item active" disabled>
-            Inbox
-          </button>
-          <button className="nav-item" disabled>
-            Strategic Map
-          </button>
-          <button className="nav-item" disabled>
-            Operations
-          </button>
-          <button className="nav-item" disabled>
-            Military
-          </button>
-          <button className="nav-item" disabled>
-            Personnel
-          </button>
-          <button className="nav-item" disabled>
-            Logistics
-          </button>
-          <button className="nav-item" disabled>
-            History
-          </button>
+          {navigation.map(({ label, icon: Icon }) => (
+            <button
+              key={label}
+              className={`nav-item${label === 'Inbox' ? ' active' : ''}`}
+              disabled
+            >
+              <Icon
+                size={16}
+                strokeWidth={2}
+                className="shrink-0"
+                aria-hidden="true"
+                focusable="false"
+              />
+              {label}
+            </button>
+          ))}
         </nav>
       </aside>
 
@@ -58,7 +64,16 @@ export default function App() {
             <p className="eyebrow">No campaign loaded</p>
             <h3>Campaign creation and daily turns are coming soon.</h3>
           </div>
-          <div className="status-pill bg-panel-raised text-muted">Preview</div>
+          <div className="status-pill inline-flex items-center gap-2 bg-panel-raised text-muted">
+            <Info
+              size={16}
+              strokeWidth={2}
+              className="shrink-0"
+              aria-hidden="true"
+              focusable="false"
+            />
+            Preview
+          </div>
         </section>
 
         <section className="panel-grid" aria-label="Overview panels">
