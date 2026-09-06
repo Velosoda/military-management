@@ -1,13 +1,13 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { DataTable, type GameColumnDef } from './data-table';
-import { InboxSummary } from './inbox-summary';
-import { IntelConfidence } from './intel-confidence';
-import { MilitarySummary } from './military-summary';
-import { ReadinessIndicator } from './readiness-indicator';
-import { StatusBadge } from './status-badge';
-import { WorkQueue } from './work-queue';
+import { DataTable, type GameColumnDef } from '../shared/data-table';
+import { InboxSummary } from '../inbox/inbox-summary';
+import { IntelConfidence } from '../shared/intel-confidence';
+import { MilitarySummary } from '../military/military-summary';
+import { ReadinessIndicator } from '../military/readiness-indicator';
+import { StatusBadge } from '../shared/status-badge';
+import { WorkQueue } from '../activity/work-queue';
 
 describe('ENV-02-T07 game presentation contracts', () => {
   it('keeps the supplied status meaning visible rather than relying on color', () => {

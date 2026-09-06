@@ -1,5 +1,5 @@
-import { Button } from '../ui/button';
-import { StatusBadge, type StatusTone } from './status-badge';
+import { Button } from '../../ui/button';
+import { StatusBadge, type StatusTone } from '../shared/status-badge';
 
 export type InboxReport = {
   id: string;

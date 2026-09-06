@@ -8,12 +8,12 @@ import {
   DialogHeader,
   DialogTitle
 } from '../components/ui/dialog';
-import { DataTable, type GameColumnDef } from '../components/game/data-table';
-import { InboxSummary } from '../components/game/inbox-summary';
-import { MilitarySummary } from '../components/game/military-summary';
-import { ReadinessIndicator } from '../components/game/readiness-indicator';
-import { IntelConfidence } from '../components/game/intel-confidence';
-import { WorkQueue } from '../components/game/work-queue';
+import { DataTable, type GameColumnDef } from '../components/game/shared/data-table';
+import { InboxSummary } from '../components/game/inbox/inbox-summary';
+import { MilitarySummary } from '../components/game/military/military-summary';
+import { ReadinessIndicator } from '../components/game/military/readiness-indicator';
+import { IntelConfidence } from '../components/game/shared/intel-confidence';
+import { WorkQueue } from '../components/game/activity/work-queue';
 import {
   sampleBranches,
   sampleFormations,

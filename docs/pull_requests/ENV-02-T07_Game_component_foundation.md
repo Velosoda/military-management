@@ -9,6 +9,7 @@ Establish shared game presentation components around the user's command-overview
 ## What I changed
 
 - Added DataTable, StatusBadge, ReadinessIndicator, IntelConfidence, InboxSummary, MilitarySummary, and WorkQueue under `components/game` using the approved UI stack.
+- Organized game components into inbox, activity, military, and shared folders, with cross-feature contract tests kept separately. Documented how page-specific sections should be colocated as screens grow.
 - Kept state local: category filtering, selected branch, and selected report. Derived displayed rows instead of duplicating campaign data in stores.
 - Preserved unknown readiness, observation timestamps, explicit metric units, blocked work, and extensible activity categories.
 - Added `?preview=command` with Army, Navy, Air Force, and a custom Coast Guard branch; procurement, military orders, projects, training, and maintenance; report dialogs and branch selection.

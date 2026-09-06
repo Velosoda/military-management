@@ -1,6 +1,6 @@
 import { useId, useState } from 'react';
-import { DataTable, type GameColumnDef } from './data-table';
-import { StatusBadge, type StatusTone } from './status-badge';
+import { DataTable, type GameColumnDef } from '../shared/data-table';
+import { StatusBadge, type StatusTone } from '../shared/status-badge';
 
 export type OngoingWork = {
   id: string;

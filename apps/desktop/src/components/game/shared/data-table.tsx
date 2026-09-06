@@ -8,7 +8,7 @@ import {
   type ColumnDef,
   type RowData
 } from '@tanstack/react-table';
-import { Button } from '../ui/button';
+import { Button } from '../../ui/button';
 
 const features = tableFeatures({
   rowSortingFeature,

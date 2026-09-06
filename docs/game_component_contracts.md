@@ -8,6 +8,21 @@ Home-screen placement remains undecided. This ticket establishes presentation co
 
 ## Ownership and contracts
 
+The folder layout groups components by feature and keeps cross-feature presentation shared:
+
+```text
+components/
+  ui/                     # Base UI / shadcn primitives
+  game/
+    inbox/                # InboxSummary
+    activity/             # WorkQueue
+    military/             # MilitarySummary, ReadinessIndicator
+    shared/               # DataTable, StatusBadge, IntelConfidence
+    __tests__/            # Cross-feature rendering contracts
+```
+
+As actual pages arrive, page-specific sections stay with their page; reusable feature pieces stay here. Add subsection folders as they earn their place. See `react_standards.md` for the organization convention.
+
 Components live in `apps/desktop/src/components/game`. They consume presentation data and callbacks. They never query SQLite, invent game transitions, calculate readiness thresholds, or store campaign state. Application read models own aggregation, interval filtering, formatting, and activity eligibility.
 
 | Component            | Contract                                                                                                                                                                                                                                                                                                             |

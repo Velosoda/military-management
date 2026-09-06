@@ -1,8 +1,8 @@
-import type { InboxReport } from '../components/game/inbox-summary';
-import type { OngoingWork } from '../components/game/work-queue';
-import type { IntelAssessment } from '../components/game/intel-confidence';
-import type { ReadinessAssessment } from '../components/game/readiness-indicator';
-import type { MilitaryMetric } from '../components/game/military-summary';
+import type { InboxReport } from '../components/game/inbox/inbox-summary';
+import type { OngoingWork } from '../components/game/activity/work-queue';
+import type { IntelAssessment } from '../components/game/shared/intel-confidence';
+import type { ReadinessAssessment } from '../components/game/military/readiness-indicator';
+import type { MilitaryMetric } from '../components/game/military/military-summary';
 
 // Synthetic presentation data only. These are not domain enums or game rules.
 export const sampleBranches = [
