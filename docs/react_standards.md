@@ -16,6 +16,12 @@ Prefer focused function components with explicit, typed props. Split a component
 
 Follow AHA: allow small duplication while learning actual use cases, then extract a stable common responsibility. Do not build a universal game table, form engine, or speculative component API before its consumers are understood. Existing `components/ui` primitives should be reused; `components/game` abstractions should grow from the scoped game requirements. See [AHA Programming](https://kentcdodds.com/blog/aha-programming).
 
+## Directory organization
+
+Organize by feature ownership, then by page section when that feature grows. `components/ui/` holds shadcn/Base UI primitives. `components/game/shared/` holds game presentation used across features; `components/game/inbox/`, `activity/`, and `military/` hold their respective feature components. Pages compose those pieces. Keep a page-only section beside its page when real page modules are introduced; promote it to a shared location only when another consumer needs it. A feature folder can gain subsection folders when there are enough related components to justify them, rather than creating empty hierarchies in advance.
+
+Colocate focused tests with their component or feature. Cross-feature composition/contract tests may live in `components/game/__tests__/`. Use direct imports so ownership remains visible; avoid blanket barrel exports and miscellaneous `common` or `helpers` dumping grounds.
+
 ## Rendering, effects, and performance
 
 Keep rendering pure. Put actions triggered by the user in event handlers. Use effects for synchronization with external systems, including cleanup for subscriptions and protection against stale asynchronous results. Do not use effects to derive values or orchestrate chains of local state updates. Respect hook dependency semantics rather than suppressing warnings to force a lifecycle pattern. These are project implementation rules supporting the state-ownership principles above.
