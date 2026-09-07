@@ -4,7 +4,7 @@ An offline desktop military management simulation: build a persistent institutio
 
 ## Current state
 
-The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Campaigns, SQLite, simulation, working navigation, the approved component system, and Simulation Lab are not implemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
+The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Navigation and shared UI components are available. Development builds open a local SQLite connection; campaigns, migrations, simulation, and functional Simulation Lab controls remain unimplemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
 
 ## Windows setup
 
@@ -40,6 +40,8 @@ corepack pnpm check
 corepack pnpm build:ui
 ```
 
+See [SQLite foundation](docs/sqlite_foundation.md) for connection ownership, development paths, and native tests.
+
 ## Root commands
 
 See [desktop development and hot-reload verification](docs/desktop_development.md) for the normal edit/save workflow and port-conflict recovery.
@@ -58,10 +60,12 @@ Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enable
 | `dev`                                      | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                       |
 | `build`                                    | Native production bundle; needs native prerequisites                                                                                   |
 | `dev:ui` / `build:ui`                      | Browser preview / frontend-only build of the same React source                                                                         |
-| `db:status`                                | Report that SQLite is not implemented                                                                                                  |
+| `db:status`                                | Report pending migration/DB command integration                                                                                        |
 | `db:migrate` / `db:reset` / `db:bootstrap` | Explicitly fail until persistence is implemented; never report successful no-op database work                                          |
 
 E2E, simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
+
+`corepack pnpm test:native` runs the native SQLite and development-path tests. The full `check` command includes it and requires the Rust/native development prerequisites above.
 
 ## Structure and ownership
 
@@ -70,7 +74,7 @@ apps/desktop/           React presentation, Vite configuration and Tauri shell
 packages/application/  Commands, queries and orchestration (reserved)
 packages/domain/       Entities and invariants (reserved)
 packages/simulation/   Deterministic daily simulation (reserved)
-packages/persistence/  SQLite adapters, repositories and migrations (reserved)
+packages/persistence/  Native SQLite connection; repositories/migrations follow
 packages/shared/       Shared types and utilities (reserved)
 packages/scenarios/    Reusable deterministic fixtures (reserved)
 tests/integration/     Foundation tests; future cross-package/SQLite tests
@@ -84,7 +88,7 @@ docs/                  Design, backlog and audit
 
 Dependency direction: Desktop → Application → Domain/Simulation. Persistence implements repository boundaries. Domain/simulation must not import React or Tauri; UI must not directly mutate SQLite. Empty packages deliberately contain no fake build commands or invented domain models.
 
-The `.env.example` settings describe future development adapters and are not yet consumed by the preview. Bootstrap never overwrites `.env.local`. Build outputs, Tauri-generated schemas and local logs are ignored. Tauri icons are committed assets generated from `apps/desktop/src-tauri/icons/source.svg`; Cargo builds never rewrite source assets.
+The native development app consumes `MILITARY_MANAGEMENT_DB_PATH` from the process environment or `.env.local`; browser preview does not open a database. Other `.env.example` settings remain reserved. Bootstrap never overwrites `.env.local`. Build outputs, Tauri-generated schemas and local logs are ignored. Tauri icons are committed assets generated from `apps/desktop/src-tauri/icons/source.svg`; Cargo builds never rewrite source assets.
 
 ## Troubleshooting
 
