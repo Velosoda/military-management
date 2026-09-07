@@ -4,7 +4,7 @@ An offline desktop military management simulation: build a persistent institutio
 
 ## Current state
 
-The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Navigation and shared UI components are available. Development builds open a local SQLite connection; campaigns, migrations, simulation, and functional Simulation Lab controls remain unimplemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
+The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Navigation and shared UI components are available. Development builds open and migrate a local SQLite database; campaigns, simulation, and functional Simulation Lab controls remain unimplemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
 
 ## Windows setup
 
