@@ -1,4 +1,5 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
+mod migrations;
 use rusqlite::Connection;
 use std::{error::Error, fs, path::Path, sync::Mutex, time::Duration};
 
@@ -9,6 +10,24 @@ pub struct Database {
 }
 
 impl Database {
+    /// Explicitly upgrade using only the embedded migration catalog.
+    pub fn migrate(&self) -> PersistenceResult<u32> {
+        let mut connection = self
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned")?;
+        migrations::migrate(&mut connection)
+    }
+
+    /// Inspect validated migration history without creating or changing tables.
+    pub fn schema_version(&self) -> PersistenceResult<u32> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned")?;
+        migrations::schema_version(&connection)
+    }
+
     /// Open or create a file without replacing existing contents.
     /// Every connection is configured before it can be used by repositories.
     pub fn open(path: &Path) -> PersistenceResult<Self> {

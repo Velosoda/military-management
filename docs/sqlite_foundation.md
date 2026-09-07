@@ -8,7 +8,7 @@ The [Tauri SQL plugin](https://v2.tauri.app/plugin/sql/) exposes JavaScript load
 
 ## Development connection
 
-`corepack pnpm dev` creates/opens a file database during native setup and retains it as managed state. Each connection enables and verifies foreign keys before use and sets a five-second busy timeout. Existing data is preserved; invalid database files produce a startup error rather than being replaced. This does not create a campaign, run migrations, or seed tables.
+`corepack pnpm dev` creates/opens a file database during native setup and retains it as managed state. Each connection enables and verifies foreign keys before use and sets a five-second busy timeout. Existing data is preserved; invalid database files produce a startup error rather than being replaced. ENV-03-T02 now runs the embedded schema migrations during native development startup; it does not create a campaign or seed gameplay tables. See [migration workflow](sqlite_migrations.md).
 
 Database path precedence is the process environment's `MILITARY_MANAGEMENT_DB_PATH`, then the same key in the checkout's `.env.local`, then `./dev-data/military-management-dev.db`. Relative paths resolve against the checkout, independent of the terminal's working directory. An empty value or `:memory:` is rejected. Parent directories are created when needed. `.env.local` is read without changing the process environment or overwriting the file.
 
@@ -26,4 +26,4 @@ Verified on Windows on 2026-09-07: `corepack pnpm check` passed all 40 existing 
 
 ## Deferred work
 
-Migration/schema tracking, developer migration/reset/seed commands, transaction helpers, and bootstrap/doctor integration remain ENV-03-T02 through T05. `db:status` reports this boundary without opening a database. The TypeScript persistence package manifest remains the workspace ownership marker; it exports no placeholder frontend SQL API.
+Migration/schema tracking is delivered by ENV-03-T02. Developer migration/reset/seed commands, transaction helpers, and bootstrap/doctor integration remain ENV-03-T03 through T05. `db:status` reports this boundary without opening a database. The TypeScript persistence package manifest remains the workspace ownership marker; it exports no placeholder frontend SQL API.

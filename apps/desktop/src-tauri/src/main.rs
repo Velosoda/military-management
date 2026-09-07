@@ -17,8 +17,14 @@ fn main() {
                             path.display()
                         ))
                     })?;
+                let version = database.migrate().map_err(|error| {
+                    std::io::Error::other(format!(
+                        "Cannot migrate development database {}: {error}",
+                        path.display()
+                    ))
+                })?;
                 eprintln!(
-                    "Development SQLite ready: {} (foreign keys enabled)",
+                    "Development SQLite ready: {} (foreign keys enabled, schema version {version})",
                     path.display()
                 );
                 app.manage(database);

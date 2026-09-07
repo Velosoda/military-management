@@ -1,0 +1,256 @@
+use crate::PersistenceResult;
+use rusqlite::{Connection, TransactionBehavior};
+
+struct Migration {
+    version: u32,
+    name: &'static str,
+    sql: &'static str,
+}
+
+const MIGRATIONS: &[Migration] = &[Migration {
+    version: 1,
+    name: "schema_migrations",
+    sql: include_str!("../migrations/0001_schema_migrations.sql"),
+}];
+
+pub(super) fn migrate(connection: &mut Connection) -> PersistenceResult<u32> {
+    apply(connection, MIGRATIONS)
+}
+
+pub(super) fn schema_version(connection: &Connection) -> PersistenceResult<u32> {
+    inspect(connection, MIGRATIONS)
+}
+
+fn inspect(connection: &Connection, migrations: &[Migration]) -> PersistenceResult<u32> {
+    for (index, migration) in migrations.iter().enumerate() {
+        if migration.version as usize != index + 1 {
+            return Err("Migration catalog must be ordered and contiguous from version 1".into());
+        }
+    }
+    let exists: bool = connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name = 'schema_migrations')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !exists {
+        return Ok(0);
+    }
+    let mut statement =
+        connection.prepare("SELECT version, name, sql FROM schema_migrations ORDER BY version")?;
+    let rows = statement.query_map([], |row| {
+        Ok((
+            row.get::<_, u32>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, String>(2)?,
+        ))
+    })?;
+    let mut version = 0;
+    for row in rows {
+        let (stored_version, name, sql) = row?;
+        if stored_version != version + 1 {
+            return Err("Migration history has a gap or invalid version".into());
+        }
+        let expected = migrations
+            .get(version as usize)
+            .ok_or("Database schema is newer than this application supports")?;
+        if name != expected.name || sql.replace("\r\n", "\n") != expected.sql.replace("\r\n", "\n")
+        {
+            return Err(format!("Applied migration {stored_version} differs from the embedded migration; do not edit applied migrations").into());
+        }
+        version = stored_version;
+    }
+    if version == 0 {
+        return Err(
+            "Migration history exists but is empty; refusing to adopt an untracked schema".into(),
+        );
+    }
+    Ok(version)
+}
+
+fn apply(connection: &mut Connection, migrations: &[Migration]) -> PersistenceResult<u32> {
+    // Serialize writers before reading the history, including independent app instances.
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let current = inspect(&transaction, migrations)?;
+    for migration in migrations.iter().skip(current as usize) {
+        transaction.execute_batch(migration.sql)?;
+        transaction.execute(
+            "INSERT INTO schema_migrations (version, name, sql) VALUES (?1, ?2, ?3)",
+            rusqlite::params![
+                migration.version,
+                migration.name,
+                migration.sql.replace("\r\n", "\n")
+            ],
+        )?;
+    }
+    let version = inspect(&transaction, migrations)?;
+    transaction.commit()?;
+    Ok(version)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Database;
+
+    fn upgrade() -> Vec<Migration> {
+        vec![
+            Migration {
+                version: 1,
+                name: MIGRATIONS[0].name,
+                sql: MIGRATIONS[0].sql,
+            },
+            Migration {
+                version: 2,
+                name: "fixture",
+                sql: "CREATE TABLE fixture(value TEXT); INSERT INTO fixture VALUES ('kept');",
+            },
+        ]
+    }
+
+    #[test]
+    fn env_03_t02_failed_fresh_migration_leaves_no_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("fresh-failure.db")).unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        let mut catalog = upgrade();
+        catalog[1].sql = "INSERT INTO missing VALUES (1);";
+        assert!(apply(&mut connection, &catalog).is_err());
+        assert_eq!(schema_version(&connection).unwrap(), 0);
+        assert_eq!(migrate(&mut connection).unwrap(), 1);
+    }
+
+    #[test]
+    fn env_03_t02_concurrent_connections_apply_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("concurrent.db");
+        let first = Database::open(&path).unwrap();
+        let second = Database::open(&path).unwrap();
+        let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
+        let other = barrier.clone();
+        let worker = std::thread::spawn(move || {
+            other.wait();
+            first.migrate().unwrap()
+        });
+        barrier.wait();
+        assert_eq!(second.migrate().unwrap(), 1);
+        assert_eq!(worker.join().unwrap(), 1);
+        assert_eq!(second.schema_version().unwrap(), 1);
+    }
+
+    #[test]
+    fn env_03_t02_line_endings_do_not_invalidate_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("line-endings.db")).unwrap();
+        db.migrate().unwrap();
+        db.connection
+            .lock()
+            .unwrap()
+            .execute(
+                "UPDATE schema_migrations SET sql = ?1 WHERE version = 1",
+                [MIGRATIONS[0]
+                    .sql
+                    .replace("\r\n", "\n")
+                    .replace('\n', "\r\n")],
+            )
+            .unwrap();
+        assert_eq!(db.migrate().unwrap(), 1);
+    }
+
+    #[test]
+    fn env_03_t02_fresh_repeat_and_read_only_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("fresh.db");
+        let db = Database::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 0);
+        assert_eq!(db.migrate().unwrap(), 1);
+        drop(db);
+        let before = std::fs::read(&path).unwrap();
+        let reopened = Database::open(&path).unwrap();
+        assert_eq!(reopened.schema_version().unwrap(), 1);
+        assert_eq!(reopened.migrate().unwrap(), 1);
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+
+    #[test]
+    fn env_03_t02_upgrades_once_and_preserves_existing_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("upgrade.db")).unwrap();
+        db.migrate().unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE existing(value TEXT); INSERT INTO existing VALUES ('original');",
+            )
+            .unwrap();
+        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
+        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
+        let value: String = connection
+            .query_row("SELECT value FROM existing", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(value, "original");
+        let count: u32 = connection
+            .query_row("SELECT count(*) FROM fixture", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn env_03_t02_failure_rolls_back_pending_schema_and_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("rollback.db")).unwrap();
+        db.migrate().unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        let mut catalog = upgrade();
+        catalog.push(Migration {
+            version: 3,
+            name: "broken",
+            sql: "INSERT INTO nonexistent VALUES (1);",
+        });
+        assert!(apply(&mut connection, &catalog).is_err());
+        assert_eq!(schema_version(&connection).unwrap(), 1);
+        assert!(connection.prepare("SELECT * FROM fixture").is_err());
+        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
+    }
+
+    #[test]
+    fn env_03_t02_rejects_newer_or_edited_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("history.db")).unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        apply(&mut connection, &upgrade()).unwrap();
+        assert!(migrate(&mut connection)
+            .unwrap_err()
+            .to_string()
+            .contains("newer"));
+        connection
+            .execute(
+                "UPDATE schema_migrations SET sql = 'changed' WHERE version = 1",
+                [],
+            )
+            .unwrap();
+        assert!(apply(&mut connection, &upgrade())
+            .unwrap_err()
+            .to_string()
+            .contains("differs"));
+    }
+
+    #[test]
+    fn env_03_t02_rejects_gaps_and_empty_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("invalid.db")).unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        let mut catalog = upgrade();
+        catalog[1].version = 3;
+        assert!(apply(&mut connection, &catalog).is_err());
+        assert_eq!(schema_version(&connection).unwrap(), 0);
+        apply(&mut connection, &upgrade()).unwrap();
+        connection
+            .execute("DELETE FROM schema_migrations WHERE version = 1", [])
+            .unwrap();
+        assert!(apply(&mut connection, &upgrade()).is_err());
+        connection
+            .execute("DELETE FROM schema_migrations", [])
+            .unwrap();
+        assert!(migrate(&mut connection).is_err());
+    }
+}
