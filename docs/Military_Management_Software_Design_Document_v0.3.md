@@ -527,6 +527,8 @@ Live state and historical events are separate. The current game should not be re
 
 # 18. Persistence and SQLite Strategy
 
+ENV-03-T01 implementation decision: use rusqlite with bundled SQLite in the native `packages/persistence` crate, with private connections and future typed repository methods. Tauri owns lifecycle wiring; React receives no raw-SQL IPC or database bindings. Development setup opens the configured local database with foreign keys enabled. This selects the SQLite adapter only, not a domain/simulation language or campaign schema. See [SQLite foundation](sqlite_foundation.md).
+
 Each campaign is stored locally. The preferred save model is one SQLite database per campaign plus lightweight metadata/thumbnail files if useful. An alternate single database containing multiple campaigns is acceptable only if it materially simplifies packaging; one-file-per-campaign is easier to back up, copy, inspect, and recover.
 
 ## Persistence Rules

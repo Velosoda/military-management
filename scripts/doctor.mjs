@@ -88,7 +88,7 @@ if (process.platform === 'win32') {
 for (const item of checks)
   console.log(`${item.ok ? 'OK' : 'FAIL'} | ${item.name} | ${item.detail}`);
 console.log(
-  'PENDING | SQLite/migrations/scenarios | Not implemented (ENV-03/ENV-06); no campaign database was opened or changed.'
+  'PENDING | Database readiness/migrations/scenarios | Native SQLite connection exists; readiness integration remains ENV-03-T05. No campaign database was opened or changed.'
 );
 const failures = checks.filter((item) => !item.ok).length;
 console.log(

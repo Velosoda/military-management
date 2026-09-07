@@ -18,7 +18,7 @@ If an interrupted session leaves a server or build running, identify its command
 
 ## Persistence boundary
 
-SQLite is not implemented yet. `.env.example` reserves `./dev-data/military-management-dev.db`, but the native shell does not consume that setting or open a database. `corepack pnpm db:status` reports this explicitly. ENV-02-T09 verifies the development database path only when persistence is available, as its acceptance scope specifies; real connection/migration/seed validation belongs to ENV-03 and the bootstrap integration tickets. There is no mock database or alternate browser persistence path.
+ENV-03-T01 now opens the configured local SQLite file in native development builds, with foreign keys enabled. See [SQLite foundation](sqlite_foundation.md) for path precedence and verification. Campaign schemas, migrations, and bootstrap integration remain later tickets; browser preview does not use a substitute database.
 
 ## Agreed scope
 

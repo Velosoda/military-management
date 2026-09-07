@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.base.json --noEmit && corepack pnpm --dir apps/desktop typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test",
+    "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm test:native",
     "dev": "corepack pnpm --dir apps/desktop dev",
     "build": "corepack pnpm --dir apps/desktop build",
     "dev:ui": "corepack pnpm --dir apps/desktop vite:dev",
@@ -24,7 +24,8 @@
     "db:reset": "node ./scripts/db.mjs reset",
     "db:status": "node ./scripts/db.mjs status",
     "db:bootstrap": "node ./scripts/db.mjs bootstrap",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:native": "cargo test --locked --manifest-path packages/persistence/Cargo.toml --target-dir apps/desktop/src-tauri/target && cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
