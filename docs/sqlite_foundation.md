@@ -26,4 +26,4 @@ Verified on Windows on 2026-09-07: `corepack pnpm check` passed all 40 existing 
 
 ## Deferred work
 
-Migration/schema tracking is delivered by ENV-03-T02. Developer migration/reset/seed commands, transaction helpers, and bootstrap/doctor integration remain ENV-03-T03 through T05. `db:status` reports this boundary without opening a database. The TypeScript persistence package manifest remains the workspace ownership marker; it exports no placeholder frontend SQL API.
+Migration/schema tracking is delivered by ENV-03-T02. Developer commands are delivered by ENV-03-T03; `db:status` opens existing databases read-only and does not create missing ones. Transaction helpers and bootstrap/doctor integration remain ENV-03-T04/T05. The TypeScript persistence package manifest remains the workspace ownership marker; it exports no placeholder frontend SQL API.

@@ -4,9 +4,9 @@ This repository is implemented from the authoritative design and architecture do
 
 ## Authority
 
-1. `docs/Military_Management_Game_Design_Document_v0.2.md` is authoritative for player-facing game design and intended behavior.
-2. `docs/Military_Management_Software_Design_Document_v0.3.md` is authoritative for system architecture, ownership, persistence, testing, and approved technology.
-3. `docs/Military_Management_MVP1_Development_Backlog_v0.4.md` defines implementation scope, dependencies, acceptance criteria, and ticket order.
+1. `docs/build/Military_Management_Game_Design_Document_v0.2.md` is authoritative for player-facing game design and intended behavior.
+2. `docs/build/Military_Management_Software_Design_Document_v0.3.md` is authoritative for system architecture, ownership, persistence, testing, and approved technology.
+3. `docs/build/Military_Management_MVP1_Development_Backlog_v0.4.md` defines implementation scope, dependencies, acceptance criteria, and ticket order.
 4. If documents conflict, do not silently choose. Identify the conflict and request/design an explicit update.
 
 ## Work Discipline

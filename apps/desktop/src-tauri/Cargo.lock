@@ -1834,7 +1834,6 @@ dependencies = [
 name = "military-management-desktop"
 version = "0.1.0"
 dependencies = [
- "dotenvy",
  "military-management-persistence",
  "tauri",
  "tauri-build",
@@ -1844,6 +1843,7 @@ dependencies = [
 name = "military-management-persistence"
 version = "0.1.0"
 dependencies = [
+ "dotenvy",
  "rusqlite",
 ]
 

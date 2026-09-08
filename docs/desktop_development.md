@@ -18,7 +18,7 @@ If an interrupted session leaves a server or build running, identify its command
 
 ## Persistence boundary
 
-ENV-03-T01 now opens the configured local SQLite file in native development builds, with foreign keys enabled. See [SQLite foundation](sqlite_foundation.md) for path precedence and verification. ENV-03-T02 now applies the embedded migration history schema at development startup. Campaign schemas, DB CLI commands, and bootstrap integration remain later tickets; browser preview does not use a substitute database.
+ENV-03-T01 now opens the configured local SQLite file in native development builds, with foreign keys enabled. See [SQLite foundation](sqlite_foundation.md) for path precedence and verification. ENV-03-T02 now applies the embedded migration history schema at development startup. ENV-03-T03 adds the DB CLI commands. Campaign schemas and bootstrap integration remain later tickets; browser preview does not use a substitute database.
 
 ## Agreed scope
 

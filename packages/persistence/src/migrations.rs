@@ -70,10 +70,16 @@ fn inspect(connection: &Connection, migrations: &[Migration]) -> PersistenceResu
 fn apply(connection: &mut Connection, migrations: &[Migration]) -> PersistenceResult<u32> {
     // Serialize writers before reading the history, including independent app instances.
     let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let current = inspect(&transaction, migrations)?;
+    let version = apply_pending(&transaction, migrations)?;
+    transaction.commit()?;
+    Ok(version)
+}
+
+fn apply_pending(connection: &Connection, migrations: &[Migration]) -> PersistenceResult<u32> {
+    let current = inspect(connection, migrations)?;
     for migration in migrations.iter().skip(current as usize) {
-        transaction.execute_batch(migration.sql)?;
-        transaction.execute(
+        connection.execute_batch(migration.sql)?;
+        connection.execute(
             "INSERT INTO schema_migrations (version, name, sql) VALUES (?1, ?2, ?3)",
             rusqlite::params![
                 migration.version,
@@ -82,9 +88,31 @@ fn apply(connection: &mut Connection, migrations: &[Migration]) -> PersistenceRe
             ],
         )?;
     }
-    let version = inspect(&transaction, migrations)?;
-    transaction.commit()?;
-    Ok(version)
+    inspect(connection, migrations)
+}
+
+pub(super) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
+    connection.pragma_update(None, "foreign_keys", false)?;
+    let result = (|| {
+        let transaction = connection.transaction_with_behavior(TransactionBehavior::Exclusive)?;
+        let objects: Vec<(String, String)> = {
+            let mut query = transaction.prepare("SELECT type, name FROM sqlite_schema WHERE type IN ('table', 'view') AND substr(name, 1, 7) != 'sqlite_' ORDER BY type DESC")?;
+            let rows = query.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+            rows.collect::<rusqlite::Result<_>>()?
+        };
+        for (kind, name) in objects {
+            transaction.execute_batch(&format!(
+                "DROP {} \"{}\"",
+                kind,
+                name.replace('"', "\"\"")
+            ))?;
+        }
+        let version = apply_pending(&transaction, MIGRATIONS)?;
+        transaction.commit()?;
+        Ok(version)
+    })();
+    connection.pragma_update(None, "foreign_keys", true)?;
+    result
 }
 
 #[cfg(test)]

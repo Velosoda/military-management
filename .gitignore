@@ -22,3 +22,6 @@ Thumbs.db
 **/src-tauri/gen/
 *.tsbuildinfo
 **/buildlog.txt
+
+# Local design scratchpad
+docs/commands.md

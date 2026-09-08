@@ -75,19 +75,9 @@ describe('ENV-01-T05/T07 non-destructive repository provisioning', () => {
   });
 });
 
-describe('ENV-01-T08 database command honesty', () => {
-  it.each(['migrate', 'reset', 'bootstrap', 'invalid'])(
-    '%s cannot report successful database work before ENV-03',
-    (cmd) => {
-      const result = spawnSync(process.execPath, [path.join(rootDir, 'scripts/db.mjs'), cmd]);
-      expect(result.status).toBe(1);
-    }
-  );
-  it('allows read-only status to describe the unimplemented layer', () => {
-    const result = spawnSync(process.execPath, [path.join(rootDir, 'scripts/db.mjs'), 'status'], {
-      encoding: 'utf8'
-    });
-    expect(result.status).toBe(0);
-    expect(result.stdout).toContain('not implemented');
+describe('ENV-03-T03 command validation', () => {
+  it.each(['bootstrap', 'invalid'])('%s fails without touching a database', (cmd) => {
+    const result = spawnSync(process.execPath, [path.join(rootDir, 'scripts/db.mjs'), cmd]);
+    expect(result.status).toBe(1);
   });
 });

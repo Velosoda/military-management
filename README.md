@@ -40,7 +40,7 @@ corepack pnpm check
 corepack pnpm build:ui
 ```
 
-See [SQLite foundation](docs/sqlite_foundation.md) for connection ownership, development paths, and native tests.
+See [SQLite foundation](docs/sqlite_foundation.md) for connection ownership, development paths, and native tests. See [DB developer commands](docs/database_commands.md) for migrate/status/seed/reset.
 
 ## Root commands
 
@@ -50,18 +50,21 @@ See [offline production startup](docs/offline_startup.md) for testing the built 
 
 Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
 
-| Command                                    | Behavior                                                                                                                               |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `bootstrap`                                | Provision repository directories and copy `.env.example` only when `.env.local` is absent; does not install tools or initialize SQLite |
-| `run doctor`                               | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; reports pending database support          |
-| `check`                                    | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                  |
-| `test` / `test:watch`                      | Foundation regression suite / watch mode                                                                                               |
-| `format` / `format:check`                  | Apply / check source formatting; versioned design-document table layout is preserved                                                   |
-| `dev`                                      | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                       |
-| `build`                                    | Native production bundle; needs native prerequisites                                                                                   |
-| `dev:ui` / `build:ui`                      | Browser preview / frontend-only build of the same React source                                                                         |
-| `db:status`                                | Report pending migration/DB command integration                                                                                        |
-| `db:migrate` / `db:reset` / `db:bootstrap` | Explicitly fail until persistence is implemented; never report successful no-op database work                                          |
+| Command                   | Behavior                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `bootstrap`               | Provision repository directories and copy `.env.example` only when `.env.local` is absent; does not install tools or initialize SQLite |
+| `run doctor`              | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; reports pending database support          |
+| `check`                   | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                  |
+| `test` / `test:watch`     | Foundation regression suite / watch mode                                                                                               |
+| `format` / `format:check` | Apply / check source formatting; versioned design-document table layout is preserved                                                   |
+| `dev`                     | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                       |
+| `build`                   | Native production bundle; needs native prerequisites                                                                                   |
+| `dev:ui` / `build:ui`     | Browser preview / frontend-only build of the same React source                                                                         |
+| `db:status`               | Read-only database path, existence, and validated schema version                                                                       |
+| `db:migrate`              | Create/open the configured database and apply pending migrations                                                                       |
+| `db:seed`                 | Migrate and report seed results; currently zero gameplay seed sets are defined                                                         |
+| `db:reset`                | Destructively recreate the selected schema, restricted to `.db` files under this checkout?s `dev-data`                                 |
+| `db:bootstrap`            | Reserved; fails until bootstrap database integration is implemented                                                                    |
 
 E2E, simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
 
@@ -74,7 +77,7 @@ apps/desktop/           React presentation, Vite configuration and Tauri shell
 packages/application/  Commands, queries and orchestration (reserved)
 packages/domain/       Entities and invariants (reserved)
 packages/simulation/   Deterministic daily simulation (reserved)
-packages/persistence/  Native SQLite connection; repositories/migrations follow
+packages/persistence/  Native SQLite connection, migrations, and development CLI
 packages/shared/       Shared types and utilities (reserved)
 packages/scenarios/    Reusable deterministic fixtures (reserved)
 tests/integration/     Foundation tests; future cross-package/SQLite tests
@@ -101,7 +104,7 @@ The native development app consumes `MILITARY_MANAGEMENT_DB_PATH` from the proce
 ## Authority
 
 - [Engineering contract](AGENTS.md), applied at the repository root.
-- [Game design v0.2](docs/Military_Management_Game_Design_Document_v0.2.md).
-- [Software design v0.3](docs/Military_Management_Software_Design_Document_v0.3.md).
-- [MVP1 backlog v0.4](docs/Military_Management_MVP1_Development_Backlog_v0.4.md).
+- [Game design v0.2](docs/build/Military_Management_Game_Design_Document_v0.2.md).
+- [Software design v0.3](docs/build/Military_Management_Software_Design_Document_v0.3.md).
+- [MVP1 backlog v0.4](docs/build/Military_Management_MVP1_Development_Backlog_v0.4.md).
 - [Audit and outstanding decisions](docs/project_audit.md).

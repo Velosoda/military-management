@@ -9,4 +9,7 @@ coverage/
 .cache/
 dev-data/
 # Authored design documents retain their existing table layout.
-docs/Military_Management_*.md
+docs/build/Military_Management_*.md
+
+# Local design scratchpad
+docs/commands.md
