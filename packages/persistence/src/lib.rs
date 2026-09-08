@@ -1,8 +1,10 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
 pub mod development;
 mod migrations;
+mod transactions;
 use rusqlite::Connection;
 use std::{error::Error, fs, path::Path, sync::Mutex, time::Duration};
+pub use transactions::TransactionContext;
 
 pub type PersistenceResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 

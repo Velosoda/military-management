@@ -24,7 +24,7 @@ Close the app and other DB tools before reset. The command acquires an exclusive
 
 The user approved correcting the circular ENV-03-T03 → ENV-01-T08 dependency: ENV-01-T08 requires the very database commands delivered here. T03 instead depends on completed ENV-01-T03 workspace scaffolding and ENV-03-T02 migrations. ENV-01-T08 remains In progress pending its full command-surface acceptance, including scenario workflows.
 
-No gameplay seeds exist yet, so this ticket establishes the seed command and honest schema-ready result. Domain/scenario tickets must add real seed sets and their repeatability tests when those records are defined. The gameplay transaction helper remains ENV-03-T04.
+No gameplay seeds exist yet, so this ticket establishes the seed command and honest schema-ready result. Domain/scenario tickets must add real seed sets and their repeatability tests when those records are defined. The repository transaction helper is documented in [SQLite transactions](sqlite_transactions.md) (ENV-03-T04).
 
 ## Verification
 
