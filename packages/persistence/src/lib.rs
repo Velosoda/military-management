@@ -1,4 +1,5 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
+pub mod development;
 mod migrations;
 use rusqlite::Connection;
 use std::{error::Error, fs, path::Path, sync::Mutex, time::Duration};
@@ -10,6 +11,14 @@ pub struct Database {
 }
 
 impl Database {
+    pub fn open_read_only(path: &Path) -> PersistenceResult<Self> {
+        let connection =
+            Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        connection.pragma_update(None, "foreign_keys", true)?;
+        Ok(Self {
+            connection: Mutex::new(connection),
+        })
+    }
     /// Explicitly upgrade using only the embedded migration catalog.
     pub fn migrate(&self) -> PersistenceResult<u32> {
         let mut connection = self

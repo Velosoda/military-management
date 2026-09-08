@@ -89,6 +89,8 @@ Continue the remaining ENV-02 frontend foundation tickets, starting with ENV-02-
 
 ## External implementation references
 
+ENV-03-T03 dependency correction (2026-09-07): the user approved replacing its circular ENV-01-T08 prerequisite with completed ENV-01-T03 workspace scaffolding. ENV-01-T08 itself needs the DB/scenario command work to finish and remains In progress. The acceptance criteria are unchanged: root DB commands operate, diagnostics are available, and reset is restricted to development data. See `database_commands.md` for the seed-catalog boundary and reset behavior.
+
 ENV-03-T01 decision (2026-09-07): the agreed SQLite bridge scope uses bundled rusqlite in a framework-independent native crate under `packages/persistence`. The desktop development lifecycle opens the configured file; React has no SQL bindings or generic SQL IPC. This supersedes the earlier audit's statement that no SQLite connection exists, without claiming campaign schemas, migration/seed commands, transaction helpers, or bootstrap readiness. SDD §18 and `sqlite_foundation.md` record the adapter choice; domain/simulation language remains undecided by this ticket.
 
 Backlog consolidation (2026-09-06): at the user's request, v0.4 replaces the stale v0.3 backlog, which remains available in Git history. All 217 original ticket statuses are preserved, including completed ENV-02-T08; 14 additions remain not started within their gameplay epics and are deferred behind foundation work and prerequisites. Corrected swapped COMBAT-06/07 story headings and corresponding internal dependencies while preserving ticket IDs. AGENTS.md and README now reference v0.4. Report reading layout feedback is recorded in `application_navigation.md` for a later ticket.
