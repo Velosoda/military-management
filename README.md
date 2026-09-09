@@ -1,6 +1,6 @@
 # Military Management
 
-An offline desktop military management simulation: build a persistent institution, issue operational orders, advance daily turns, and inspect the consequences through reports and individual service histories.
+An offline desktop military management simulation: build a persistent institution, issue operational orders, advance time, and inspect the consequences through reports and individual service histories.
 
 ## Current state
 
@@ -8,7 +8,7 @@ The repository contains a React/TypeScript/Vite preview and a verified Tauri des
 
 ## Windows setup
 
-The eventual bootstrap goal is a fresh PC: download this repository, run bootstrap, have all required dependencies installed and the project configured, then start development. The existing scripts implement only part of that goal. In particular, they detect missing native prerequisites rather than installing them, and database/scenario initialization is unfinished. Completing that broader bootstrap is deferred to its owning tickets.
+The eventual bootstrap goal is a fresh PC: download this repository, run bootstrap, have all required dependencies installed and the project configured, then start development. The existing scripts implement only part of that goal. In particular, they detect missing native prerequisites rather than installing them, and gameplay scenario initialization is unfinished. Completing that broader bootstrap is deferred to its owning tickets.
 
 Required project versions: Node `>=20.11.0 <25`, Corepack, and pnpm 9.x (pinned to 9.15.0). Corepack must be installed and available on PATH. The wrappers use `corepack pnpm`, so a global pnpm shim is optional.
 
@@ -29,14 +29,14 @@ The override applies to this repository; it does not change the user's default t
 
 If PowerShell rejects unsigned local scripts, invoke this reviewed project script with a process-only policy override: `powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/bootstrap.ps1`. This does not change the machine's execution policy.
 
-It preserves existing config/data, installs locked frontend packages, runs read-only diagnostics, and validates the code. Missing prerequisites produce a failure with remediation. This does not yet initialize SQLite or scenarios; those remain ENV-03/ENV-06 work. A macOS/Linux companion exists at `scripts/bootstrap.sh`, but native verification on those platforms remains unfinished and doctor reports that explicitly.
+It preserves existing config/data, installs locked frontend packages, runs read-only diagnostics, and validates the code. Missing prerequisites produce a failure with remediation. It creates/migrates the development SQLite database and checks its health. Gameplay scenarios remain ENV-06 work. A macOS/Linux companion exists at `scripts/bootstrap.sh`, but native verification on those platforms remains unfinished and doctor reports that explicitly.
 
-For frontend validation without a working native compiler:
+For frontend validation without a working native compiler (bootstrap and full checks require Rust):
 
 ```powershell
 corepack pnpm install --frozen-lockfile
-corepack pnpm bootstrap
-corepack pnpm check
+corepack pnpm typecheck
+corepack pnpm test
 corepack pnpm build:ui
 ```
 
@@ -50,21 +50,21 @@ See [offline production startup](docs/offline_startup.md) for testing the built 
 
 Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
 
-| Command                   | Behavior                                                                                                                               |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `bootstrap`               | Provision repository directories and copy `.env.example` only when `.env.local` is absent; does not install tools or initialize SQLite |
-| `run doctor`              | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; reports pending database support          |
-| `check`                   | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                  |
-| `test` / `test:watch`     | Foundation regression suite / watch mode                                                                                               |
-| `format` / `format:check` | Apply / check source formatting; versioned design-document table layout is preserved                                                   |
-| `dev`                     | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                       |
-| `build`                   | Native production bundle; needs native prerequisites                                                                                   |
-| `dev:ui` / `build:ui`     | Browser preview / frontend-only build of the same React source                                                                         |
-| `db:status`               | Read-only database path, existence, and validated schema version                                                                       |
-| `db:migrate`              | Create/open the configured database and apply pending migrations                                                                       |
-| `db:seed`                 | Migrate and report seed results; currently zero gameplay seed sets are defined                                                         |
-| `db:reset`                | Destructively recreate the selected schema, restricted to `.db` files under this checkout?s `dev-data`                                 |
-| `db:bootstrap`            | Reserved; fails until bootstrap database integration is implemented                                                                    |
+| Command                   | Behavior                                                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bootstrap`               | Provision repository directories and copy `.env.example` only when `.env.local` is absent; initialize/check SQLite without resetting existing data; requires Rust         |
+| `run doctor`              | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; checks database/migration health without building tooling or changing the DB |
+| `check`                   | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                                                     |
+| `test` / `test:watch`     | Foundation regression suite / watch mode                                                                                                                                  |
+| `format` / `format:check` | Apply / check source formatting; versioned design-document table layout is preserved                                                                                      |
+| `dev`                     | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                                                          |
+| `build`                   | Native production bundle; needs native prerequisites                                                                                                                      |
+| `dev:ui` / `build:ui`     | Browser preview / frontend-only build of the same React source                                                                                                            |
+| `db:status`               | Read-only database path, existence, and validated schema version                                                                                                          |
+| `db:migrate`              | Create/open the configured database and apply pending migrations                                                                                                          |
+| `db:seed`                 | Migrate and report seed results; currently zero gameplay seed sets are defined                                                                                            |
+| `db:reset`                | Destructively recreate the selected schema, restricted to `.db` files under this checkout?s `dev-data`                                                                    |
+| `db:bootstrap`            | Build database tooling, apply pending migrations, run defined seeds and verify health                                                                                     |
 
 E2E, simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
 
@@ -76,12 +76,12 @@ E2E, simulation and scenario commands will be introduced with their actual imple
 apps/desktop/           React presentation, Vite configuration and Tauri shell
 packages/application/  Commands, queries and orchestration (reserved)
 packages/domain/       Entities and invariants (reserved)
-packages/simulation/   Deterministic daily simulation (reserved)
+packages/simulation/   Deterministic tick simulation (reserved)
 packages/persistence/  Native SQLite connection, migrations, and development CLI
 packages/shared/       Shared types and utilities (reserved)
 packages/scenarios/    Reusable deterministic fixtures (reserved)
 tests/integration/     Foundation tests; future cross-package/SQLite tests
-tests/simulation/      Reserved daily simulation tests
+tests/simulation/      Reserved tick simulation tests
 tests/regression/      Reserved scenario regressions
 tests/e2e/             Reserved workflow tests
 scripts/               Project setup and diagnostics
@@ -99,12 +99,14 @@ The native development app consumes `MILITARY_MANAGEMENT_DB_PATH` from the proce
 - Native build selects GNU or cannot find `dlltool`: select the repository MSVC toolchain as above and run doctor.
 - Port 5173 occupied: stop the existing server or change both Vite's port and Tauri's `devUrl`; strict port checking prevents silently loading the wrong server.
 - Doctor cannot verify tools/runtime: its result is a failed readiness check, not proof that a tool is absent outside the current process permissions. Follow the diagnostic and rerun in a normal terminal when necessary.
-- Database commands fail: persistence has not been implemented; this is expected at the current milestone.
+- Doctor reports missing/stale DB tooling or pending migrations: run `corepack pnpm db:bootstrap`. For corrupt/incompatible data, inspect the error; bootstrap never resets it.
 
 ## Authority
 
 - [Engineering contract](AGENTS.md), applied at the repository root.
-- [Game design v0.2](docs/build/Military_Management_Game_Design_Document_v0.2.md).
-- [Software design v0.3](docs/build/Military_Management_Software_Design_Document_v0.3.md).
-- [MVP1 backlog v0.4](docs/build/Military_Management_MVP1_Development_Backlog_v0.4.md).
+- [Game design](docs/build/Military_Management_Game_Design_Document.md).
+- [Software design](docs/build/Military_Management_Software_Design_Document.md).
+- [MVP1 backlog](docs/build/Military_Management_MVP1_Development_Backlog.md).
 - [Audit and outstanding decisions](docs/project_audit.md).
+
+See [database bootstrap and doctor](docs/database_bootstrap.md) for readiness checks, limitations, and an isolated testing procedure.

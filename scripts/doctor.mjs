@@ -85,11 +85,38 @@ if (process.platform === 'win32') {
     'macOS/Linux bootstrap companion exists; native prerequisite verification awaits ENV-01-T04/T06. See https://v2.tauri.app/start/prerequisites/.'
   );
 }
+// Invoke the already-built CLI directly: doctor must not compile or migrate anything.
+const databaseTool = path.join(
+  rootDir,
+  'apps/desktop/src-tauri/target/debug',
+  process.platform === 'win32' ? 'mm-db.exe' : 'mm-db'
+);
+function newestInput(input) {
+  const stat = fs.statSync(input);
+  return stat.isDirectory()
+    ? Math.max(...fs.readdirSync(input).map((name) => newestInput(path.join(input, name))))
+    : stat.mtimeMs;
+}
+const persistence = path.join(rootDir, 'packages/persistence');
+const toolCurrent =
+  fs.existsSync(databaseTool) &&
+  ['src', 'migrations', 'Cargo.toml', 'Cargo.lock'].every(
+    (input) => newestInput(path.join(persistence, input)) <= fs.statSync(databaseTool).mtimeMs
+  );
+const database = toolCurrent
+  ? command(databaseTool, ['health'])
+  : { ok: false, output: 'Database tooling is missing or older than persistence sources.' };
+check(
+  'Database readiness',
+  database.ok,
+  database.output +
+    (database.ok
+      ? ''
+      : '\nRun corepack pnpm db:bootstrap to build tooling/apply pending migrations. Do not reset existing data to repair an unexplained error.')
+);
 for (const item of checks)
   console.log(`${item.ok ? 'OK' : 'FAIL'} | ${item.name} | ${item.detail}`);
-console.log(
-  'PENDING | Database readiness/migrations/scenarios | Native SQLite connection exists; readiness integration remains ENV-03-T05. No campaign database was opened or changed.'
-);
+console.log('PENDING | Gameplay scenario seeds | No gameplay seed sets are defined yet (ENV-06).');
 const failures = checks.filter((item) => !item.ok).length;
 console.log(
   failures

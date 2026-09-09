@@ -102,3 +102,17 @@ ENV-02-T06 follow-up (2026-09-06): TanStack Table 9.2.4 is a published stable re
 - [Tauri Windows prerequisites](https://v2.tauri.app/start/prerequisites/).
 - [Tauri Vite integration](https://v2.tauri.app/start/frontend/vite/).
 - [Microsoft WebView2 detection](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution).
+
+## 2026-09-08 ? Revised design baseline and backlog reconciliation
+
+The revised GDD, SDD and backlog in `docs/build/` supersede the previous versioned files. Stable filenames and the root authority/README references now identify the current baseline; previous versions remain in Git history.
+
+All 231 ticket IDs remain present. Comparing against merged main `837d9c7` found two status regressions: ENV-03-T03 was In progress and ENV-03-T04 was Not yet started. Both are restored to Completed based on merged PRs #13 and #14. All other statuses are preserved: 18 Completed, 8 In progress, 205 Not yet started. Revised gameplay scope is retained.
+
+The new baseline specifies 15-minute ticks and AdvanceTime interrupts, Operation/Mission/sequential Command queues, shared detection and knowledge, squad Contact/Engagement resolution, persistent casualties and recovery, cell-level control, and military-wide inventory. Detailed local logistics, operation phase machinery, and a separate emergency-order hierarchy are deferred. The existing persistence transaction boundary supports atomic ticks without needing a gameplay implementation now.
+
+Outstanding documentation decisions before dependent work:
+
+- ENV-03-T05 depends on completing ENV-01-T05, while ENV-01-T05 requires the database integration delivered by ENV-03-T05. Proposed correction: depend on the completed workspace scaffold ENV-01-T03 alongside ENV-03-T02/T03, and integrate with the existing partial bootstrap. Full fresh-PC prerequisite installation and scenario readiness remain obligations of their existing tickets. The user approved this dependency correction at ENV-03-T05 kickoff; the backlog now records it.
+- Preserved foundation ticket Design Ref values refer to the previous SDD numbering. For example, ENV-03-T05 cites SDD sections 25.2/25.3, while the new section 25 covers testing and has no 25.3. Use the explicit ticket acceptance criteria and current persistence section 21; reconcile references without rewriting completed acceptance criteria.
+- The rewritten backlog's immutable-status language must be read as preservation during this document rewrite; normal ticket progression still follows the root engineering contract. It does not freeze unfinished work permanently.

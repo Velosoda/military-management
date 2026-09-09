@@ -11,5 +11,5 @@ try {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     & corepack pnpm check
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    Write-Output 'Shell setup validated. Run corepack pnpm dev. SQLite/scenario setup awaits ENV-03/ENV-06.'
+    Write-Output 'Database and shell setup validated. Run corepack pnpm dev. Gameplay scenarios await ENV-06.'
 } finally { Pop-Location }

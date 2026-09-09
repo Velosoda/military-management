@@ -65,3 +65,74 @@ fn env_03_t03_cli_refuses_reset_outside_development_and_reports_errors() {
     assert!(!command(&path, "status").status.success());
     assert_eq!(std::fs::read(&path).unwrap(), b"invalid database");
 }
+
+#[test]
+fn env_03_t05_bootstrap_preserves_records_and_health_is_read_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("nested/development.db");
+    assert!(!command(&path, "health").status.success());
+    assert!(!path.parent().unwrap().exists());
+    let first = command(&path, "bootstrap");
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    assert!(String::from_utf8_lossy(&first.stdout).contains("seed_sets_applied=0"));
+    {
+        let db = rusqlite::Connection::open(&path).unwrap();
+        db.execute_batch("CREATE TABLE proof(value TEXT); INSERT INTO proof VALUES ('preserved');")
+            .unwrap();
+    }
+    let before = std::fs::read(&path).unwrap();
+    assert!(command(&path, "bootstrap").status.success());
+    assert!(command(&path, "health").status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    let db = rusqlite::Connection::open(&path).unwrap();
+    assert_eq!(
+        db.query_row("SELECT value FROM proof", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        "preserved"
+    );
+}
+
+#[test]
+fn env_03_t05_health_reports_pending_invalid_history_and_foreign_keys_without_repair() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("development.db");
+    drop(rusqlite::Connection::open(&path).unwrap());
+    let before = std::fs::read(&path).unwrap();
+    let pending = command(&path, "health");
+    assert!(!pending.status.success());
+    assert!(String::from_utf8_lossy(&pending.stderr).contains("expected 1"));
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    assert!(command(&path, "bootstrap").status.success());
+    {
+        let db = rusqlite::Connection::open(&path).unwrap();
+        db.execute_batch("PRAGMA foreign_keys=OFF; CREATE TABLE parent(id INTEGER PRIMARY KEY); CREATE TABLE child(pid REFERENCES parent(id)); INSERT INTO child VALUES (99);").unwrap();
+    }
+    let before = std::fs::read(&path).unwrap();
+    let invalid = command(&path, "health");
+    assert!(!invalid.status.success());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("foreign-key violations"));
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+    {
+        let db = rusqlite::Connection::open(&path).unwrap();
+        db.execute_batch("UPDATE schema_migrations SET sql='edited';")
+            .unwrap();
+    }
+    let before = std::fs::read(&path).unwrap();
+    assert!(!command(&path, "health").status.success());
+    assert!(!command(&path, "bootstrap").status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}
+
+#[test]
+fn env_03_t05_corrupt_database_is_never_replaced() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("development.db");
+    std::fs::write(&path, b"not a database").unwrap();
+    assert!(!command(&path, "bootstrap").status.success());
+    assert!(!command(&path, "health").status.success());
+    assert_eq!(std::fs::read(&path).unwrap(), b"not a database");
+}
