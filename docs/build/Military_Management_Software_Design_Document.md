@@ -1,7 +1,7 @@
 # MILITARY MANAGEMENT — SOFTWARE DESIGN DOCUMENT
 
-**Working project name:** Military Management  
-**Document status:** MVP1 implementation baseline  
+**Working project name:** Military Management\
+**Document status:** MVP1 implementation baseline\
 **Architecture freeze:** 2026-09-08
 
 # 0. Purpose and Authority

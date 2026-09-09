@@ -1,7 +1,7 @@
 # MILITARY MANAGEMENT — MVP1 DEVELOPMENT BACKLOG
 
-**Baseline:** rebuilt 2026-09-08 against current GDD/SDD architecture.  
-**Primary workflow:** Epic → Story → Ticket.  
+**Baseline:** rebuilt 2026-09-08 against current GDD/SDD architecture.\
+**Primary workflow:** Epic → Story → Ticket.\
 **Simulation baseline:** 15-minute ticks with multi-tick `AdvanceTime`, squad-level Contact/Engagements, cell-level Control, and military-wide inventory.
 
 ## Status Preservation Rule

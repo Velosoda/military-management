@@ -1,7 +1,7 @@
 # MILITARY MANAGEMENT — GAME DESIGN DOCUMENT
 
-**Working project name:** Military Management  
-**Document status:** MVP1 implementation baseline  
+**Working project name:** Military Management\
+**Document status:** MVP1 implementation baseline\
 **Last architecture freeze:** 2026-09-08
 
 # Document Purpose
