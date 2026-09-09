@@ -1,17 +1,9 @@
 # Ticket kickoff and shared understanding
 
-Before implementing a new ticket, read its acceptance criteria, dependencies, and relevant GDD/SDD sections. Identify the one ticket being proposed and summarize the intended result in plain language.
+Before each ticket, read its acceptance criteria, dependencies and relevant design sections. Identify the one ticket and briefly explain the intended result.
 
-Ask the user a short, open-ended clarification question before implementation. For small foundation work, one question can cover expectations and constraints. For game features, discuss the player's intended workflow, the important decisions and information, and a concrete success example. Ask only what remains unanswered by the design documents and conversation; carry forward decisions already made.
+Per the user's updated workflow, routine foundation work proceeds without a mandatory kickoff question. Use existing decisions and engineering judgment for ordinary implementation choices. Ask only when a major technical decision, architecture conflict, or important ambiguity needs the user's input; wait before implementing work dependent on that answer.
 
-Useful prompts, adapted to the ticket rather than sent as a mandatory questionnaire:
+From Epic 01 onward, clarify gameplay rules, player expectations, workflows, edge cases and concrete acceptance examples as needed before implementation. Ask open-ended questions about unresolved requirements, not questions the design documents or conversation already answer. Do not invent game rules or ask for the same decision twice.
 
-- What should the player be able to accomplish with this feature, and how do you picture them using it?
-- What should they see before and after the action, and which failure or edge cases matter for this first version?
-- What would make this ticket feel complete to you, and what should we deliberately leave for later?
-
-Wait for the user's response before dependent implementation. Read-only research, repository inspection, and identifying design conflicts may continue while waiting. A generic request to move to the next ticket does not replace this kickoff; a detailed instruction that already answers the relevant questions does. Do not ask for the same decision again or require a second confirmation when the reply already establishes scope.
-
-After the response, briefly restate the agreed outcome, boundaries, and acceptance example, then proceed. If a material design choice remains unanswered, ask a focused follow-up. Record decisions in the ticket's implementation/PR notes, and explicitly update authoritative documents when an approved decision changes them. Do not invent game rules to fill a gap.
-
-Use one branch and one PR per ticket. Set only that ticket to `In progress` when beginning its work; mark it `Completed` only after its agreed acceptance criteria pass. Stop after that ticket. An interruption or continuation resumes the agreed work without restarting the kickoff.
+Use one ticket per branch and PR. Mark that ticket In progress before implementation, verify its acceptance criteria before marking it Completed, and stop after that ticket. Resuming agreed work does not restart kickoff. Read-only inspection and independent work can continue while a material question is pending.

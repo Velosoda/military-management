@@ -12,7 +12,7 @@ This repository is implemented from the authoritative design and architecture do
 ## Work Discipline
 
 - Work Epic → Story → Task/Ticket.
-- Before implementing a new ticket, follow [the kickoff workflow](docs/ticket_kickoff.md): summarize the intended outcome, ask an open-ended question about unresolved expectations, and wait for the response before dependent implementation. For game features, clarify the player workflow and a concrete acceptance example. Reuse decisions already supplied; do not restart kickoff when resuming agreed work.
+- Follow [the kickoff workflow](docs/ticket_kickoff.md). Routine foundation tickets proceed after a brief scope update without mandatory questions. Ask before implementation when a material technical decision or unresolved requirement needs user input. From Epic 01 onward, clarify gameplay rules, player workflows, and acceptance examples wherever needed; reuse decisions already supplied.
 - A Task/Ticket is the normal unit of implementation and review.
 - Use exactly one ticket per branch and PR. Identify that ticket from the branch and set only its backlog Status to `In progress` before working on it. Defer unrelated repairs and ticket-status changes to their own branches and PRs.
 - Mark a ticket `Completed` only after checking its own acceptance criteria against the actual code and validation evidence. Keep unfinished work `In progress`; do not infer completion from an existing scaffold or from another ticket's success.
