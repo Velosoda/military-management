@@ -107,7 +107,7 @@ simulation code exists so every system is born testable.
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENV-04-T01 | In progress | QA | Configure Vitest unit/integration runner | Configure Vitest with coverage, aliases and deterministic environment. | `pnpm test` fails non-zero on failures and produces coverage. | ENV-01-T03 | Self-test | P0 | SDD §21 |
+| ENV-04-T01 | Completed | QA | Configure Vitest unit/integration runner | Configure Vitest with coverage, aliases and deterministic environment. | `pnpm test` fails non-zero on failures and produces coverage. | ENV-01-T03 | Self-test | P0 | SDD §21 |
 | ENV-04-T02 | Not yet started | QA | Configure React Testing Library | Add component test utilities using the approved UI stack. | Representative game/UI component renders and is interactable in test. | ENV-02-T04, ENV-04-T01 | Component smoke | P0 | SDD §21 |
 | ENV-04-T03 | Not yet started | QA | Create real-SQLite test harness | Create disposable SQLite DBs with migrations applied automatically. | Isolated tests leave no persistent state and can exercise repositories. | ENV-03-T02, ENV-04-T01 | Repository integration smoke | P0 | SDD §21 |
 | ENV-04-T04 | Not yet started | QA | Configure Playwright E2E harness | Configure representative player workflow tests with trace/screenshots on failure. | Smoke test launches supported app workflow, navigates and asserts content. | ENV-02-T08 | E2E smoke | P0 | SDD §21 |

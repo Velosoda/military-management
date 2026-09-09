@@ -73,6 +73,16 @@ describe('ENV-01-T05/T07 non-destructive repository provisioning', () => {
     expect(() => provision(root)).toThrow('Missing tracked file');
     expect(fs.existsSync(path.join(root, '.env.local'))).toBe(false);
   });
+  it('propagates configuration read errors without reporting successful provisioning', () => {
+    const root = fixture();
+    // All tracked paths exist, but the template is unreadable as a file.
+    const template = path.join(root, '.env.example');
+    fs.unlinkSync(template);
+    fs.mkdirSync(template);
+    expect(() => provision(root)).toThrow();
+    expect(fs.existsSync(path.join(root, '.env.local'))).toBe(false);
+    expect(fs.statSync(template).isDirectory()).toBe(true);
+  });
 });
 
 describe('ENV-03-T03 command validation', () => {

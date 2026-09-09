@@ -116,3 +116,9 @@ Outstanding documentation decisions before dependent work:
 - ENV-03-T05 depends on completing ENV-01-T05, while ENV-01-T05 requires the database integration delivered by ENV-03-T05. Proposed correction: depend on the completed workspace scaffold ENV-01-T03 alongside ENV-03-T02/T03, and integrate with the existing partial bootstrap. Full fresh-PC prerequisite installation and scenario readiness remain obligations of their existing tickets. The user approved this dependency correction at ENV-03-T05 kickoff; the backlog now records it.
 - Preserved foundation ticket Design Ref values refer to the previous SDD numbering. For example, ENV-03-T05 cites SDD sections 25.2/25.3, while the new section 25 covers testing and has no 25.3. Use the explicit ticket acceptance criteria and current persistence section 21; reconcile references without rewriting completed acceptance criteria.
 - The rewritten backlog's immutable-status language must be read as preservation during this document rewrite; normal ticket progression still follows the root engineering contract. It does not freeze unfinished work permanently.
+
+## ENV-04-T01 ? Coverage runner and testing policy
+
+The user approved strong behavior coverage for game/business rules, frontend interactions and core end-to-end workflows, with critical infrastructure paths covered from the foundation stage. Coverage reporting includes unimported source files and uses no arbitrary global percentage gate. See [testing standards](testing_standards.md).
+
+This ticket completes the Vitest runner/coverage acceptance criteria only. Earlier audit notes grouped coverage, React Testing Library, invariants and CI together; those other layers remain in their own unfinished tickets. Native persistence tests remain part of the aggregate check but are not measured by V8.

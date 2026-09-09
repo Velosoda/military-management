@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc -p tsconfig.base.json --noEmit && corepack pnpm --dir apps/desktop typecheck",
     "test": "vitest run",
-    "test:watch": "vitest",
+    "test:watch": "vitest --coverage.enabled=false",
     "check": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm test:native",
     "dev": "corepack pnpm --dir apps/desktop dev",
     "build": "corepack pnpm --dir apps/desktop build",
