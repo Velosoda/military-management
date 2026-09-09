@@ -68,14 +68,45 @@ fn reset_path(root: &Path, path: &Path) -> PersistenceResult<PathBuf> {
 }
 
 pub fn run(root: &Path, command: &str) -> PersistenceResult<String> {
-    if !["status", "migrate", "seed", "reset"].contains(&command) {
-        return Err("Supported commands: status, migrate, seed, reset. Bootstrap integration remains ENV-03-T05.".into());
+    if !["status", "health", "migrate", "seed", "bootstrap", "reset"].contains(&command) {
+        return Err("Supported commands: status, health, migrate, seed, bootstrap, reset.".into());
     }
     let path = database_path(root)?;
     run_at(root, &path, command)
 }
 
 fn run_at(root: &Path, path: &Path, command: &str) -> PersistenceResult<String> {
+    if command == "health" {
+        let database = Database::open_read_only(path).map_err(|error| {
+            format!(
+                "Database {} is not ready: {error}. Run pnpm db:bootstrap.",
+                path.display()
+            )
+        })?;
+        let connection = database
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned")?;
+        let version = crate::migrations::schema_version(&connection)?;
+        let latest = crate::migrations::latest_version();
+        if version != latest {
+            return Err(format!(
+                "Database {} has schema {version}; expected {latest}. Run pnpm db:bootstrap.",
+                path.display()
+            )
+            .into());
+        }
+        let integrity: String = connection.query_row("PRAGMA quick_check", [], |row| row.get(0))?;
+        if integrity != "ok" {
+            return Err(format!("Database integrity check failed: {integrity}").into());
+        }
+        if connection.prepare("PRAGMA foreign_key_check")?.exists([])? {
+            return Err(
+                "Database has foreign-key violations; inspect the data before continuing".into(),
+            );
+        }
+        return Ok(format!("path={}\nexists=true\nschema_version={version}\nlatest_schema_version={latest}\nintegrity=ok\nforeign_key_check=ok", path.display()));
+    }
     if command == "status" {
         if !path.exists() {
             return Ok(format!(
@@ -105,7 +136,10 @@ fn run_at(root: &Path, path: &Path, command: &str) -> PersistenceResult<String> 
     } else {
         database.migrate()?
     };
-    let seed = if command == "seed" {
+    if command == "bootstrap" {
+        run_at(root, &path, "health")?;
+    }
+    let seed = if command == "seed" || command == "bootstrap" {
         "\nseed_sets_applied=0\nNo gameplay seed sets are defined yet; schema is ready and existing data is preserved."
     } else {
         ""

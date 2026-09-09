@@ -76,7 +76,7 @@ describe('ENV-01-T05/T07 non-destructive repository provisioning', () => {
 });
 
 describe('ENV-03-T03 command validation', () => {
-  it.each(['bootstrap', 'invalid'])('%s fails without touching a database', (cmd) => {
+  it.each(['invalid', 'unknown'])('%s fails without touching a database', (cmd) => {
     const result = spawnSync(process.execPath, [path.join(rootDir, 'scripts/db.mjs'), cmd]);
     expect(result.status).toBe(1);
   });

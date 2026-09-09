@@ -13,6 +13,10 @@ const MIGRATIONS: &[Migration] = &[Migration {
     sql: include_str!("../migrations/0001_schema_migrations.sql"),
 }];
 
+pub(super) fn latest_version() -> u32 {
+    MIGRATIONS.last().map_or(0, |migration| migration.version)
+}
+
 pub(super) fn migrate(connection: &mut Connection) -> PersistenceResult<u32> {
     apply(connection, MIGRATIONS)
 }

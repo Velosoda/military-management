@@ -8,7 +8,7 @@ Run these from the repository root using `corepack pnpm <command>` (or `pnpm` wi
 | `db:migrate`   | Create/open the configured file and apply only pending embedded migrations.                                                                                                                                                |
 | `db:seed`      | Migrate first, then report seed results. There are currently zero gameplay seed sets: output explicitly says `seed_sets_applied=0`. No campaign/fixture data is invented and existing records are preserved.               |
 | `db:reset`     | Destructively clear user tables/views and reapply the schema, in one transaction, for a `.db` file inside this checkout's `dev-data` only. Other database files are untouched.                                             |
-| `db:bootstrap` | Still reserved and fails; automatic bootstrap/doctor integration remains ENV-03-T05.                                                                                                                                       |
+| `db:bootstrap` | Build tooling, create/migrate the database, apply defined seed sets (currently zero), and verify readiness without reset.                                                                                                  |
 
 All failures propagate nonzero to the root command. `db:status` is read-only with respect to database files; compiling the CLI can write native build artifacts. None of these commands modifies `.env.local`.
 
@@ -33,3 +33,5 @@ No gameplay seeds exist yet, so this ticket establishes the seed command and hon
 For manual testing, set `MILITARY_MANAGEMENT_DB_PATH` to a disposable `.db` file under `dev-data`, run status → migrate → status → seed → reset → status, and verify the reported schema version. With a path outside `dev-data`, reset must fail without changing it.
 
 Verified on Windows on 2026-09-08: all four root commands passed against an isolated development database. Initial status created no directory, migrate and reset reported version 1, and seed explicitly reported zero defined seed sets. A Windows junction under the test directory pointing outside `dev-data` was refused by reset, and the external fixture's hash remained unchanged. The compiled CLI suite also covers preservation, related tables/views, invalid databases, and outside reset refusal.
+
+Bootstrap and read-only doctor integration is documented in [database readiness](database_bootstrap.md) (ENV-03-T05).

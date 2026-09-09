@@ -8,7 +8,7 @@ Migrations are ordered, forward-only SQL files embedded in the persistence crate
 
 The runner starts an [SQLite IMMEDIATE transaction](https://www.sqlite.org/lang_transaction.html) before inspecting history. This serializes migration writers across connections. All pending SQL and history rows commit together; any failure rolls the pending batch back. Existing committed versions remain intact. The connection's five-second busy timeout also applies here. Transaction ownership is internal to migrations; the reusable repository transaction helper is documented in [SQLite transactions](sqlite_transactions.md) (ENV-03-T04).
 
-Native development startup calls the runner before publishing the database as managed state and prints the current schema version. Production campaign selection remains later work. The CLI migration/status/reset/seed wiring is documented in [DB developer commands](database_commands.md) (ENV-03-T03); bootstrap/doctor integration belongs to ENV-03-T05.
+Native development startup calls the runner before publishing the database as managed state and prints the current schema version. Production campaign selection remains later work. The CLI migration/status/reset/seed wiring is documented in [DB developer commands](database_commands.md) (ENV-03-T03); [bootstrap/doctor readiness](database_bootstrap.md) is delivered by ENV-03-T05.
 
 ## Adding a migration
 

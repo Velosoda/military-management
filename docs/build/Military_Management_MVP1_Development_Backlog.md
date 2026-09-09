@@ -1,0 +1,767 @@
+# MILITARY MANAGEMENT — MVP1 DEVELOPMENT BACKLOG
+
+**Baseline:** rebuilt 2026-09-08 against current GDD/SDD architecture.  
+**Primary workflow:** Epic → Story → Ticket.  
+**Simulation baseline:** 15-minute ticks with multi-tick `AdvanceTime`, squad-level Contact/Engagements, cell-level Control, and military-wide inventory.
+
+## Status Preservation Rule
+
+This backlog was rebuilt from the v0.4 backlog and reconciled against merged main (`837d9c7`) on 2026-09-08. ENV-03-T03 and ENV-03-T04 are Completed, as verified by merged PRs #13 and #14.
+
+**Hard rule:** every pre-existing ticket retains its original Status. Tickets that were `Completed` or `In progress` also retain their original ticket content verbatim in EPIC-00. No completed/in-progress work is redefined by this rewrite.
+
+All gameplay/domain tickets were `Not yet started` in the canonical source and may therefore be rewritten around the new architecture while retaining their IDs and statuses.
+
+## Backlog Operating Rules
+
+- Ticket IDs remain stable references.
+- `Completed` and `In progress` tickets are immutable unless the user explicitly changes this rule.
+- Exact simulation formulas are not architecture blockers; create scenario tests and tune them.
+- Every persistent schema change requires a migration and migration test.
+- Every simulation-visible bug should become a regression test or named Scenario Library fixture where practical.
+- All randomness must be explicit and deterministic under seed.
+- A feature is complete only when its required automated tests and scenario visibility exist.
+
+## Recommended Kanban Columns
+
+`Backlog → Ready → In Progress → Code Review → QA / Scenario Verification → Done`
+
+---
+# EPIC-00 --- Development Environment & Engineering Foundation
+
+Create a deterministic, testable, offline desktop development
+environment that a new engineer or coding agent can clone, bootstrap,
+validate, and use without manual workstation archaeology.
+
+**Epic acceptance criterion:** A developer with a supported Windows
+environment must be able to clone the repository, execute one documented
+bootstrap command, and receive a fully initialized development
+environment containing all project dependencies, directory structure,
+configuration, SQLite schema, migrations, baseline scenarios, and
+development tooling. After successful bootstrap, `pnpm dev` must open
+the playable Tauri development application without additional manual
+project setup.
+
+## ENV-01 --- Bootstrap the repository
+
+**Story:** As a developer, I need a reproducible repository, package
+workspace, and one-command bootstrap so all subsequent work starts from
+a known baseline.
+
+**Clarified bootstrap target (2026-09-05):** On a fresh PC, a developer
+downloads the repository and runs bootstrap to install all required
+dependencies and configure a working development environment. The
+existing scripts are partial implementation, not proof of that
+end-to-end outcome. This audit repairs existing setup code; completing
+the fresh-PC installer/bootstrap is deferred to the bootstrap tickets
+and their database/scenario dependencies.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-01-T01 | Completed | DevEx | Initialize pnpm workspace and package manifests | Create the root pnpm workspace and package manifests; pin supported Node/pnpm versions and package-manager metadata. | Clean clone can run `pnpm install`; lockfile committed; workspace packages resolve. | None | Bootstrap smoke | P0 | SDD §2, §26 |
+| ENV-01-T02 | In progress | DevEx | Enforce Node and pnpm versions | Configure Corepack/packageManager and explicit version checks. | Unsupported versions fail with actionable remediation; supported versions pass locally and in CI. | ENV-01-T01 | Version-check test | P0 | SDD §25 |
+| ENV-01-T03 | Completed | Architecture | Create workspace package boundaries | Create `apps/desktop`, application, domain, simulation, persistence, shared, scenarios, tests, scripts, docs and dev-data boundaries. | Packages typecheck; domain/simulation do not depend on React/Tauri; documented dependency direction holds. | ENV-01-T01 | Architecture/typecheck smoke | P0 | SDD §26 |
+| ENV-01-T04 | In progress | DevEx | Add environment verification script | Implement read-only environment checks for Node, pnpm, Rust/Cargo, Tauri prerequisites, WebView/build tools, and project readiness. | Script returns non-zero on unmet requirements and prints precise remediation. | ENV-01-T02 | Verification fixture/smoke | P0 | SDD §25.3 |
+| ENV-01-T05 | In progress | DevEx | Implement idempotent Windows bootstrap | Create `scripts/bootstrap.ps1` that verifies prerequisites, installs packages, provisions directories/config, initializes DB/migrations/seeds, and runs smoke validation. | Running bootstrap twice is safe; existing config/data are not destroyed; successful run ends with `pnpm dev` instruction. | ENV-01-T03, ENV-01-T04 | Fresh-clone + repeat-run bootstrap tests | P0 | SDD §25.2 |
+| ENV-01-T06 | In progress | DevEx | Add macOS/Linux bootstrap companion | Create `scripts/bootstrap.sh` with equivalent project-local setup where practical and clear prerequisite remediation. | Supported non-Windows environment can reach project-ready state without divergent project behavior. | ENV-01-T05 | Shell bootstrap smoke | P1 | SDD §25.2 |
+| ENV-01-T07 | Completed | Configuration | Add environment configuration templates | Add `.env.example`; bootstrap creates `.env.local` only when absent; document development paths/flags. | Existing `.env.local` is never overwritten by bootstrap. | ENV-01-T05 | Idempotence/config test | P0 | SDD §25.4 |
+| ENV-01-T08 | In progress | DevEx | Add root developer command surface | Define stable root commands for dev/build/test/check/doctor/database/scenario workflows. | Routine development requires no manual package-directory or internal tool commands. | ENV-01-T03 | Command smoke | P0 | SDD §25.1 |
+| ENV-01-T09 | In progress | Documentation | Create root developer README | Document prerequisites, bootstrap, `pnpm dev`, checks/tests, DB commands, Simulation Lab, build, recovery, and troubleshooting. | New developer can reach a running dev build using README alone. | ENV-01-T05, ENV-01-T08 | Fresh-clone manual validation | P0 | SDD §25 |
+
+## ENV-02 --- Desktop application shell and approved frontend foundation
+
+**Story:** As a developer, I need the approved frontend stack running
+inside the native game window so all product work starts from one
+coherent UI system.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-02-T01 | Completed | Frontend | Create React + TypeScript + Vite application shell | Create the desktop UI package with strict TypeScript and Vite development/build configuration. | Root `pnpm dev` can start frontend through the project orchestration; typecheck succeeds. | ENV-01-T03 | UI smoke | P0 | SDD §2 |
+| ENV-02-T02 | Completed | Desktop | Integrate Tauri desktop shell | Wrap the UI in Tauri and configure local development/production builds. | `pnpm dev` opens a dedicated Tauri window; `pnpm build` produces launchable desktop artifact; no external browser required. | ENV-02-T01 | Desktop launch smoke | P0 | SDD §2, §25.1 |
+| ENV-02-T03 | Completed | Frontend | Configure Tailwind v4 and semantic design tokens | Add Tailwind and semantic tokens for surfaces, text, borders, operational states and intelligence states. | Core shell uses semantic tokens; arbitrary palette classes are not required for product-state meaning. | ENV-02-T01 | Style/build smoke | P0 | SDD §2.1 |
+| ENV-02-T04 | Completed | Frontend | Install shadcn/ui with Base UI primitives | Establish in-repo UI primitives and approved component-generation convention. | Representative Button/Dialog/Tabs/Tooltip render; source lives in repository. | ENV-02-T03 | Component smoke | P0 | SDD §2 |
+| ENV-02-T05 | Completed | Frontend | Add Lucide icon foundation | Configure Lucide React and icon usage convention. | Representative navigation/status icons render without another icon family. | ENV-02-T04 | Component smoke | P1 | SDD §2 |
+| ENV-02-T06 | Completed | Frontend | Configure approved frontend utility libraries | Add Zustand, React Hook Form, Zod, TanStack Table v9, and Recharts without direct Redux dependencies/imports or overlapping alternatives; Recharts-internal Redux is permitted. | Each dependency is available; a minimal typed example/test proves integration; campaign state is not placed in Zustand. | ENV-02-T04 | Integration/component smoke | P0 | SDD §2, §2.2 |
+| ENV-02-T07 | Completed | Frontend | Create reusable game component layer | Establish `components/game` and initial DataTable/status/readiness/intel component contracts using approved primitives. | Product screens can compose shared game components instead of one-off UI implementations. | ENV-02-T04, ENV-02-T06 | Component tests | P1 | SDD §2.1 |
+| ENV-02-T08 | Completed | Frontend | Add base application navigation | Add placeholders for Inbox, Strategic Map, Operations, Military, Personnel, Logistics/Procurement, History, and dev-only Simulation Lab. | All routes reachable; Simulation Lab hidden by release configuration. | ENV-02-T04 | Navigation E2E | P0 | SDD §20, §25 |
+| ENV-02-T09 | Completed | Desktop | Verify canonical Tauri HMR workflow | Confirm `pnpm dev` opens Tauri, uses development SQLite path when available, and React/Vite changes hot reload without browser-only gameplay path. | Manual/automated smoke demonstrates save-edit-refresh cycle in Tauri; browser convenience does not define alternate behavior. | ENV-02-T02, ENV-02-T08 | Dev workflow smoke | P0 | SDD §25.1 |
+| ENV-02-T10 | Completed | Desktop | Verify offline production startup | Ensure production app requires no hosted backend, account, external browser, or always-on network. | Built app reaches main shell with networking disabled. | ENV-02-T02 | Offline packaging smoke | P0 | SDD §24 |
+
+## ENV-03 --- SQLite and migrations
+
+**Story:** As a developer, I need a real local SQLite persistence layer
+and migrations available from day one.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-03-T01 | Completed | Backend | Select and integrate SQLite bridge/query layer | Choose the minimal Tauri-compatible SQLite driver/query implementation behind repository abstractions; document the choice. | Development app can create/open local DB; UI has no direct DB access; foreign keys enabled. | ENV-02-T02 | SQLite integration smoke | P0 | SDD §18, §19 |
+| ENV-03-T02 | Completed | Backend | Create migration runner and schema version table | Add ordered migrations and schema-version tracking. | Fresh DB migrates to latest; migrations run once; current version inspectable. | ENV-03-T01 | Fresh + repeat migration tests | P0 | SDD §18 |
+| ENV-03-T03 | Completed | DevEx | Add DB developer commands | Implement `pnpm db:migrate`, `pnpm db:reset`, `pnpm db:seed`, and DB path/diagnostic support. | Commands operate from repository root; reset affects development data only. | ENV-03-T02, ENV-01-T03 | CLI smoke | P0 | SDD §18, §25.1 |
+| ENV-03-T04 | Completed | Backend | Define transaction helper | Create reusable transaction boundaries for gameplay commands and AdvanceTime tick commits. | Forced failure rolls back all writes in real-SQLite integration test. | ENV-03-T01 | Rollback integration | P0 | SDD §18, §23 |
+| ENV-03-T05 | Completed | DevEx | Integrate database readiness into bootstrap and doctor | Bootstrap creates/migrates/seeds only as needed; doctor reports DB/migration health without mutation. | Fresh clone becomes DB-ready; repeated bootstrap preserves existing DB; doctor is read-only. | ENV-03-T02, ENV-03-T03, ENV-01-T03 | Fresh/repeat bootstrap DB test | P0 | SDD §25.2, §25.3 |
+
+## ENV-04 --- Automated test foundation
+
+**Story:** As a developer, I need fast test layers and CI before
+simulation code exists so every system is born testable.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-04-T01 | In progress | QA | Configure Vitest unit/integration runner | Configure Vitest with coverage, aliases and deterministic environment. | `pnpm test` fails non-zero on failures and produces coverage. | ENV-01-T03 | Self-test | P0 | SDD §21 |
+| ENV-04-T02 | Not yet started | QA | Configure React Testing Library | Add component test utilities using the approved UI stack. | Representative game/UI component renders and is interactable in test. | ENV-02-T04, ENV-04-T01 | Component smoke | P0 | SDD §21 |
+| ENV-04-T03 | Not yet started | QA | Create real-SQLite test harness | Create disposable SQLite DBs with migrations applied automatically. | Isolated tests leave no persistent state and can exercise repositories. | ENV-03-T02, ENV-04-T01 | Repository integration smoke | P0 | SDD §21 |
+| ENV-04-T04 | Not yet started | QA | Configure Playwright E2E harness | Configure representative player workflow tests with trace/screenshots on failure. | Smoke test launches supported app workflow, navigates and asserts content. | ENV-02-T08 | E2E smoke | P0 | SDD §21 |
+| ENV-04-T05 | Not yet started | QA | Configure fast-check property testing | Add property-testing support for invariants/state machines where useful. | Example property test runs from root test workflow. | ENV-04-T01 | Property smoke | P1 | SDD §21 |
+| ENV-04-T06 | Not yet started | QA | Create invariant test framework | Registry/runner supports automated tests and Simulation Lab. | Intentional invalid fixture fails with precise invariant report. | ENV-04-T01 | Invariant framework tests | P0 | SDD §21 |
+| ENV-04-T07 | Not yet started | QA | Create deterministic RNG service | Implement explicit seeded RNG/derived streams and prohibit uncontrolled simulation `Math.random()`. | Same seed reproduces sequence; simulation direct randomness is lint/review blocked where practical. | ENV-01-T03 | RNG tests | P0 | SDD §13 |
+| ENV-04-T08 | Completed | DevEx | Configure ESLint, Prettier and strict TypeScript checks | Establish shared code-quality configuration across workspace. | Root lint/format/typecheck commands cover all packages. | ENV-01-T03 | Config smoke | P0 | SDD §2 |
+| ENV-04-T09 | In progress | DevEx | Add aggregate `pnpm check` | Run format check, lint, typecheck, unit/integration and critical invariants in stable order. | One root command is suitable for pre-commit/pre-PR validation. | ENV-04-T01, ENV-04-T08 | CI execution | P0 | SDD §25.1, §30 |
+
+## ENV-05 --- CI and diagnostics
+
+**Story:** As a team, we need every change automatically validated and
+diagnosable.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-05-T01 | Not yet started | DevOps | Create CI pipeline | Run install, lint, typecheck, unit/integration tests, migrations and E2E smoke on supported environment. | Pull-request CI is reproducible and fails on required quality gates. | ENV-04-T09, ENV-03-T02 | CI self-validation | P0 | SDD §21 |
+| ENV-05-T02 | Not yet started | Backend | Create structured development logger | Add logs with campaign/day/entity/system phase/seed context. | Simulation errors can include enough state references to reproduce. | ENV-01-T03 | Logger tests | P1 | SDD §23 |
+| ENV-05-T03 | Not yet started | QA | Add test artifact retention | Retain failure logs, screenshots, traces and DB fixtures where appropriate. | Failed E2E/scenario jobs expose reproducible artifacts. | ENV-05-T01 | Forced-failure verification | P1 | SDD §21, §23 |
+
+## ENV-06 --- Scenario framework bootstrap
+
+**Story:** As a developer, I need reusable deterministic scenarios from
+the beginning so no feature requires tedious manual setup.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ENV-06-T01 | Not yet started | QA | Create scenario definition interface | Define metadata, seed, builder/data, invariants, tags and optional run conditions. | Scenario can be registered, listed, built, reset and run under fixed seed. | ENV-04-T03, ENV-04-T07 | Scenario framework tests | P0 | SDD §21 |
+| ENV-06-T02 | Not yet started | QA | Create scenario builders/factories | Add deterministic builders for campaign, geography, people, formations, inventory, supplier and operation placeholders. | Builders create valid minimal entities with targeted overrides. | ENV-06-T01 | Builder/invariant tests | P0 | SDD §21, §26 |
+| ENV-06-T03 | Not yet started | Frontend | Create Simulation Lab shell | Build dev-only page with Load, Reset, Advance 1/N Days, seed override and invariant controls. | Controls invoke application layer without direct DB mutation. | ENV-02-T08, ENV-06-T01 | Simulation Lab E2E | P0 | SDD §21, §25 |
+| ENV-06-T04 | Not yet started | QA | Create baseline EmptyWorld scenario | First minimal valid scenario for environment/regression checks. | Loads via UI/programmatically; invariants pass; same seed yields same state. | ENV-06-T02 | Scenario regression | P0 | SDD §21 |
+
+------------------------------------------------------------------------
+
+# EPIC-01 — Campaign, World & Time Foundation
+
+Implement persistent campaign identity, the MVP geography hierarchy, and the 15-minute continuous simulation clock.
+
+## WORLD-01 — Campaign lifecycle
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WORLD-01-T01 | Not yet started | Backend | Create Campaign entity and persistence | Persist campaign identity, root seed, authoritative game timestamp, schema/simulation version and status. | Campaign round-trips through SQLite without identity/time/version loss. | ENV-03-T02, ENV-04-T03 | Unit + SQLite integration | P0 | SDD §5, §7, §21 |
+| WORLD-01-T02 | Not yet started | Backend | Implement create campaign command | Create root campaign metadata transactionally. | Create returns a usable campaign; duplicate/invalid creation fails cleanly. | WORLD-01-T01 | Command tests | P0 | SDD §20 |
+| WORLD-01-T03 | Not yet started | Backend | Implement campaign load/save metadata | List/load campaign metadata and validate schema/simulation versions. | Valid saves load; unsupported saves report actionable errors. | WORLD-01-T01 | Integration tests | P0 | SDD §21 |
+| WORLD-01-T04 | Not yet started | Frontend | Build campaign start/load shell | Provide minimal New Campaign / Load Campaign UI. | E2E can create, close/reopen, and load a campaign. | WORLD-01-T02, WORLD-01-T03 | E2E | P1 | GDD §21 |
+
+## WORLD-02 — World geography
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WORLD-02-T01 | Not yet started | Backend | Create Country entity and persistence | Persist country identity, side ownership, government link and procurement funds. | Countries round-trip and remain campaign-scoped. | WORLD-01-T01 | Unit + integration | P0 | GDD §5 |
+| WORLD-02-T02 | Not yet started | Backend | Create Region and Sector entities | Persist Country → Region → Sector hierarchy and graph metadata. | Valid hierarchy loads; orphan/cross-campaign references fail invariants. | WORLD-02-T01 | Integration + invariant | P0 | GDD §5 |
+| WORLD-02-T03 | Not yet started | Backend | Define Operational Cell classification metadata | Define terrain/infrastructure feature types used by one-cell-one-objective MVP geography. | Forest/road/bridge/factory/airfield/etc. cells can be configured without sub-targets. | WORLD-02-T02 | Configuration + invariant | P0 | GDD §5.1; SDD §6 |
+| WORLD-02-T04 | Not yet started | Backend | Implement geography connection model | Represent allowed cell/sector adjacency for movement. | Invalid edges are rejected; deterministic traversal query works. | WORLD-02-T02, WORLD-02-T03 | Invariant + query tests | P0 | SDD §6 |
+| WORLD-02-T05 | Not yet started | QA | Create BorderCrisis geography scenario | Build a compact two-country map with terrain/infrastructure cells suitable for movement/contact/control tests. | Scenario passes invariants and is reusable by later stories. | WORLD-02-T04 | Scenario regression | P1 | GDD §21 |
+
+## WORLD-03 — Simulation time
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WORLD-03-T01 | Not yet started | Backend | Create 15-minute game clock service | Implement authoritative campaign timestamp and fixed 15-minute tick advancement. | Clock advances exactly one configured tick; 96 ticks equals 24 hours. | WORLD-01-T01 | Clock/unit tests | P0 | GDD §4; SDD §7 |
+| WORLD-03-T02 | Not yet started | Backend | Create AdvanceTime orchestrator shell | Advance repeated 15-minute ticks until requested horizon or interrupt flag. | A 24-hour request can execute up to 96 ticks and stop cleanly after any committed tick. | WORLD-03-T01, ENV-03-T04 | Integration + deterministic trace | P0 | SDD §7, §23 |
+| WORLD-03-T03 | Not yet started | QA | Add failed-tick rollback regression | Prove one invalid tick cannot partially mutate persistent state. | Forced failure rolls back the tick and leaves prior committed ticks valid. | WORLD-03-T02 | SQLite rollback integration | P0 | SDD §21 |
+| WORLD-03-T04 | Not yet started | Frontend | Add time-advance controls and interruption reason | Expose a useful advance horizon (24h default acceptable) and show when/why simulation stopped early. | UI advances time without per-tick clicks and surfaces hard/material interruption reason. | WORLD-03-T02 | Component + E2E | P1 | GDD §4; SDD §24 |
+
+# EPIC-02 --- Personnel, Careers & Formations
+
+Implement persistent individual service members, command positions,
+hierarchy, training-ready assignments, and formation summaries.
+
+## PERS-01 --- Persistent people
+
+**Story:** As the game, every service member is a persistent inspectable
+person.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PERS-01-T01 | Not yet started | Backend | Create Person entity/schema | Implement MVP identity, age, career track, rank, skills, health/status, experience and timestamps. | Person persists and validates ranges/status. | WORLD-01-T01 | Unit + integration | P0 | SDD §5, §11 |
+| PERS-01-T02 | Not yet started | Backend | Create person repository/search | Support ID lookup and filters for status, career, rank, assignment and name. | Queries return campaign-scoped stable results. | PERS-01-T01 | Repository tests | P1 | SDD §19 |
+| PERS-01-T03 | Not yet started | Frontend | Build Personnel list/detail read models | Expose roster/search and persistent person detail with status/history placeholders. | Person can be found and opened by ID/name. | PERS-01-T02 | Read-model tests + E2E | P1 | SDD §20 |
+| PERS-01-T04 | Not yet started | QA | Add personnel lifecycle invariants | Dead/retired cannot occupy active positions; conflicting primary assignments prohibited. | Invalid fixtures fail exact invariant checks. | PERS-01-T01, ENV-04-T06 | Invariant tests | P0 | SDD §21 |
+
+## PERS-02 --- Formation hierarchy
+
+**Story:** As military leadership, I can inspect a real hierarchy built
+from persistent people and formations.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PERS-02-T01 | Not yet started | Backend | Create Formation entity/schema | Support Squad, Platoon, Company, Battalion and optional container type with parent/location/leader. | Formations persist and validate allowed parent-child relationships. | PERS-01-T01, WORLD-02-T02 | Integration | P0 | SDD §5, §11 |
+| PERS-02-T02 | Not yet started | Backend | Implement formation hierarchy service | Add/remove child formations and detect self/cycles/incompatible hierarchy. | Cycles/self containment impossible; moves update both relationships transactionally. | PERS-02-T01 | Unit + invariant | P0 | SDD §21 |
+| PERS-02-T03 | Not yet started | Backend | Implement personnel assignment service | Assign people to squad/roles and leaders to command positions. | One active primary assignment enforced; unavailable personnel rejected. | PERS-02-T01 | Unit + integration | P0 | SDD §11 |
+| PERS-02-T04 | Not yet started | Backend | Create formation aggregation read model | Compute descendant personnel counts, readiness inputs, leader, status, location, and inventory placeholders. | Higher formation summary derives from children without duplicate authoritative roster. | PERS-02-T02, PERS-02-T03 | Unit/read-model tests | P1 | SDD §7, §11 |
+| PERS-02-T05 | Not yet started | Frontend | Build Military formation tree/detail shell | Render hierarchy and selectable formation detail. | E2E navigates Battalion → Company → Platoon → Squad/person. | PERS-02-T04 | E2E | P1 | SDD §20 |
+| PERS-02-T06 | Not yet started | QA | Create PeacefulSmallArmy scenario | Build valid battalion-scale hierarchy with named persistent people. | Scenario loads in Military/Personnel screens and passes invariants. | PERS-02-T03, ENV-06-T02 | Scenario regression | P0 | SDD §21 |
+
+## PERS-03 --- Promotion and command appointments
+
+**Story:** As military leadership, qualified people can progress and
+fill command roles.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PERS-03-T01 | Not yet started | Backend | Create rank/qualification configuration | Define MVP enlisted/officer ranks and minimum command-role compatibility in data. | Rules are centralized and testable; no UI hard-coded rank ordering. | PERS-01-T01 | Unit tests | P1 | SDD TBD rank naming |
+| PERS-03-T02 | Not yet started | Backend | Implement promote person command | Validate eligibility/vacancy policy inputs and append promotion event. | Valid promotion updates rank/history; invalid promotion returns reason. | PERS-03-T01 | Unit + integration | P1 | SDD §19 |
+| PERS-03-T03 | Not yet started | Backend | Implement appoint formation commander command | Assign eligible officer/person to formation command slot. | Old/new appointment state and history remain consistent. | PERS-03-T01, PERS-02-T03 | Integration + invariant | P1 | GDD commander/person model |
+| PERS-03-T04 | Not yet started | Frontend | Add promotion/appointment controls | Expose minimal eligible actions on person/formation views. | E2E performs a valid appointment and sees updated hierarchy. | PERS-03-T02, PERS-03-T03 | E2E | P2 | SDD §20 |
+
+# EPIC-03 --- Training & Replacement Pipeline
+
+Implement basic and officer training, standards, capacity, graduation,
+failure, and assignment/replacement behavior.
+
+## TRAIN-01 --- Training programs
+
+**Story:** As military leadership, I can put recruits through timed
+training with chosen standards.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRAIN-01-T01 | Not yet started | Backend | Create TrainingFacility/Program entities | Represent capacity, program type, duration, standard and trainees. | Capacity and enrollment constraints validate. | PERS-01-T01 | Unit + integration | P1 | GDD Training; SDD §11 |
+| TRAIN-01-T02 | Not yet started | Backend | Implement start training command | Enroll eligible recruits while reserving facility capacity. | Overcapacity/ineligible enrollment rejected; valid enrollment persists. | TRAIN-01-T01 | Command tests | P1 | SDD §19 |
+| TRAIN-01-T03 | Not yet started | Backend | Implement time-based training progression | Advance training in AdvanceTime and resolve pass/fail/skill gains deterministically. | Fixed seed reproduces graduation results; facility capacity frees on completion. | TRAIN-01-T02, WORLD-03-T02 | Simulation tests | P1 | SDD §13 |
+| TRAIN-01-T04 | Not yet started | Frontend | Build training management panel | Show facility capacity, trainees, days remaining, standard and outcomes. | E2E starts training and advances to graduation. | TRAIN-01-T03 | E2E | P2 | SDD §20 |
+| TRAIN-01-T05 | Not yet started | QA | Add recruit-to-graduate scenario | Fixture proves recruit → train → graduate/fail lifecycle. | Scenario batch runs are deterministic and invariant-safe. | TRAIN-01-T03 | Scenario regression | P1 | Worked scenario |
+
+## TRAIN-02 --- Replacement assignment
+
+**Story:** As the military, trained personnel can fill real formation
+vacancies without destroying cohesion/history.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TRAIN-02-T01 | Not yet started | Backend | Create vacancy/replacement pool model | Represent compatible open positions and unassigned trained replacements. | Vacancies derive from formation composition; pool is campaign/country scoped. | PERS-02-T03, TRAIN-01-T03 | Unit tests | P2 | GDD Formation assignment |
+| TRAIN-02-T02 | Not yet started | Backend | Implement replacement assignment policy | Prioritize understrength formations using operational priority, compatibility and geography without auto-rebalancing everything. | Policy produces explainable deterministic choices for fixed state/seed. | TRAIN-02-T01 | Unit + scenario | P2 | GDD replacement philosophy |
+| TRAIN-02-T03 | Not yet started | Backend | Implement consolidation command | Allow authorized understrength formation consolidation while retaining historical formation records. | Transferred personnel/equipment remain accounted for; dissolved formation becomes inactive, not deleted. | TRAIN-02-T01 | Integration + invariant | P2 | GDD consolidation |
+
+# EPIC-04 — Equipment, Military-Wide Inventory & Resource Accounting
+
+MVP1 deliberately uses one military-wide persistent inventory. Spatial/local supply movement is deferred.
+
+## INV-01 — Item catalog and military inventory
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INV-01-T01 | Not yet started | Backend | Create ItemType/ItemModel configuration | Define persistent/configurable item identities, categories and compatibility metadata. | Items required by formations/weapons can be identified and queried. | WORLD-01-T01 | Unit + config tests | P0 | GDD §15; SDD §16 |
+| INV-01-T02 | Not yet started | Backend | Implement compatibility rules | Validate which equipment/ammunition can be assigned/consumed by modeled weapons/formations. | Invalid assignments/consumption are rejected deterministically. | INV-01-T01 | Unit tests | P0 | SDD §16 |
+| INV-01-T03 | Not yet started | Backend | Create military-wide Inventory schema | Persist one military-wide inventory per campaign/side with item quantities. | Inventory round-trips and quantities are campaign/side scoped. | INV-01-T01, ENV-03-T02 | SQLite integration | P0 | GDD §15; SDD §16 |
+| INV-01-T04 | Not yet started | Backend | Implement inventory mutation primitives | Add transactional purchase/add, assign/reserve, consume/loss and return primitives without spatial shipping. | Every mutation has explicit source/reason and cannot produce negative quantity. | INV-01-T03 | Unit + SQLite integration | P0 | SDD §16 |
+| INV-01-T05 | Not yet started | QA | Implement material conservation checker | Verify items only appear/disappear through explicit production/purchase/consumption/loss mutations. | Intentional duplication/loss fixture fails with precise invariant. | INV-01-T04, ENV-04-T06 | Invariant/property tests | P0 | SDD §16, §26 |
+
+## INV-02 — Equipment assignment and readiness
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| INV-02-T01 | Not yet started | Backend | Create equipment assignment model | Persist equipment assignments from military inventory to formations/persons while keeping consumable logistics global. | Assigned equipment cannot be double-assigned and remains traceable to inventory origin. | INV-01-T04, PERS-02-T01 | Integration + invariant | P0 | SDD §16 |
+| INV-02-T02 | Not yet started | Backend | Create ammo/resource readiness derived summaries | Derive whether modeled formations have usable assigned equipment and required military-wide consumables for current actions. | Readiness summary updates after assignment/consumption without local depot logic. | INV-02-T01 | Unit tests | P1 | GDD §15 |
+| INV-02-T03 | Not yet started | Frontend | Render military inventory and formation equipment/readiness | Show military-wide stock plus assigned formation equipment/readiness. | Player can inspect stock, assignment and consumption-relevant state. | INV-02-T01, INV-02-T02 | Component + E2E | P1 | GDD §15; SDD §24 |
+
+# EPIC-05 — Defense Industry, Procurement & Inventory Delivery
+
+Implement persistent region-based suppliers, product lines, funds,
+immediate fulfillment, FIFO Work Orders, partial shipment, production,
+and safe delivery.
+
+## PROC-01 --- Supplier catalog
+
+**Story:** As military leadership, I can inspect suppliers and products
+before spending procurement funds.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-01-T01 | Not yet started | Backend | Create Company entity/schema | Persist company ID, name, HQ region, operational status and future-extension metadata. | Company persists; HQ references valid region; no future finance simulation required. | WORLD-02-T02 | Integration | P0 | SDD §5, §9 |
+| PROC-01-T02 | Not yet started | Backend | Create ProductLine entity/schema | Persist company, item, fixed price, on-hand, max stock, production quantity/interval/progress. | Stock/max/rate constraints validate and are company-specific. | PROC-01-T01, INV-01-T01 | Unit + integration | P0 | SDD §5, §9 |
+| PROC-01-T03 | Not yet started | Backend | Implement supplier catalog read model | Query available companies/products, prices, inventory and approximate production metadata. | Player only sees campaign-appropriate suppliers; data matches authoritative state. | PROC-01-T02 | Read-model tests | P1 | SDD §19 |
+| PROC-01-T04 | Not yet started | Frontend | Build supplier catalog/detail UI | List suppliers and their products with price/stock/HQ. | E2E can navigate supplier → product and initiate purchase flow. | PROC-01-T03 | E2E | P1 | SDD §20 |
+
+## PROC-02 --- Procurement funds and immediate purchase
+
+**Story:** As military leadership, I can spend limited procurement funds
+on stock that exists now.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-02-T01 | Not yet started | Backend | Implement military procurement funds ledger | Provide country-level available procurement funds with explicit debit/credit transactions. | Funds never go negative; every debit has causal reference. | WORLD-02-T01 | Unit + integration | P0 | SDD §9 |
+| PROC-02-T02 | Not yet started | Backend | Implement destination eligibility validator | Validate commercial delivery only to eligible safe military facilities. | Frontline/contested/ineligible destinations rejected; safe depot accepted. | WORLD-02-T02, INV-02-T01 | Unit + scenario | P0 | SDD §9, §10 |
+| PROC-02-T03 | Not yet started | Backend | Implement PlacePurchaseOrder command | Validate funds/product/destination, allocate available stock, debit funds, and create immediate shipment atomically. | Purchase cannot partially commit; stock/funds/shipment reconcile. | PROC-02-T01, PROC-02-T02, PROC-01-T02 | Command + SQLite rollback | P0 | SDD §9 |
+| PROC-02-T04 | Not yet started | Frontend | Build purchase flow | Allow quantity/destination selection and show immediate/backordered split before confirmation. | E2E purchase reflects funds and stock changes. | PROC-02-T03 | E2E | P1 | SDD §20 |
+
+## PROC-03 --- FIFO Work Orders
+
+**Story:** As military leadership, shortages become transparent
+persistent Work Orders rather than disappearing demand.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-03-T01 | Not yet started | Backend | Create WorkOrder schema/domain model | Persist original, remaining, ready, shipped, queue sequence, customer, product line, destination and status. | Original quantity immutable; quantity relationships validate. | PROC-02-T03 | Unit + integration | P0 | SDD §5, §8, §9 |
+| PROC-03-T02 | Not yet started | Backend | Implement FIFO queue allocator | Allocate completed production to oldest eligible outstanding WorkOrder before general stock. | Multiple orders fill strictly by queue sequence under fixed state. | PROC-03-T01 | Unit/property tests | P0 | SDD §9 |
+| PROC-03-T03 | Not yet started | Backend | Integrate purchase shortage with WorkOrder creation | Unfilled purchase quantity creates one queue entry preserving request context. | 750/1000 purchase creates 750 shipment + 250 WorkOrder without duplication. | PROC-03-T01, PROC-02-T03 | Integration | P0 | SDD §9 |
+| PROC-03-T04 | Not yet started | Frontend | Build WorkOrder queue view | Show requested, remaining, ready, shipped, queue position/status and destination. | UI accurately updates after production and shipment. | PROC-03-T03 | Read-model + E2E | P1 | SDD §20 |
+| PROC-03-T05 | Not yet started | QA | Create CompanyBacklog scenario | Supplier has 750 rifles; player requests 1,000; remaining 250 queues. | Scenario loads to exact expected stock/shipment/order state. | PROC-03-T03, ENV-06-T02 | Scenario regression | P0 | SDD §21 |
+
+## PROC-04 --- Continuous company production
+
+**Story:** As the world advances, supplier production continuously fills
+demand then replenishes stock.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-04-T01 | Not yet started | Backend | Implement ProductLine production clock | Accumulate/complete production deterministically according to configured interval semantics. | Fixed seed/state yields same production; max-stock halt respected. | PROC-01-T02, WORLD-03-T02 | Unit + simulation | P0 | SDD §9, TBD interval semantics |
+| PROC-04-T02 | Not yet started | Backend | Prioritize WorkOrders over shelf inventory | Route each completed production batch to oldest outstanding WorkOrder; replenish on-hand only with no demand. | Queue always wins over stock replenishment. | PROC-04-T01, PROC-03-T02 | Unit/property tests | P0 | SDD §9 |
+| PROC-04-T03 | Not yet started | Backend | Integrate production into AdvanceTime phase | Run production at the documented deterministic phase and emit production/allocation events. | Day trace shows production before downstream reporting; rollback is safe. | PROC-04-T02, WORLD-03-T02 | Simulation integration | P0 | SDD §13 |
+| PROC-04-T04 | Not yet started | QA | Add production saturation scenarios | Cover empty queue/max stock, queued demand, multiple FIFO orders, and resumed stock replenishment. | All scenarios pass quantity/conservation invariants. | PROC-04-T03 | Scenario regression | P1 | SDD §21 |
+
+## PROC-05 --- Partial Work Order shipment
+
+**Story:** As military leadership, I can ship ready goods before an
+order is fully produced without losing queue priority.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-05-T01 | Not yet started | Backend | Implement RequestPartialWorkOrderShipment command | Create shipment from ready reserved quantity, decrement ready/remaining, increment shipped, preserve ID/queue/original quantity. | 200 of 250 can ship; order remains same queue position with 50 remaining. | PROC-03-T02 | Unit + integration | P0 | SDD §8, §9 |
+| PROC-05-T02 | Not yet started | Frontend | Add partial shipment action to WorkOrder UI | Expose available-ready quantity and destination validation. | E2E ships partial quantity and UI shows 0 ready / 50 remaining. | PROC-05-T01 | E2E | P1 | SDD §20 |
+| PROC-05-T03 | Not yet started | QA | Create PartialWorkOrderShipment regression scenario | Encode canonical 250 → 200 shipped → 50 remaining case. | Repeated day advancement never requeues or double-counts shipped goods. | PROC-05-T01 | Scenario regression + invariant | P0 | SDD §21 |
+
+## PROC-06 --- Commercial shipments
+
+**Story:** As military leadership, purchased goods physically take time
+to arrive at a safe facility.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROC-06-T01 | Not yet started | Backend | Create Supplier delivery record/entity | Persist commercial/military type, source, destination, cargo, departure, ETA/progress and status. | Cargo references reserved/debited material exactly once. | INV-01-T04 | Integration | P0 | SDD §5, §8, §10 |
+| PROC-06-T02 | Not yet started | Backend | Implement supplier delivery to military inventory | Convert allocated stock/ready WorkOrder quantity into an in-transit commercial shipment. | Source stock/reservation and shipment cargo reconcile atomically. | PROC-06-T01, PROC-02-T02 | Integration | P0 | SDD §9 |
+| PROC-06-T03 | Not yet started | Backend | Advance supplier delivery/production completion | Progress ETA and deliver cargo into destination inventory when eligible. | Delivered cargo credits exact amount; shipment becomes terminal; no repeat delivery. | PROC-06-T02, WORLD-03-T02 | Simulation tests | P0 | SDD §13 |
+| PROC-06-T04 | Not yet started | Backend | Handle supplier availability state | Define MVP behavior when HQ becomes contested/unsafe: block new dispatch and expose status; preserve in-progress shipment policy explicitly. | Scenario behavior is deterministic and documented; no silent disappearance. | PROC-06-T02, WORLD-02-T02 | Scenario + unit | P1 | SDD TBD HQ contested |
+| PROC-06-T05 | Not yet started | QA | Create SupplierHQContested scenario | Fixture validates blocked/new shipment behavior when HQ safety changes. | Scenario exposes expected catalog/order/shipment state and passes invariants. | PROC-06-T04 | Scenario regression | P1 | SDD §21 |
+
+# EPIC-06 — MVP Resource Consumption & Deferred Local Logistics
+
+Local depots, routes, trucks and physical resupply are explicitly deferred. Existing logistics ticket IDs are retained for continuity; only military-wide resource consumption is in the MVP core.
+
+## LOG-01 — Deferred military transfer network
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LOG-01-T01 | Not yet started | Design | Defer logistics node/route model | Retain ticket ID for post-MVP local logistics expansion; no node/route network is required by MVP1. | Ticket remains out of MVP1 exit criteria; SDD documents insertion point after military inventory. | INV-01-T03 | Design review | P3 | GDD §23; SDD §29 |
+| LOG-01-T02 | Not yet started | Design | Defer military shipment command | Retain future shipment command work without implementing it in MVP1 core. | No MVP system depends on a spatial military shipment. | LOG-01-T01 | Architecture review | P3 | GDD §23 |
+| LOG-01-T03 | Not yet started | Design | Defer military shipment time progression | Future local logistics may advance through the same 15-minute tick system. | No implementation required for MVP1 exit. | LOG-01-T02 | Architecture review | P3 | SDD §29 |
+| LOG-01-T04 | Not yet started | Frontend | Defer Logistics shipment view | Do not build shipment UI until local logistics exists. | MVP navigation contains no broken dependency on this view. | LOG-01-T02 | Navigation smoke | P3 | SDD §29 |
+
+## LOG-02 — Deferred local resupply
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LOG-02-T01 | Not yet started | Design | Defer Resupply Mission/action parameters | Preserve future design slot for physical/local resupply. | MVP1 uses military-wide inventory and has no required resupply route action. | INV-01-T03 | Design review | P3 | GDD §23 |
+| LOG-02-T02 | Not yet started | Design | Defer automatic local supply source selection | No source-location algorithm is required while inventory is military-wide. | No MVP code assumes spatial supply sources. | LOG-02-T01 | Architecture review | P3 | SDD §29 |
+| LOG-02-T03 | Not yet started | Design | Defer resupply execution/shipments | Retain future insertion point after local logistics is designed. | MVP1 remains coherent without physical resupply execution. | LOG-02-T02 | Architecture review | P3 | SDD §29 |
+| LOG-02-T04 | Not yet started | QA | Reserve AmmoShortage scenario for future local logistics | Keep scenario ID available for later logistics work; MVP combat resource depletion is covered elsewhere. | Not required by MVP1 vertical-slice exit. | LOG-02-T03 | Scenario placeholder | P3 | SDD §29 |
+
+## LOG-03 — Consumable use and deferred isolation
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LOG-03-T01 | Not yet started | Backend | Implement global consumable-use hooks | Allow combat/training/other systems to consume modeled resources from military-wide inventory or assigned stock. | Consumption is transactional, deterministic and emits auditable events. | INV-01-T04 | Integration + invariant | P1 | GDD §15; SDD §16 |
+| LOG-03-T02 | Not yet started | Design | Defer route-loss shortage behavior | Route isolation/encirclement supply effects require future local logistics and are not MVP1 blockers. | No MVP1 rule depends on route-loss supply state. | LOG-01-T01 | Design review | P3 | GDD §23 |
+| LOG-03-T03 | Not yet started | QA | Reserve EncircledBattalion logistics scenario | Keep fixture ID for future local-supply expansion. | Not required by MVP1 exit. | LOG-03-T02 | Scenario placeholder | P3 | GDD §23 |
+
+## LOG-04 — Mission-critical resource consequences
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LOG-04-T01 | Not yet started | Backend | Define MVP consumable categories required by simulation | Identify ammo/other resources actually consumed by the first vertical slice. | Each modeled consumer references a valid ItemModel/category. | INV-01-T01 | Unit/config tests | P1 | GDD §15 |
+| LOG-04-T02 | Not yet started | Backend | Derive resource-constrained capability state | Expose when missing/insufficient modeled resources reduce or prevent combat/training capability. | Capability changes derive from persisted resource state; no local routing assumed. | LOG-04-T01, INV-02-T02 | Unit tests | P1 | SDD §13, §16 |
+| LOG-04-T03 | Not yet started | Backend | Integrate resource state with Mission/Combat execution | Block/degrade actions only when the required modeled resource is actually unavailable. | Mission/Combat reads resource state consistently and emits explanatory events. | LOG-04-T02 | Scenario regression | P1 | SDD §9, §13 |
+| LOG-04-T04 | Not yet started | Backend | Generate shortage event/Decision Point when action cannot continue | Translate mission-critical depletion into structured event and Decision Point only when execution becomes impossible/material. | Simulation interrupts only when the shortage actually needs player authority. | LOG-04-T03 | Scenario + event tests | P1 | GDD §17; SDD §19 |
+| LOG-04-T05 | Not yet started | QA | Create MilitaryInventoryDepletion scenario | Prove buying/use/persistence/depletion and Mission consequence without physical logistics. | Scenario reproduces depletion, capability change and correct event/Decision Point. | LOG-04-T04 | Scenario regression | P1 | GDD §15, §21 |
+
+# EPIC-07 --- Government, Leaders & Directives
+
+Implement narrow government authority, leader tendencies, measurable
+Directives and causal issue/completion state.
+
+## GOV-01 --- Government and leader
+
+**Story:** As the campaign, a government/leader exists separately from
+military command.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GOV-01-T01 | Not yet started | Backend | Create Government and Leader entities | Persist leader tendencies and country government link. | Leader data is campaign-scoped and available to Directive/peace logic. | WORLD-02-T01 | Integration | P1 | GDD Government/Leaders |
+| GOV-01-T02 | Not yet started | Backend | Create leader tendency configuration | Represent MVP aggressive/cautious/proud/pragmatic etc. as numeric tendencies used by decision scoring. | Tendencies are data-driven, bounded and inspectable. | GOV-01-T01 | Unit tests | P2 | GDD leader personality |
+
+## GOV-02 --- Strategic Directives
+
+**Story:** As military leadership, I receive a measurable strategic
+objective rather than tactical micromanagement.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GOV-02-T01 | Not yet started | Backend | Create Directive entity/schema | Persist objective type/parameters, causal reason, urgency, status, issued/completed day. | Directive condition is machine-evaluable and history-preserving. | GOV-01-T01, WORLD-02-T03 | Integration | P0 | SDD §5 |
+| GOV-02-T02 | Not yet started | Backend | Implement directive objective evaluators | Implement MVP evaluators such as establish control / reduce organized enemy presence in target sector/region. | Evaluation is pure/deterministic and returns unmet conditions. | GOV-02-T01 | Unit tests | P0 | GDD Directives |
+| GOV-02-T03 | Not yet started | Backend | Implement issue directive command/service | Government creates at most one active MVP Directive with causal reason. | Duplicate active issue blocked; issue event/report created. | GOV-02-T01 | Command tests | P1 | SDD §19 |
+| GOV-02-T04 | Not yet started | Backend | Evaluate Directive completion in AdvanceTime | Re-evaluate after control/world consequences and mark completed only when objective predicate is true. | Completion occurs in documented phase and emits event/report. | GOV-02-T02, WORLD-03-T02 | Simulation test | P0 | SDD §13 |
+| GOV-02-T05 | Not yet started | Frontend | Build Directive summary UI | Show active objective, reason, urgency and measurable completion criteria. | Player can inspect objective from Inbox/Operations shell. | GOV-02-T03 | E2E | P1 | GDD player role |
+
+# EPIC-08 — Operations, Missions, Commands & Routes
+
+Replace the legacy operational Order/phase model with Operation → Mission → sequential Command queues.
+
+## OPS-01 — Mission domain
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OPS-01-T01 | Not yet started | Backend | Define Mission domain model | Replace legacy operational Order model with Mission assigned to a formation and containing a sequential Command queue. | Mission persists state, formation, operation, type/template and ordered commands. | GOV-02-T01, PERS-02-T01 | Unit + SQLite integration | P0 | GDD §7; SDD §8 |
+| OPS-01-T02 | Not yet started | Backend | Implement Mission state transitions | Implement Draft/Active/Completed/Cancelled/Blocked transitions with explicit guards. | Invalid transitions fail; completion reflects Command execution. | OPS-01-T01 | State-machine tests | P0 | SDD §8 |
+| OPS-01-T03 | Not yet started | Backend | Implement Mission application commands | Create/activate/cancel Mission through application layer and persist generated command queue. | UI/AI can issue Missions without direct repository mutation. | OPS-01-T02 | Command integration | P0 | SDD §20 |
+| OPS-01-T04 | Not yet started | QA | Add Mission/Command invariants | Enforce one stable sequential queue, valid posture/control parameters and formation ownership. | Invalid fixtures fail with precise invariant messages. | OPS-01-T01, ENV-04-T06 | Invariant/property tests | P0 | SDD §26 |
+
+## OPS-02 — Route planning
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OPS-02-T01 | Not yet started | Backend | Persist MOVE routes and movement legs | Store connected-cell routes for MOVE commands and current progress leg. | Route survives save/load and contains only valid connected cells. | GRID-01-T04, OPS-01-T01 | Integration + invariant | P0 | SDD §6, §10 |
+| OPS-02-T02 | Not yet started | Backend | Implement deterministic route proposal | Provide simple commander/system route proposal over cell graph. | Same graph/input proposes same route; inaccessible target reports failure. | OPS-02-T01 | Unit tests | P1 | SDD §10 |
+| OPS-02-T03 | Not yet started | Backend | Allow player route override | Validate and persist player-edited MOVE route. | Valid override executes; invalid route is rejected before activation. | OPS-02-T01 | Command tests | P1 | GDD §7.2 |
+| OPS-02-T04 | Not yet started | Frontend | Build route preview/editor | Show proposed MOVE route and permit valid override. | Player can inspect/edit route from Mission form. | OPS-02-T02, OPS-02-T03 | Component + E2E | P1 | SDD §24 |
+
+## OPS-03 — Operation workspace
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OPS-03-T01 | Not yet started | Backend | Define Operation aggregate | Persist objective, commander, assigned forces/support, active/historical Missions, reports and Decision Points. | Operation can be created/loaded without formal phases. | GOV-02-T01 | Unit + SQLite integration | P0 | GDD §6; SDD §8 |
+| OPS-03-T02 | Not yet started | Backend | Keep Operation dependencies lightweight | Use references/read models rather than duplicating Mission, event, Intel or formation state inside Operation. | Operation aggregate remains transactionally manageable and no synthetic success score is authoritative. | OPS-03-T01 | Architecture/invariant tests | P1 | GDD §6 |
+| OPS-03-T03 | Not yet started | Backend | Derive meaningful Decision Points | Create Decision Point when current command becomes impossible/material authority is required. | Routine contact does not interrupt; inability to continue can create a hard interrupt. | OPS-03-T01, HIST-01-T02 | Scenario tests | P0 | GDD §17; SDD §19 |
+| OPS-03-T04 | Not yet started | Frontend | Build Operation workspace | Display objective, forces/support, operational information, Missions, timeline/reports and unresolved Decision Points. | Player can navigate from operation to Mission/formation/cell/report. | OPS-03-T01, KNOW-01-T01, HIST-03-T01 | Component + E2E | P1 | GDD §6, §20 |
+| OPS-03-T05 | Not yet started | QA | Create Operation revision scenario | Prove player can issue additional Missions after new reports without rebuilding an up-front phase plan. | Operation history retains old Missions and new Mission executes normally. | OPS-03-T03 | Scenario regression | P1 | GDD §6 |
+
+## OPS-04 — Command vocabulary and execution
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OPS-04-T01 | Not yet started | Backend | Create low-level Command domain | Define MOVE/OBSERVE/SECURE/HOLD command records and type-specific parameters. | All four commands persist and validate required fields. | OPS-01-T01 | Unit + integration | P0 | GDD §7; SDD §8.3 |
+| OPS-04-T02 | Not yet started | Backend | Implement sequential Command queue execution | Ensure only the active command for a formation Mission executes and next command follows completion. | Sequential ordering is deterministic; different formations can execute concurrently. | OPS-04-T01, WORLD-03-T02 | Unit + scenario | P0 | SDD §9 |
+| OPS-04-T03 | Not yet started | Backend | Implement Mission templates | Generate MOVE, RECON, ATTACK, HOLD and WITHDRAW boilerplate queues using four command vocabulary. | Each template creates expected queue and valid default controls. | OPS-04-T01 | Unit tests | P0 | GDD §7.6 |
+| OPS-04-T04 | Not yet started | Backend | Implement Contact Posture validation | Add AVOID/OPPORTUNISTIC/AGGRESSIVE and enforce allowed subsets by command. | Invalid command/posture combinations cannot activate. | OPS-04-T01 | Unit/invariant tests | P0 | GDD §8; SDD §8.4 |
+| OPS-04-T05 | Not yet started | Backend | Implement SECURE Approach parameter | Add CAUTIOUS/BALANCED/FORCEFUL as configurable SECURE execution intent. | SECURE requires valid approach; modifiers are centralized/tunable. | OPS-04-T01 | Unit tests | P1 | GDD §7.4; SDD §8.5 |
+| OPS-04-T06 | Not yet started | QA | Create concurrent Mission/Command scenario | Run two formations with different sequential Mission queues over same elapsed time. | Queues remain independent; tick ordering is deterministic. | OPS-04-T02, ENV-06-T02 | Scenario regression | P0 | GDD §7.1 |
+
+## OPS-05 — Projects
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| OPS-05-T01 | Not yet started | Backend | Preserve Project domain outside operational command core | Keep long-running non-Mission work as a separate extensibility concept; no dependency on it for vertical slice. | Core Operation/Mission loop works without Project implementation. | OPS-03-T01 | Architecture test | P3 | GDD §23 |
+
+# EPIC-09 — Commander Authority, Reports & Decision Points
+
+## CMD-01 — Operation commander
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CMD-01-T01 | Not yet started | Backend | Implement operation commander eligibility | Allow qualified officers to hold operation commander appointment. | Invalid appointment fails; valid commander persists. | PERS-03-T03, OPS-03-T01 | Unit + integration | P1 | GDD §17 |
+| CMD-01-T02 | Not yet started | Backend | Create commander assessment/recommendation service | Produce bounded recommendations from current player-available operational information, not omniscient truth. | Recommendation is deterministic/explainable and never mutates state by itself. | CMD-01-T01, KNOW-01-T01 | Unit + scenario | P2 | GDD §17 |
+| CMD-01-T03 | Not yet started | Backend | Create MissionDraft recommendation record | Represent commander request/recommendation using same fields as player Mission form. | Draft can be opened/edited/accepted without a separate order system. | CMD-01-T02, OPS-01-T03 | Unit tests | P2 | GDD §17 |
+
+## CMD-02 — Decision Points and interruption
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CMD-02-T01 | Not yet started | Backend | Define Decision Point trigger rule set | Identify material conditions where current command cannot continue or player authority is required. | Rule set does not trigger on routine combat merely because combat exists. | OPS-03-T03 | Unit + scenario | P0 | GDD §17; SDD §19 |
+| CMD-02-T02 | Not yet started | Backend | Interrupt AdvanceTime for unresolved Decision Point | Wire Decision Point creation to hard simulation interruption after current tick commits. | AdvanceTime stops cleanly and returns reason/context. | CMD-02-T01, WORLD-03-T02 | Integration + scenario | P0 | SDD §7.4, §19 |
+| CMD-02-T03 | Not yet started | QA | Create CommandUnableToContinue scenario | Displace/degrade a formation so its current SECURE cannot continue and prove Decision Point interruption. | Scenario produces one reproducible Decision Point and no emergency-order insertion. | CMD-02-T02 | Scenario regression | P0 | GDD §17 |
+
+## CMD-03 — Commander reports
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CMD-03-T01 | Not yet started | Backend | Create Report entity/read model | Persist/derive player-facing reports from structured visible events and knowledge. | Report cannot expose hidden hostile truth. | HIST-01-T02, KNOW-01-T01 | Integration + leakage tests | P1 | GDD §18 |
+| CMD-03-T02 | Not yet started | Backend | Implement event-to-report generator | Aggregate meaningful events over elapsed ticks into concise report entries. | Quiet ticks do not spam; significant action remains inspectable in timeline. | CMD-03-T01 | Unit + scenario | P1 | GDD §4, §18 |
+| CMD-03-T03 | Not yet started | Frontend | Build Inbox list/detail | Render reports and Decision Points with links to relevant operation/mission/formation/cell. | Player can navigate from interruption to underlying state. | CMD-03-T02, OPS-03-T04 | Component + E2E | P1 | GDD §20 |
+
+# EPIC-10 — Operational Grid, Movement, Detection, Contact & Ground Combat
+
+## GRID-01 — Operational grid domain
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| GRID-01-T01 | Not yet started | Backend | Create OperationalCell model/repository | Persist one authoritative cell per meaningful terrain/infrastructure objective. | Cells round-trip with classification/feature metadata and no required sub-targets. | WORLD-02-T03 | Unit + integration | P0 | GDD §5; SDD §6 |
+| GRID-01-T02 | Not yet started | QA | Create handcrafted reference grid | Build compact Base–Forest–Airfield style grid for movement/contact/control. | Fixture is deterministic and reused by combat vertical-slice tests. | GRID-01-T01, WORLD-02-T04 | Scenario regression | P0 | GDD §21 |
+| GRID-01-T03 | Not yet started | Backend | Persist formation cell location | Store authoritative stationary cell plus optional movement-leg progress. | Save/load preserves location/progress without sub-cell coordinates. | GRID-01-T01, PERS-02-T01 | Integration + invariant | P0 | SDD §6 |
+| GRID-01-T04 | Not yet started | Backend | Add grid topology/movement-cost service | Query adjacency/routes and terrain movement cost deterministically. | Invalid move edges rejected; route cost is reproducible. | GRID-01-T01 | Unit tests | P0 | SDD §6, §10 |
+
+## COMBAT-01 — Movement and presence
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-01-T01 | Not yet started | Backend | Implement MOVE tick progression | Advance active MOVE command along route according to 15-minute tick and movement cost. | Progress is deterministic and completes at destination. | OPS-04-T02, GRID-01-T04 | Unit + scenario | P0 | GDD §7.2; SDD §10 |
+| COMBAT-01-T02 | Not yet started | Backend | Track cell presence for eligible squads/formations | Expose which capable formations/squads are relevant to each cell for detection/contact/control. | Queries reflect moves/displacement without implying control. | GRID-01-T03 | Integration + invariant | P0 | SDD §12, §15 |
+| COMBAT-01-T03 | Not yet started | QA | Prove contact does not automatically cancel MOVE | A moving formation can encounter combat and continue MOVE if still capable; impossible movement can create Decision Point. | Scenario covers both continue and unable-to-continue paths. | COMBAT-01-T01, CMD-02-T01 | Scenario regression | P1 | GDD §7.2, §17 |
+
+## COMBAT-02 — Shared detection and observation
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-02-T01 | Not yet started | Backend | Implement shared detection resolver | Resolve observer-vs-subject detection from context using explicit RNG; callable by all commands/contact. | Same seed/context reproduces result; no OBSERVE-only coupling. | ENV-04-T07, GRID-01-T03 | Unit + property | P0 | GDD §9; SDD §11 |
+| COMBAT-02-T02 | Not yet started | Backend | Implement OBSERVE tick effect and Intel Threshold | Use repeated shared detection/discovery to progress hidden Intel Value threshold. | OBSERVE can complete without exposing hidden total/value to player. | COMBAT-02-T01, KNOW-01-T01, OPS-04-T01 | Unit + scenario | P0 | GDD §7.3; SDD §11.4 |
+| COMBAT-02-T03 | Not yet started | QA | Add hidden-position and incidental-detection scenarios | Prove OBSERVE and non-OBSERVE detection both update Intel while one-sided detection remains one-sided. | No hidden world truth leaks to undetecting side. | COMBAT-02-T02 | Scenario + leakage tests | P0 | GDD §9 |
+
+## COMBAT-03 — Squad Contact and engagement decisions
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-03-T01 | Not yet started | Backend | Generate squad-level encounter candidates | For opposing squads in a relevant cell/tick, generate deterministic seeded number of potential encounters. | N is configurable/tunable; no sub-cell coordinates required. | COMBAT-01-T02, ENV-04-T07 | Unit + statistical harness | P0 | GDD §10; SDD §12 |
+| COMBAT-03-T02 | Not yet started | Backend | Distribute eligible squads into encounter candidates | Select/divide squads among generated encounters without incompatible duplication. | Same seed reproduces pairings; eligibility invariants hold. | COMBAT-03-T01 | Unit + property tests | P0 | SDD §12.1, §26 |
+| COMBAT-03-T03 | Not yet started | Backend | Resolve encounter detection and Engagement Viability | For each candidate, resolve one-/two-sided detection, update Intel, and calculate acting side viability from its knowledge. | Tiny force can refuse obvious suicide; bad intel can produce bad decision. | COMBAT-03-T02, COMBAT-02-T01, KNOW-01-T01 | Unit + scenarios | P0 | GDD §10.1; SDD §12.2 |
+| COMBAT-03-T04 | Not yet started | QA | Add contact posture behavior scenarios | Cover both avoid, both fight, one seeks/one detaches, and one-sided detection/initiative. | Behavior matches AVOID/OPPORTUNISTIC/AGGRESSIVE semantics without casualty shielding. | COMBAT-03-T03, OPS-04-T04 | Scenario regression | P0 | GDD §8, §10 |
+
+## COMBAT-04 — Squad Engagement combat resolution
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-04-T01 | Not yet started | Backend | Create persistent/active squad Engagement | Create Engagement from Contact-selected squads and contact context. | Multiple engagements can coexist in one cell using different squads. | COMBAT-03-T03 | Unit + integration | P0 | SDD §13.1 |
+| COMBAT-04-T02 | Not yet started | Backend | Calculate combat effect and casualty opportunities | Calculate both sides independently from participating squads, equipment/readiness/resources and context. | No winner-first roll; same seed/input reproduces casualty opportunities. | COMBAT-04-T01, INV-02-T02 | Unit + statistical tests | P0 | GDD §11; SDD §13 |
+| COMBAT-04-T03 | Not yet started | Backend | Resolve soldier wounds/deaths and Combat Effectiveness | Apply opportunities to actual soldiers, persist casualty severity and derive post-exchange effectiveness. | Casualties persist; effectiveness updates from underlying state. | COMBAT-04-T02, HIST-02-T01 | Unit + integration | P0 | GDD §11-12; SDD §13-14 |
+| COMBAT-04-T04 | Not yet started | Backend | Resolve continue, detach and displacement | Use Combat Effectiveness + posture/self-preservation to decide continuation and resolve detach/displacement attempt. | AVOID is not immunity; AGGRESSIVE is not suicidal; forced displacement updates location explicitly. | COMBAT-04-T03, GRID-01-T03 | Unit + scenarios | P0 | GDD §11.1; SDD §13.4 |
+
+## COMBAT-05 --- Support eligibility
+
+**Story:** As military leadership, support is powerful before/around
+close contact but constrained when friendly troops share the target
+cell.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-05-T01 | Not yet started | Backend | Enforce friendly-occupied indirect-fire restriction | Normal artillery/air strike cannot target a cell containing friendly ground forces. | Command rejected/unavailable with explicit reason; enemy-only target remains eligible if other rules pass. | GRID-01 | Unit/integration | P0 | GDD Support |
+| COMBAT-05-T02 | Not yet started | Backend | Allow direct armored support in contested cell | Attached/assigned tank/vehicle capability can contribute to same-cell engagement under prototype terrain/readiness rules. | Vehicle support is not disabled merely by friendly presence. | COMBAT-04 | Unit/scenario | P1 | GDD Support |
+| COMBAT-05-T03 | Not yet started | QA | Add support-sequencing scenario | Bombard enemy-only cell, then friendly assault enters and normal bombardment becomes unavailable. | Eligibility flips solely from authoritative occupancy/state. | COMBAT-05-T01 | Scenario | P1 | MVP support rule |
+
+## COMBAT-07 --- Operation-assigned air/support capability
+
+**Story:** As military leadership, assigning an eligible support
+unit/capability to an Operation makes that support available to the
+Operation without requiring MVP1 to simulate individual sorties or
+detailed air combat.
+
+**MVP boundary:** Represent support availability/readiness and
+attributable support actions. Do not implement individual aircraft
+sortie scheduling, fuel-by-aircraft, detailed air-to-air combat, or a
+full air-war simulation in this slice.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-07-T01 | Not yet started | Backend | Define minimal support-unit/capability assignment | Represent an operation-assigned air/support unit or capability with identity, readiness, availability and support type. | Operation can answer whether relevant support exists without inventing support from nowhere; detailed sortie simulation is not required. | OPS-04-T03 | Unit/integration | P0 | GDD Air/Support MVP |
+| COMBAT-07-T02 | Not yet started | Backend | Resolve operation support request/action | Allow an eligible assigned support capability to affect a valid combat/target context while respecting friendly-occupied-cell and readiness restrictions. | Support action is attributable to the assigned unit/capability, consumes/configures required readiness/resources, and cannot fire when eligibility rules fail. | COMBAT-07-T01, COMBAT-05-T01 | Unit/scenario | P0 | GDD Support |
+| COMBAT-07-T03 | Not yet started | QA | Create AssignedAirSupport scenario | Operation has an assigned support squadron/capability; ground assault can request support before close friendly occupancy, then eligibility changes as the assault enters the cell. | Scenario demonstrates assigned-support availability and the existing friendly-occupancy restriction deterministically. | COMBAT-07-T02 | Scenario regression | P1 | MVP Combined Arms |
+
+## COMBAT-06 --- Combat harness and metrics
+
+**Story:** As development, we can tune adjacent and same-cell combat
+statistically rather than by anecdote.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| COMBAT-06-T01 | Not yet started | QA | Add proximity combat batch runner | Run seeded adjacent and same-cell engagements at scale. | Outputs participation, casualties, suppression, ammo, duration and positional results. | COMBAT-03, COMBAT-04 | Harness tests | P0 | SDD Testing |
+| COMBAT-06-T02 | Not yet started | QA | Assert intensity missioning | Compare equivalent adjacent vs same-cell cases statistically. | Same-cell engagement is materially more intense on configured participation/effect metrics. | COMBAT-06-T01 | Statistical regression | P0 | GDD Proximity |
+| COMBAT-06-T03 | Not yet started | Frontend | Expose proximity combat scenarios in Simulation Lab | Load/run/reset/batch adjacent and same-cell reference scenarios. | Developer can inspect and compare without manual setup. | COMBAT-06-T01, ENV-06 | Simulation Lab E2E | P1 | SDD Simulation Lab |
+
+# EPIC-11 — Territorial Control, Knowledge & Strategic Map
+
+## CTRL-01 — Cell control
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CTRL-01-T01 | Not yet started | Backend | Implement cell control-pressure derivation | Calculate opposing effective control pressure from world truth; SECURE and HOLD contribute, MOVE/OBSERVE do not directly flip control. | Cell resolves Friendly/Contested/Enemy using centralized tunable dominance threshold. | OPS-04-T01, COMBAT-04-T04, GRID-01-T03 | Unit + statistical scenario | P0 | GDD §13; SDD §15 |
+| CTRL-01-T02 | Not yet started | Backend | Implement sector/region control summaries | Aggregate authoritative cell control into higher-level summaries without making them primary combat state. | Summary is deterministic and updates after cell changes. | CTRL-01-T01 | Unit tests | P1 | GDD §5 |
+| CTRL-01-T03 | Not yet started | Backend | Integrate control recompute into simulation tick | Recompute affected cells after command/combat/displacement state changes each tick. | Control change emits structured event and does not leak hidden pressure values. | CTRL-01-T01, WORLD-03-T02 | Scenario + event tests | P0 | SDD §15, §23 |
+
+## KNOW-01 — Player knowledge
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| KNOW-01-T01 | Not yet started | Backend | Create IntelFact/KnowledgeRecord model | Persist side-specific observations, estimates, confidence, source and timestamps. | Knowledge round-trips and can represent stale/uncertain hostile information. | WORLD-01-T01 | Unit + integration | P0 | GDD §9; SDD §11 |
+| KNOW-01-T02 | Not yet started | Backend | Implement PerfectKnowledgeAdapter for developer scenarios only | Provide opt-in dev/test adapter while production read models require knowledge. | Adapter is impossible to enable accidentally in normal player flow. | KNOW-01-T01 | Unit tests | P2 | SDD §25 |
+| KNOW-01-T03 | Not yet started | QA | Create truth-vs-knowledge leakage rules | Assert hostile world truth never enters player-facing read models without valid knowledge source. | Intentional leak fixture fails. | KNOW-01-T01, ENV-04-T06 | Invariant + integration | P0 | SDD §6, §26 |
+
+## MAP-01 — Strategic map
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| MAP-01-T01 | Not yet started | Backend | Create strategic map read model | Combine geography, friendly truth and hostile Knowledge into one player-facing map model. | Map model contains no unauthorized hostile truth. | GRID-01-T01, KNOW-01-T01, CTRL-01-T01 | Read-model tests | P0 | GDD §20 |
+| MAP-01-T02 | Not yet started | Frontend | Build simple SVG/HTML strategic map | Render cells/connections, known control, formations/known contacts and selection. | Player can navigate map to operation/mission/formation/cell. | MAP-01-T01 | Component + E2E | P1 | GDD §20 |
+| MAP-01-T03 | Not yet started | Frontend | Add uncertainty/staleness presentation | Show confidence/last-observed states without revealing hidden percentages or totals. | Stale/estimated control/contact is visually distinguishable from current friendly truth. | MAP-01-T02 | Component + E2E | P1 | GDD §9, §13 |
+
+# EPIC-12 — Events, Timelines, Careers & In Memoriam
+
+## HIST-01 — Event system
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HIST-01-T01 | Not yet started | Backend | Create Event schema/domain model | Persist structured simulation events with game time, entity refs, visibility and significance. | Events can represent movement, detection, combat, casualties, control, command and Decision Point changes. | WORLD-01-T01 | Unit + integration | P0 | GDD §18; SDD §18 |
+| HIST-01-T02 | Not yet started | Backend | Create event append service | Append immutable/material events transactionally from simulation systems. | Events share consistent metadata and cannot be partially written with state mutation. | HIST-01-T01, ENV-03-T04 | Integration tests | P0 | SDD §18 |
+| HIST-01-T03 | Not yet started | Backend | Create entity/time/type history queries | Query events for Mission, Operation, formation, person, cell and elapsed time window. | Timeline queries return ordered relevant events efficiently. | HIST-01-T02 | Repository tests | P1 | GDD §18 |
+
+## HIST-02 — Personnel history and casualties
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HIST-02-T01 | Not yet started | Backend | Create casualty/wound/death event payloads | Record persistent casualty identity, engagement, time, severity and source context. | Wound/death events can drive person history and In Memoriam. | HIST-01-T02 | Unit + integration | P0 | GDD §12, §18 |
+| HIST-02-T02 | Not yet started | Backend | Create person career/history read model | Aggregate assignments, promotions, engagements, wounds, recovery, discharge and death. | Recovered/reassigned soldier history remains intact. | HIST-02-T01, PERS-01-T01 | Read-model tests | P1 | GDD §12, §14 |
+| HIST-02-T03 | Not yet started | Frontend | Build In Memoriam/archive view | List killed personnel and drill into career history. | Death archive is derived from persistent person/events. | HIST-02-T02 | Component + E2E | P2 | GDD §18 |
+| HIST-02-T04 | Not yet started | QA | Create HeavyCasualtiesRecovery scenario | Generate wounds/deaths, advance recovery, return survivors to personnel pool or discharge. | Same seed reproduces outcomes and career history. | COMBAT-04-T03, TRAIN-02-T01 | Scenario regression | P1 | GDD §12 |
+
+## HIST-03 — Mission and Operation history
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HIST-03-T01 | Not yet started | Backend | Create Mission/Operation timeline read models | Filter structured events into Mission and Operation histories while respecting Knowledge visibility. | Timeline shows causally ordered movement/contact/combat/control/report events. | HIST-01-T03, KNOW-01-T01 | Read-model + leakage tests | P0 | GDD §18 |
+| HIST-03-T02 | Not yet started | Frontend | Render Operation and Mission timelines | Display accumulated events across multi-tick advancement with links to entities. | A 24h advance can produce a readable timeline without per-tick spam. | HIST-03-T01 | Component + E2E | P1 | GDD §4, §18 |
+
+# EPIC-13 --- Enemy Military Controller
+
+Implement a simple explainable enemy controller that uses the same
+commands/resources and can materially disrupt player plans.
+
+## AI-01 --- Shared controller command boundary
+
+**Story:** As architecture, human and AI controllers must obey the same
+domain command rules.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AI-01-T01 | Not yet started | Architecture | Define Controller interface/application command gateway | Expose legal military commands without direct state mutation. | Both PlayerController and AIController can invoke same validated command services. | OPS-02-T03, COMBAT-01-T02 | Architecture/unit | P0 | SDD AI |
+| AI-01-T02 | Not yet started | QA | Add anti-cheat controller invariants | Assert AI cannot create inventory, bypass movement, ignore assignment conflicts or spend player resources. | Intentional cheating controller fixture fails tests. | AI-01-T01, ENV-04-T06 | Invariant tests | P0 | SDD §15 |
+
+## AI-02 --- Operational decision scoring
+
+**Story:** As the enemy, I can choose simple
+Hold/Advance/Attack/Withdraw/Reinforce/Resupply actions based on my
+situation.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AI-02-T01 | Not yet started | Backend | Create AI state assessment | Summarize known threat, objective, readiness, supply, geography and available formations/resources. | Assessment uses AI country's knowledge/resources only. | AI-01-T01, KNOW-01-T01 | Unit tests | P1 | SDD §15 |
+| AI-02-T02 | Not yet started | Backend | Implement explainable action scoring | Score limited candidate actions with centralized weights and reason breakdown. | Fixed state gives deterministic ranking; score trace lists contributing factors. | AI-02-T01 | Unit/snapshot | P1 | SDD §15 |
+| AI-02-T03 | Not yet started | Backend | Implement AI command issuance phase | Choose legal action(s) and issue through shared gateway during AdvanceTime. | AI command cannot bypass validation; failures are logged/explainable. | AI-02-T02, WORLD-03-T02 | Simulation test | P1 | SDD §13 |
+| AI-02-T04 | Not yet started | Frontend | Expose AI score trace in Simulation Lab | Show candidate actions, scores, rejected actions and issued commands. | Developer can explain why enemy chose an action on a given day/seed. | AI-02-T03, ENV-06-T03 | Simulation Lab E2E | P2 | SDD §25 |
+| AI-02-T05 | Not yet started | QA | Create plan-disruption enemy scenario | Enemy reinforcement/counterattack can stall or invalidate a player plan. | Scenario produces materially different next decision without AI cheating. | AI-02-T03, OPS-03-T05, COMBAT-04-T04 | Scenario regression | P0 | MVP proof loop |
+
+# EPIC-14 — Integrated Time Simulation, Reporting & Vertical Slice
+
+## DAY-01 — Full simulation tick pipeline
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DAY-01-T01 | Not yet started | Backend | Compose full 15-minute simulation tick pipeline | Replace no-op adapters with ordered Mission, detection/contact/combat/control/resource/recovery/event phases as implemented. | Tick ordering is explicit, deterministic and scenario-tested. | WORLD-03-T02, OPS-04-T02, COMBAT-04-T04, CTRL-01-T03 | Integration + scenario | P0 | SDD §23 |
+| DAY-01-T02 | Not yet started | Backend | Create tick/AdvanceTime trace descriptor | Record seed/context, tick times, phase summaries and event IDs needed to reproduce a run. | Failed scenario can be reproduced from trace/seed. | DAY-01-T01 | Trace replay tests | P0 | SDD §18, §22 |
+| DAY-01-T03 | Not yet started | QA | Run global invariants at committed tick boundary | Execute critical invariants before committing invalid simulation state. | Intentional invalid state prevents commit with precise diagnostics. | DAY-01-T01, ENV-04-T06 | Integration/invariant | P0 | SDD §21, §26 |
+| DAY-01-T04 | Not yet started | DevEx | Add per-phase/tick performance timings | Measure tick phases and total multi-tick AdvanceTime duration. | Simulation Lab/perf output identifies expensive phases without changing deterministic state. | DAY-01-T01 | Performance smoke | P2 | SDD §22 |
+
+## DAY-02 — Player interruption/revision workflow
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DAY-02-T01 | Not yet started | Frontend | Connect Inbox/interrupt → Map/Operation/Mission navigation | Allow player to jump from report/Decision Point to relevant operational state. | Interruption context is actionable in one navigation flow. | CMD-03-T03, MAP-01-T02, OPS-03-T04 | E2E | P1 | GDD §20 |
+| DAY-02-T02 | Not yet started | Frontend | Connect Mission revision controls after reports | Create/adjust subsequent Missions from current Operation after new information without mutating historical Missions. | Player can react to report and resume AdvanceTime. | DAY-02-T01, OPS-01-T03 | E2E | P1 | GDD §6, §17 |
+
+## SLICE-01 — MVP vertical slice
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SLICE-01-T01 | Not yet started | QA | Author Base–Forest–Airfield vertical slice fixture | Build Blue/Red formations, military inventory, operation, connected cells and hidden enemy state. | Fixture loads in Simulation Lab and exercises current architecture. | GRID-01-T02, PERS-02-T06, INV-01-T03, OPS-03-T01 | Scenario regression | P0 | GDD §21 |
+| SLICE-01-T02 | Not yet started | QA | Automate vertical-slice golden path | Execute MOVE → SECURE → HOLD plus Recon/Intel/Contact/Combat/Control over multi-tick time advancement. | Golden path reaches coherent state with timeline and no knowledge leak/invariant failure. | SLICE-01-T01, DAY-01-T01, HIST-03-T01 | Scenario + E2E | P0 | GDD §21 |
+| SLICE-01-T03 | Not yet started | QA | Add vertical-slice failure/stress paths | Cover bad intel, one-sided detection, failed detachment, casualties, depletion and Decision Point interruption. | Each failure path is deterministic and regression-protected. | SLICE-01-T02 | Scenario batch | P0 | GDD §21-22 |
+| SLICE-01-T04 | Not yet started | QA | Define MVP1 core exit checklist | Define objective criteria for first playable operational simulation before deeper logistics/air/medical systems. | Checklist requires coherent loop, persistence, scenarios, UI drill-down and deterministic tests. | SLICE-01-T02 | Review + CI evidence | P0 | GDD §24 |
+
+# EPIC-15 --- History-Scale Stability, Packaging & Release Readiness
+
+Validate that the vertical slice survives long runs, migration,
+packaging and offline desktop distribution.
+
+## PERF-01 --- Soak and scale testing
+
+**Story:** As engineering, we can prove simulation integrity beyond a
+few handcrafted days.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PERF-01-T01 | Not yet started | QA | Create synthetic army/world generators | Generate valid 1k, 10k and later larger person/entity worlds for profiling without hand-authored content. | Generated worlds pass invariants and are seed reproducible. | PERS-02-T02, ENV-06-T02 | Generator tests | P1 | SDD §22 |
+| PERF-01-T02 | Not yet started | QA | Create multi-year soak runner | Run campaigns for thousands of days with scripted controller activity and periodic invariants. | No crash, negative inventory, zombie assignments or unbounded obvious corruption over target run. | PERF-01-T01, DAY-01-T01 | Soak test | P1 | SDD §21 |
+| PERF-01-T03 | Not yet started | QA | Create performance budget report | Measure AdvanceTime phase timings, DB growth and memory for representative worlds. | Report identifies bottlenecks; no Rust/native extraction without measured need. | PERF-01-T02, DAY-01-T04 | Performance test | P2 | SDD §22 |
+
+## SAVE-01 --- Save migration and recovery
+
+**Story:** As a player/developer, campaign files survive supported
+schema changes and failed days safely.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SAVE-01-T01 | Not yet started | Backend | Create representative prior-schema migration fixtures | Archive DB fixtures for each schema milestone and test forward migration. | Every supported prior fixture migrates to latest in CI. | ENV-03-T02 | Migration tests | P1 | SDD §18 |
+| SAVE-01-T02 | Not yet started | Backend | Implement pre-destructive-migration/dev backup policy | Create backup/checkpoint before destructive migration in development/tooling as specified. | Forced migration failure leaves recoverable original DB. | SAVE-01-T01 | Integration | P2 | SDD §18 |
+| SAVE-01-T03 | Not yet started | Backend | Implement pre-day recovery checkpoint strategy | Preserve enough state to recover from unexpected AdvanceTime commit failure/crash according to chosen SQLite strategy. | Test-induced failure returns to last valid committed day. | DAY-01-T01 | Crash/rollback integration | P1 | SDD §23 |
+
+## REL-01 --- Desktop release packaging
+
+**Story:** As the product, MVP1 can be handed to a tester as a normal
+offline desktop application.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| REL-01-T01 | Not yet started | Desktop | Create reproducible release build command | Produce signed/unsigned development release artifact using documented build environment. | Clean CI/local release command produces launchable artifact. | ENV-02-T02, ENV-05-T01 | Build smoke | P1 | SDD §27 |
+| REL-01-T02 | Not yet started | QA | Add packaged executable smoke suite | Launch built app, create/load campaign, run one day and exit/reopen with network disabled. | Core flow succeeds entirely offline in packaged build. | REL-01-T01, SLICE-01-T02 | Packaged E2E | P0 | SDD §24, §27 |
+| REL-01-T03 | Not yet started | Desktop | Document Steam integration boundary | Document app ID placeholders, save path expectations and future Steamworks integration without making it a core dependency. | Core build has no Steam requirement; integration points are isolated/documented. | REL-01-T01 | Documentation review | P2 | SDD technology/distribution |
+
+------------------------------------------------------------------------
+
+---
+
+## Current Architecture Checkpoints
+
+The backlog now assumes the following implementation baseline:
+
+- 15-minute simulation tick; multi-tick AdvanceTime with early interruption.
+- One Operational Cell = one meaningful terrain/infrastructure objective in MVP1.
+- Directive → Operation → Mission → sequential Command queue.
+- MOVE / OBSERVE / SECURE / HOLD only for the core command vocabulary.
+- SECURE Approach: CAUTIOUS / BALANCED / FORCEFUL.
+- Contact Posture: AVOID / OPPORTUNISTIC / AGGRESSIVE.
+- Shared detection feeds Intel from OBSERVE and incidental/contact sources.
+- Contact generates squad-level encounter candidates and decides which become Engagements.
+- Combat receives those actual squads; no posture-based formation participation percentage.
+- Casualties/wounds degrade persistent Combat Effectiveness; posture/self-preservation drives continue/detach behavior.
+- SECURE and HOLD establish control through hidden world-truth control pressure.
+- Military-wide inventory is the MVP supply abstraction; local logistics is deferred.
+- Exact formulas/thresholds are tuned through Scenario Library and batch simulation rather than treated as architecture blockers.
+
+## First Playable Coding Sequence
+
+1. Finish the currently active foundation tickets without changing their content/status.
+2. Complete SQLite test harness, deterministic RNG, invariants and Scenario Library bootstrap.
+3. Campaign + 15-minute clock + AdvanceTime.
+4. OperationalCell graph + formation location.
+5. Person/squad/formation persistence.
+6. Military-wide inventory + equipment assignment.
+7. Operation + Mission + Command queue.
+8. MOVE.
+9. Shared detection + Intel.
+10. Contact encounter generation + posture/viability decisions.
+11. Combat + wounds/deaths + Combat Effectiveness + detachment.
+12. SECURE/HOLD + Control.
+13. Events/timeline/reports + Decision Point interruption.
+14. Strategic Map / Operation / Mission UI.
+15. Base–Forest–Airfield vertical slice and batch tuning.
+
+## Definition of Done
+
+A simulation ticket is Done only when its acceptance criteria pass, persistence/migration work is complete where relevant, deterministic automated tests exist, and at least one named scenario/regression fixture exposes the player-visible behavior where practical.

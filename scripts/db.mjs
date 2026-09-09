@@ -4,10 +4,11 @@ import path from 'node:path';
 import { rootDir } from './environment.mjs';
 
 const [command = 'status', ...extra] = process.argv.slice(2);
-if (!['status', 'migrate', 'seed', 'reset'].includes(command) || extra.length) {
-  console.error(
-    'Usage: pnpm db:status | db:migrate | db:seed | db:reset. Bootstrap integration remains ENV-03-T05.'
-  );
+if (
+  !['status', 'migrate', 'seed', 'bootstrap', 'health', 'reset'].includes(command) ||
+  extra.length
+) {
+  console.error('Usage: pnpm db:status | db:migrate | db:seed | db:reset | db:bootstrap.');
   process.exit(1);
 }
 const result = spawnSync(

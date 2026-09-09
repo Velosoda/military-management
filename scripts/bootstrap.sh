@@ -7,4 +7,4 @@ node scripts/bootstrap.mjs
 corepack pnpm install --frozen-lockfile
 corepack pnpm run doctor
 corepack pnpm check
-echo 'Shell setup validated. Run corepack pnpm dev. SQLite/scenarios await ENV-03/ENV-06.'
+echo 'Database and shell setup validated. Run corepack pnpm dev. Gameplay scenarios await ENV-06.'
