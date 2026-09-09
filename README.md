@@ -110,3 +110,5 @@ The native development app consumes `MILITARY_MANAGEMENT_DB_PATH` from the proce
 - [Audit and outstanding decisions](docs/project_audit.md).
 
 See [database bootstrap and doctor](docs/database_bootstrap.md) for readiness checks, limitations, and an isolated testing procedure.
+
+See [testing standards and coverage](docs/testing_standards.md) for the behavior-focused testing policy, coverage reports, and boundaries between Vitest, native tests, and future E2E coverage. `pnpm test` produces coverage; `pnpm test:watch` uses the faster non-coverage loop.
