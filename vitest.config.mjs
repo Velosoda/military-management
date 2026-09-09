@@ -23,7 +23,7 @@ export default defineConfig({
       provider: 'v8',
       all: true,
       include: ['apps/desktop/src/**/*.{ts,tsx}', 'packages/*/src/**/*.ts', 'scripts/*.mjs'],
-      exclude: ['**/*.{test,spec}.*', '**/*.d.ts', '**/__tests__/**'],
+      exclude: ['**/*.{test,spec}.*', '**/*.d.ts', '**/__tests__/**', '**/src/test/**'],
       reporter: ['text', 'html', 'lcov', 'json-summary'],
       reportOnFailure: true
     }

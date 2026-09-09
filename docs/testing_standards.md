@@ -15,7 +15,7 @@ At this foundation stage, coverage reports are diagnostic; no arbitrary global p
 
 `corepack pnpm test` runs Vitest with V8 coverage. It fails nonzero on test failure and writes `coverage/index.html`, `coverage/lcov.info` and `coverage/coverage-summary.json`, plus a terminal summary. Reports are generated even on test failures. Generated coverage is ignored by Git.
 
-Coverage includes all application TS/TSX, package TypeScript and Node scripts, including files no test imports. Test files and type declarations are excluded. Preview and UI files remain visible; they are not removed to inflate the percentage. Executable scripts run in subprocesses are not measured by the parent Vitest process, so their coverage may be zero despite CLI smoke coverage.
+Coverage includes all application TS/TSX, package TypeScript and Node scripts, including files no test imports. Test files, type declarations and the desktop test-support directory are excluded. Preview and UI files remain visible; they are not removed to inflate the percentage. Executable scripts run in subprocesses are not measured by the parent Vitest process, so their coverage may be zero despite CLI smoke coverage.
 
 `corepack pnpm test:watch` skips coverage for a quicker edit loop. Run `pnpm test` before review. `corepack pnpm check` includes the coverage-producing suite and separate native tests. The Rust SQLite implementation is exercised through Cargo tests; V8 reports do not measure Rust, native prerequisites, or E2E workflow completeness.
 
@@ -29,6 +29,16 @@ The runner self-test launches a separate Vitest process against one intentional 
 
 Infrastructure coverage includes runtime version boundaries, non-destructive provisioning, invalid CLI commands, real SQLite migrations/history validation, transaction rollback and database bootstrap/doctor smoke verification. See [database readiness](database_bootstrap.md) and [transactions](sqlite_transactions.md).
 
-The existing React tests primarily check rendering/contracts. Interactive React Testing Library coverage belongs to ENV-04-T02; the Playwright harness belongs to ENV-04-T04. Scenario, property and invariant infrastructure retain their separate tickets. Completing ENV-04-T01 establishes the runner and reporting, not completion of those testing layers.
+The existing React tests primarily check rendering/contracts. React Testing Library interaction infrastructure is delivered by ENV-04-T02; the Playwright harness belongs to ENV-04-T04. Scenario, property and invariant infrastructure retain their separate tickets. Completing ENV-04-T01 establishes the runner and reporting, not completion of those testing layers.
 
 To forward Vitest options, use explicit `corepack pnpm run test <options>`; pnpm?s `test` shorthand may interpret options itself. The initial measured baseline is 34.9% line coverage overall and 100% line/branch coverage for `scripts/environment.mjs`. These figures describe the current scaffold, not a target or proof of comprehensive behavior coverage.
+
+## React interaction tests (ENV-04-T02)
+
+Colocate interaction tests with their component and add `// @vitest-environment jsdom` at the top. Other tests retain the Node environment. The shared setup loads typed jest-dom matchers and explicitly registers React cleanup only for DOM suites. `@/test/render` provides `renderWithUser`, returning a fresh user-event instance plus the standard render result. Import `screen` and `within` directly from React Testing Library; use roles, accessible names and awaited interactions.
+
+The initial suite exercises work queue filtering and data refresh, accessible table sorting, keyboard report activation, unavailable/empty inbox actions, and opening/dismissing a Base UI dialog with focus restoration. It uses the real components, React, Base UI and TanStack Table; only the application callback is a test spy. These tests establish reusable interaction coverage rather than claiming every component is covered.
+
+jsdom 26.1.0 is pinned to support the repository's Node minimum without changing the runtime contract. It is a test DOM, not a layout engine or native WebView. Visual layout, browser-specific behavior and full player journeys still require Playwright/native validation in their owning tickets. No broad browser-API mocks or speculative provider wrappers are installed.
+
+Reference: [Testing Library setup](https://testing-library.com/docs/react-testing-library/setup/) and [user-event interactions](https://testing-library.com/docs/user-event/intro/).
