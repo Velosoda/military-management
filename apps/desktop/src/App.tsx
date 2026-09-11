@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { emptyInbox, type InboxView } from './app/inbox-view';
 import { resolveRoute } from './app/routes';
 import { useRouteHash } from './app/use-route';
@@ -9,6 +9,10 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from './compone
 import { HomePage } from './pages/home/HomePage';
 import { InboxPage } from './pages/inbox/InboxPage';
 import { PlaceholderPage } from './pages/shared/PlaceholderPage';
+
+const SimulationLabPage = import.meta.env.DEV
+  ? lazy(() => import('./pages/simulation-lab/SimulationLabPage'))
+  : null;
 
 export default function App({ inbox = emptyInbox }: { inbox?: InboxView }) {
   const hash = useRouteHash();
@@ -44,6 +48,10 @@ export default function App({ inbox = emptyInbox }: { inbox?: InboxView }) {
           <HomePage inbox={inbox} onOpenReport={setReportId} />
         ) : route?.id === 'inbox' ? (
           <InboxPage inbox={inbox} onOpenReport={setReportId} />
+        ) : route?.id === 'simulation-lab' && SimulationLabPage ? (
+          <Suspense fallback={<p role="status">Loading Simulation Lab…</p>}>
+            <SimulationLabPage />
+          </Suspense>
         ) : route ? (
           <PlaceholderPage description={route.description} />
         ) : (

@@ -29,6 +29,27 @@ function registry(definition = fixture) {
 }
 
 describe('ENV-06-T01 scenario lifecycle', () => {
+  it('ENV-06-T03 rechecks invariants without advancing or consuming random draws', () => {
+    let checks = 0;
+    const scenarios = registry({
+      ...fixture,
+      invariants: [
+        {
+          ...fixture.invariants[0],
+          check: (state) => {
+            checks += 1;
+            return fixture.invariants[0].check(state);
+          }
+        }
+      ]
+    });
+    const session = scenarios.build(fixture.id);
+    expect(checks).toBe(1);
+    expect(session.checkInvariants()).toEqual(session.snapshot());
+    expect(checks).toBe(2);
+    expect(session.snapshot().steps).toBe(0);
+    expect(session.run(3)).toEqual(scenarios.build(fixture.id).run(3));
+  });
   it('lists registered metadata in order without exposing callbacks or mutable tags', () => {
     const scenarios = registry();
     scenarios.register({ ...fixture, id: 'second' });

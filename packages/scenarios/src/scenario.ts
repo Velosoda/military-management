@@ -96,6 +96,10 @@ export function createScenarioRegistry<State>() {
       return {
         reset,
         snapshot: (): ScenarioSnapshot<State> => current,
+        checkInvariants: (): ScenarioSnapshot<State> => {
+          current = { ...current, invariants: checks.run(current.state) };
+          return current;
+        },
         run(maxSteps: number): ScenarioRunResult<State> {
           if (!Number.isSafeInteger(maxSteps) || maxSteps < 0) {
             throw new RangeError('Scenario step limit must be a non-negative safe integer');

@@ -10,7 +10,7 @@ corepack pnpm test:e2e:report
 
 The install command downloads the Chromium version pinned by the locked Playwright dependency. Run it on a new workstation and after Playwright upgrades. Normal tests run headlessly. Use `corepack pnpm run test:e2e --headed` for visible browser execution. Linux hosts may also need system browser dependencies; this ticket is verified on Windows.
 
-Playwright builds the existing production frontend and starts Vite preview on `127.0.0.1:4176`. It owns that server and shuts it down after the suite. An occupied port fails setup rather than silently testing another server. Each test gets a fresh browser context with a fixed locale/timezone; tests use roles/names and retrying assertions rather than fixed sleeps. Console errors and uncaught page errors fail tests.
+Playwright builds the existing production frontend and starts Vite preview on `127.0.0.1:4176`. A second Vite development server on `127.0.0.1:4177` serves the [Simulation Lab workflow](simulation_lab.md) in the `chromium-development` project (ENV-06-T03). It owns both servers and shuts them down after the suite. An occupied port fails setup rather than silently testing another server. Each test gets a fresh browser context with a fixed locale/timezone; tests use roles/names and retrying assertions rather than fixed sleeps. Console errors and uncaught page errors fail tests.
 
 ## What the smoke suite proves
 
