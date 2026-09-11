@@ -25,3 +25,7 @@ Thumbs.db
 
 # Local design scratchpad
 docs/commands.md
+
+# Playwright artifacts
+playwright-report/
+test-results/

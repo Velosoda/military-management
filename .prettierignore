@@ -13,3 +13,7 @@ docs/build/Military_Management_*.md
 
 # Local design scratchpad
 docs/commands.md
+
+# Playwright artifacts
+playwright-report/
+test-results/

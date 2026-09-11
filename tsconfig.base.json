@@ -15,6 +15,12 @@
     "baseUrl": ".",
     "types": ["node"]
   },
-  "include": ["packages/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.d.ts"],
+  "include": [
+    "packages/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/**/*.ts",
+    "*.d.ts",
+    "playwright.config.ts"
+  ],
   "exclude": ["node_modules", "dist", "build", ".turbo"]
 }
