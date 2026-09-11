@@ -42,3 +42,5 @@ The initial suite exercises work queue filtering and data refresh, accessible ta
 jsdom 26.1.0 is pinned to support the repository's Node minimum without changing the runtime contract. It is a test DOM, not a layout engine or native WebView. Visual layout, browser-specific behavior and full player journeys still require Playwright/native validation in their owning tickets. No broad browser-API mocks or speculative provider wrappers are installed.
 
 Reference: [Testing Library setup](https://testing-library.com/docs/react-testing-library/setup/) and [user-event interactions](https://testing-library.com/docs/user-event/intro/).
+
+Repository tests can use the [migrated SQLite fixture](sqlite_test_harness.md) from ENV-04-T03; it owns a disposable file database and cleans up after the test.
