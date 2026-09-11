@@ -52,3 +52,5 @@ See the [invariant framework](invariant_framework.md) for shared registration, s
 See [deterministic RNG](deterministic_rng.md) for seeded streams, versioning and the simulation randomness lint guard (ENV-04-T07).
 
 See [aggregate validation](aggregate_checks.md) for stage ordering, failure behavior and the ENV-04-T08 configuration review (ENV-04-T09).
+
+See [structured development logging](../development/structured_logging.md) for diagnostic context and logger tests (ENV-05-T02).
