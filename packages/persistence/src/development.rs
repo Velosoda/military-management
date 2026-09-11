@@ -152,6 +152,25 @@ fn run_at(root: &Path, path: &Path, command: &str) -> PersistenceResult<String> 
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn env_03_t06_shipped_environment_template_parses_completely() {
+        let template = include_str!("../../../.env.example");
+        let settings = dotenvy::from_read_iter(template.as_bytes())
+            .collect::<Result<std::collections::HashMap<_, _>, _>>()
+            .expect("The shipped template must parse with the native dotenv reader");
+        assert_eq!(
+            settings["MILITARY_MANAGEMENT_APP_NAME"],
+            "Military Management"
+        );
+        let root = tempfile::tempdir().unwrap();
+        let path = super::resolve_path(root.path(), Some(&settings["MILITARY_MANAGEMENT_DB_PATH"]))
+            .unwrap();
+        assert_eq!(
+            path,
+            root.path().join("dev-data/military-management-dev.db")
+        );
+        assert!(!path.exists());
+    }
     use super::*;
     #[test]
     fn paths_are_checkout_relative_and_validate_values() {
