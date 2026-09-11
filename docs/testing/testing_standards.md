@@ -19,7 +19,7 @@ Coverage includes all application TS/TSX, package TypeScript and Node scripts, i
 
 `corepack pnpm test:watch` skips coverage for a quicker edit loop. Run `pnpm test` before review. `corepack pnpm check` includes the coverage-producing suite and separate native tests. The Rust SQLite implementation is exercised through Cargo tests; V8 reports do not measure Rust, native prerequisites, or E2E workflow completeness.
 
-The suite uses Node, a UTC timezone established before worker startup, automatic mock/environment/global restoration, and timer cleanup after each test. Tests needing a fixed clock explicitly opt into fake timers. Tests must own disposable data and seed their randomness; the game RNG service remains ENV-04-T07. These settings reduce shared-state leakage but cannot make external I/O or arbitrary randomness deterministic.
+The suite uses Node, a UTC timezone established before worker startup, automatic mock/environment/global restoration, and timer cleanup after each test. Tests needing a fixed clock explicitly opt into fake timers. Tests must own disposable data and seed their randomness; the game RNG service is documented in [deterministic RNG](deterministic_rng.md). These settings reduce shared-state leakage but cannot make external I/O or arbitrary randomness deterministic.
 
 Application imports use the same `@` source alias as the frontend. Colocated application/package tests and `tests/integration`, `tests/simulation`, and `tests/regression` are discovered. E2E and intentionally failing runner fixtures are excluded from ordinary discovery.
 
@@ -29,7 +29,7 @@ The runner self-test launches a separate Vitest process against one intentional 
 
 Infrastructure coverage includes runtime version boundaries, non-destructive provisioning, invalid CLI commands, real SQLite migrations/history validation, transaction rollback and database bootstrap/doctor smoke verification. See [database readiness](../persistence/database_bootstrap.md) and [transactions](../persistence/sqlite_transactions.md).
 
-The existing React tests primarily check rendering/contracts. React Testing Library interaction infrastructure is delivered by ENV-04-T02; the Playwright harness belongs to ENV-04-T04. Scenario, property and invariant infrastructure retain their separate tickets. Completing ENV-04-T01 establishes the runner and reporting, not completion of those testing layers.
+The testing foundation now includes React interaction tests, Playwright browser smoke tests, property testing, the shared invariant framework and deterministic RNG checks. Scenario infrastructure remains in ENV-06. These layers establish test infrastructure; actual gameplay coverage grows with each implemented feature.
 
 To forward Vitest options, use explicit `corepack pnpm run test <options>`; pnpm?s `test` shorthand may interpret options itself. The initial measured baseline is 34.9% line coverage overall and 100% line/branch coverage for `scripts/environment.mjs`. These figures describe the current scaffold, not a target or proof of comprehensive behavior coverage.
 
@@ -50,3 +50,5 @@ See [property testing](property_testing.md) for seeded fast-check examples and f
 See the [invariant framework](invariant_framework.md) for shared registration, structured reports and assertion support (ENV-04-T06).
 
 See [deterministic RNG](deterministic_rng.md) for seeded streams, versioning and the simulation randomness lint guard (ENV-04-T07).
+
+See [aggregate validation](aggregate_checks.md) for stage ordering, failure behavior and the ENV-04-T08 configuration review (ENV-04-T09).
