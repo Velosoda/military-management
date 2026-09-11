@@ -54,7 +54,7 @@ Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enable
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `bootstrap`               | Provision repository directories and copy `.env.example` only when `.env.local` is absent; initialize/check SQLite without resetting existing data; requires Rust         |
 | `run doctor`              | Read-only Node/pnpm, Rust/Cargo, Windows build tools, WebView2, config and directory checks; checks database/migration health without building tooling or changing the DB |
-| `check`                   | Format check, lint, strict TypeScript checks for shared code and frontend, then tests                                                                                     |
+| `check`                   | Format, lint, strict TypeScript, Vitest (including invariants) and native SQLite tests                                                                                    |
 | `test` / `test:watch`     | Foundation regression suite / watch mode                                                                                                                                  |
 | `format` / `format:check` | Apply / check source formatting; versioned design-document table layout is preserved                                                                                      |
 | `dev`                     | Canonical Tauri development window with Vite HMR on `127.0.0.1:5173`; needs native prerequisites                                                                          |
@@ -116,3 +116,5 @@ See [database bootstrap and doctor](docs/persistence/database_bootstrap.md) for 
 See [testing standards and coverage](docs/testing/testing_standards.md) for the behavior-focused testing policy, coverage reports, and boundaries between Vitest, native tests, and future E2E coverage. `pnpm test` produces coverage; `pnpm test:watch` uses the faster non-coverage loop.
 
 Browse the [documentation index](docs/README.md) for guides organized by topic.
+
+See [aggregate validation](docs/testing/aggregate_checks.md) for the full `check` scope and failure behavior.
