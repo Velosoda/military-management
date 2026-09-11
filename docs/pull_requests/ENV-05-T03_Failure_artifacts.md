@@ -15,7 +15,7 @@ Retains failed CI command logs, reproduction metadata, browser screenshots/trace
 
 ## How to test / QA
 
-The [forced-failure run](https://github.com/Velosoda/military-management/actions/runs/34650074305) verified failed frontend/native/final statuses and successful uploads. Downloaded archives contained the expected logs/metadata, HTML report, valid PNG/readable trace and an intact SQLite fixture with migration version 1. Artifact expiry confirmed 14-day retention. Temporary failures are removed; normal hosted validation is pending.
+The [forced-failure run](https://github.com/Velosoda/military-management/actions/runs/34650074305) verified failed frontend/native/final statuses and successful uploads. Downloaded archives contained the expected logs/metadata, HTML report, valid PNG/readable trace and an intact SQLite fixture with migration version 1. Artifact expiry confirmed 14-day retention. Temporary failures are removed. The [normal hosted run](https://github.com/Velosoda/military-management/actions/runs/34650446245) passed every gate and produced zero failure artifacts.
 
 ## Artifacts
 
@@ -25,7 +25,7 @@ The [forced-failure run](https://github.com/Velosoda/military-management/actions
 
 - [x] Forced-failure artifact contents verified
 - [x] Docs updated
-- [ ] Temporary failures removed and normal CI passes
+- [x] Temporary failures removed and normal CI passes
 
 ## Related Tickets
 
