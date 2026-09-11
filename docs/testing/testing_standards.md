@@ -48,3 +48,5 @@ Repository tests can use the [migrated SQLite fixture](sqlite_test_harness.md) f
 See [property testing](property_testing.md) for seeded fast-check examples and failure replay (ENV-04-T05).
 
 See the [invariant framework](invariant_framework.md) for shared registration, structured reports and assertion support (ENV-04-T06).
+
+See [deterministic RNG](deterministic_rng.md) for seeded streams, versioning and the simulation randomness lint guard (ENV-04-T07).
