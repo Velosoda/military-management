@@ -18,7 +18,7 @@ Adds Windows pull-request CI with cached dependency/native builds and parallel f
 
 Inspect **Windows quality checks** and both job logs. Local commands remain `corepack pnpm check` and `corepack pnpm test:e2e`.
 
-The [original cold run](https://github.com/Velosoda/military-management/actions/runs/34559338584) passed 72 Vitest, 29 native and three browser tests, plus database bootstrap/repeated migration. Scope-classifier tests pass locally. Hosted validation of the optimized workflow is pending.
+The [original cold run](https://github.com/Velosoda/military-management/actions/runs/34559338584) passed 72 Vitest, 29 native and three browser tests, plus database bootstrap/repeated migration. Scope-classifier tests pass locally. The [optimized hosted run, attempt 2](https://github.com/Velosoda/military-management/actions/runs/34560423539/attempts/2) passed all optimized gates with verified pnpm and Rust cache hits. The native job improved from 7m18s cold to 2m09s cached; the full cached run took 2m44s from first job start to final completion. The revised suite has 75 Vitest tests, plus 29 native and three browser tests. Real Git-history probes verified docs-only versus complete-PR scope.
 
 ## Artifacts
 
@@ -28,7 +28,7 @@ GitHub step logs. Downloadable diagnostic artifacts remain ENV-05-T03. Build/dow
 
 - [x] Tests added / updated
 - [x] README / docs updated
-- [ ] Optimized CI verified on hosted environment
+- [x] Optimized CI verified on hosted environment
 
 ## Related Tickets
 
