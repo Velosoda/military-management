@@ -10,6 +10,8 @@ export default [
       '**/gen/**',
       '**/build/**',
       '**/coverage/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
       '.cache/**'
     ]
   },

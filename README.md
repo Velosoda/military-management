@@ -66,9 +66,11 @@ Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enable
 | `db:reset`                | Destructively recreate the selected schema, restricted to `.db` files under this checkout?s `dev-data`                                                                    |
 | `db:bootstrap`            | Build database tooling, apply pending migrations, run defined seeds and verify health                                                                                     |
 
-E2E, simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
+Simulation and scenario commands will be introduced with their actual implementations, not success-returning placeholders.
 
 `corepack pnpm test:native` runs the native SQLite and development-path tests. The full `check` command includes it and requires the Rust/native development prerequisites above.
+
+For browser workflow checks, see the [Playwright E2E guide](docs/testing/playwright_e2e.md). Install the test browser with `corepack pnpm test:e2e:install`, then run `corepack pnpm test:e2e`.
 
 ## Structure and ownership
 
