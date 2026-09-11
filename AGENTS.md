@@ -18,6 +18,7 @@ This repository is implemented from the authoritative design and architecture do
 - Mark a ticket `Completed` only after checking its own acceptance criteria against the actual code and validation evidence. Keep unfinished work `In progress`; do not infer completion from an existing scaffold or from another ticket's success.
 - Do not begin downstream tickets before blocking dependencies are complete.
 - Do not silently implement unresolved TBD design decisions.
+- Keep authoritative documents current as decisions emerge during discussion and implementation. Record meaningful player-facing rules and workflows in the GDD; record meaningful architecture, state ownership, persistence, determinism and system-contract decisions in the SDD. Update both when a decision affects both. Put minor implementation details in supporting docs or ticket/PR notes instead. Capture accepted decisions in the relevant sections before dependent implementation and verify consistency before completing the ticket; do not leave critical decisions only in chat. See the kickoff workflow for the significance check.
 - Keep changes scoped. If a task becomes too large for one focused change, split it before continuing.
 - Reference ticket IDs in commits, PRs, tests, scenarios, and implementation notes where practical.
 - Store ticket-specific PR writeups under `docs/pull_requests/`; use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
