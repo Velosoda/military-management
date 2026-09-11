@@ -14,7 +14,7 @@ Verified that the root development command opens the native Tauri app and saved 
 
 ## How to test / QA
 
-- Follow `docs/desktop_development.md`: run `corepack pnpm dev`, navigate to Military, change PlayerCard text, save, undo, and save again.
+- Follow `docs/development/desktop_development.md`: run `corepack pnpm dev`, navigate to Military, change PlayerCard text, save, undo, and save again.
 - Native Windows/WebView2 smoke passed: both edits appeared, the route and document lifetime were preserved, and no runtime errors occurred. The source was restored exactly afterward.
 - Ctrl+C shutdown passed: native app exited and port 5173 was released.
 - `corepack pnpm check` passed formatting, lint, strict TypeScript, and 40 tests.

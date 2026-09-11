@@ -10,7 +10,7 @@ Add Lucide as the desktop interface icon family, with seven navigation icons and
 
 - Added `lucide-react` and selected Lucide in shadcn's `components.json`.
 - Used explicit named imports, consistent 16px sizing and 2px strokes, inherited semantic colors, and decorative accessibility attributes beside visible labels.
-- Documented icon usage and dependency ownership in `docs/ui_icons.md`.
+- Documented icon usage and dependency ownership in `docs/frontend/ui_icons.md`.
 - Completed only ENV-02-T05. Navigation and Advance Day remain disabled as before.
 
 ## How to test / QA

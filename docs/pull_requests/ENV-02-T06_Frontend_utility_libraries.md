@@ -19,7 +19,7 @@ Install Zustand, React Hook Form, Zod, TanStack Table v9, and Recharts, with a t
 - `corepack pnpm build:ui` passed; production JavaScript excludes the utility fixture.
 - Headless Edge integration smoke passed: blank/overlong/trimmed form values, accessible field errors and focus, shared density updates, numeric sorting in both directions, three chart points and semantic stroke, narrow viewport fit, and disposable state reset on reload. No browser errors; screenshot reviewed.
 - Dependency-tree inspection confirmed Redux is transitive through Recharts only. Lint probes confirmed direct Redux imports are rejected in both UI and domain code.
-- To inspect manually, run `corepack pnpm dev:ui` and open `http://127.0.0.1:5173/?preview=utilities`. Detailed checks are in `docs/frontend_utilities.md`.
+- To inspect manually, run `corepack pnpm dev:ui` and open `http://127.0.0.1:5173/?preview=utilities`. Detailed checks are in `docs/frontend/frontend_utilities.md`.
 
 ## Artifacts
 

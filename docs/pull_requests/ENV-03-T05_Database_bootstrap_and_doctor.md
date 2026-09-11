@@ -16,7 +16,7 @@ Bootstrap now creates/migrates the configured development database, runs the def
 
 ## How to test / QA
 
-Run `corepack pnpm check`. Follow the isolated database procedure in [database bootstrap](../database_bootstrap.md): doctor initially fails without creating the DB; bootstrap creates it; doctor passes; repeated bootstrap preserves data/config.
+Run `corepack pnpm check`. Follow the isolated database procedure in [database bootstrap](../persistence/database_bootstrap.md): doctor initially fails without creating the DB; bootstrap creates it; doctor passes; repeated bootstrap preserves data/config.
 
 There are zero gameplay seed sets today. Fresh-PC native prerequisite installation, scenario creation, and non-Windows native validation remain with their existing tickets. No gameplay/UI changes or new dependencies are included.
 

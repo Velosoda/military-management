@@ -12,7 +12,7 @@ The app now opens on Home with an inbox queue and military summary placeholders.
 - Composed Home and Inbox from the same inbox presentation data; added an accessible unread indicator and report dialogs. Development preview data demonstrates the queue without inventing campaign state.
 - Organized shell components under `components/layout`, page compositions under `pages`, and route/read-model contracts under `app`.
 - Restricted Simulation Lab and sample previews to development. Gameplay controls remain placeholders or disabled until their owning tickets.
-- Recorded the user-approved layout in SDD §20 and `docs/application_navigation.md`. Only ENV-02-T08 is completed.
+- Recorded the user-approved layout in SDD §20 and `docs/frontend/application_navigation.md`. Only ENV-02-T08 is completed.
 
 ## How to test / QA
 
@@ -25,7 +25,7 @@ The app now opens on Home with an inbox queue and military summary placeholders.
 ## Artifacts
 
 - Production frontend: `apps/desktop/dist/` (generated, ignored).
-- Local browser evidence: `.cache/ENV-02-T08-smoke.mjs` and `.cache/ENV-02-T08-home.png` (ignored). Reproducible manual steps are in `docs/application_navigation.md`; the shared Playwright harness remains ENV-04-T04.
+- Local browser evidence: `.cache/ENV-02-T08-smoke.mjs` and `.cache/ENV-02-T08-home.png` (ignored). Reproducible manual steps are in `docs/frontend/application_navigation.md`; the shared Playwright harness remains ENV-04-T04.
 
 ## Checklist
 

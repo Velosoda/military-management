@@ -8,7 +8,7 @@ The native development app now creates/opens its configured local SQLite file at
 
 ## What I changed
 
-- Selected rusqlite 0.40.2 with bundled SQLite and documented the choice in SDD §18 and `docs/sqlite_foundation.md`.
+- Selected rusqlite 0.40.2 with bundled SQLite and documented the choice in SDD §18 and `docs/persistence/sqlite_foundation.md`.
 - Added private connection ownership, a busy timeout, corrupt-file rejection, and file create/reopen support under `packages/persistence`.
 - Wired the development-only connection into Tauri managed state. Path precedence is process environment, `.env.local`, then the existing dev-data default; relative paths are checkout-relative.
 - Added real SQLite tests and desktop path tests, exposed through `corepack pnpm test:native` and the root check command.

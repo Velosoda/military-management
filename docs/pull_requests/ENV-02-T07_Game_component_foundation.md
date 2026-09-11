@@ -13,7 +13,7 @@ Establish shared game presentation components around the user's command-overview
 - Kept state local: category filtering, selected branch, and selected report. Derived displayed rows instead of duplicating campaign data in stores.
 - Preserved unknown readiness, observation timestamps, explicit metric units, blocked work, and extensible activity categories.
 - Added `?preview=command` with Army, Navy, Air Force, and a custom Coast Guard branch; procurement, military orders, projects, training, and maintenance; report dialogs and branch selection.
-- Recorded the kickoff agreement and contracts in `docs/game_component_contracts.md`. Settings/help/advance controls remain disabled in this fixture; no gameplay or canonical navigation is implemented.
+- Recorded the kickoff agreement and contracts in `docs/frontend/game_component_contracts.md`. Settings/help/advance controls remain disabled in this fixture; no gameplay or canonical navigation is implemented.
 
 ## How to test / QA
 

@@ -4,7 +4,7 @@ An offline desktop military management simulation: build a persistent institutio
 
 ## Current state
 
-The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Navigation and shared UI components are available. Development builds open and migrate a local SQLite database; campaigns, simulation, and functional Simulation Lab controls remain unimplemented. See the [project audit](docs/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
+The repository contains a React/TypeScript/Vite preview and a verified Tauri desktop shell. It is **not yet a playable game**. Navigation and shared UI components are available. Development builds open and migrate a local SQLite database; campaigns, simulation, and functional Simulation Lab controls remain unimplemented. See the [project audit](docs/audits/project_audit.md) for verified progress and remaining acceptance work. Earlier ENV-01 completion claims have been reopened.
 
 ## Windows setup
 
@@ -40,13 +40,13 @@ corepack pnpm test
 corepack pnpm build:ui
 ```
 
-See [SQLite foundation](docs/sqlite_foundation.md) for connection ownership, development paths, and native tests. See [DB developer commands](docs/database_commands.md) for migrate/status/seed/reset.
+See [SQLite foundation](docs/persistence/sqlite_foundation.md) for connection ownership, development paths, and native tests. See [DB developer commands](docs/persistence/database_commands.md) for migrate/status/seed/reset.
 
 ## Root commands
 
-See [desktop development and hot-reload verification](docs/desktop_development.md) for the normal edit/save workflow and port-conflict recovery.
+See [desktop development and hot-reload verification](docs/development/desktop_development.md) for the normal edit/save workflow and port-conflict recovery.
 
-See [offline production startup](docs/offline_startup.md) for testing the built desktop shell without a development server or internet connection.
+See [offline production startup](docs/development/offline_startup.md) for testing the built desktop shell without a development server or internet connection.
 
 Use `corepack pnpm <command>` below, or `pnpm <command>` when its shim is enabled.
 
@@ -107,8 +107,10 @@ The native development app consumes `MILITARY_MANAGEMENT_DB_PATH` from the proce
 - [Game design](docs/build/Military_Management_Game_Design_Document.md).
 - [Software design](docs/build/Military_Management_Software_Design_Document.md).
 - [MVP1 backlog](docs/build/Military_Management_MVP1_Development_Backlog.md).
-- [Audit and outstanding decisions](docs/project_audit.md).
+- [Audit and outstanding decisions](docs/audits/project_audit.md).
 
-See [database bootstrap and doctor](docs/database_bootstrap.md) for readiness checks, limitations, and an isolated testing procedure.
+See [database bootstrap and doctor](docs/persistence/database_bootstrap.md) for readiness checks, limitations, and an isolated testing procedure.
 
-See [testing standards and coverage](docs/testing_standards.md) for the behavior-focused testing policy, coverage reports, and boundaries between Vitest, native tests, and future E2E coverage. `pnpm test` produces coverage; `pnpm test:watch` uses the faster non-coverage loop.
+See [testing standards and coverage](docs/testing/testing_standards.md) for the behavior-focused testing policy, coverage reports, and boundaries between Vitest, native tests, and future E2E coverage. `pnpm test` produces coverage; `pnpm test:watch` uses the faster non-coverage loop.
+
+Browse the [documentation index](docs/README.md) for guides organized by topic.

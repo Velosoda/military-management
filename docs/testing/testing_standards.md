@@ -27,7 +27,7 @@ The runner self-test launches a separate Vitest process against one intentional 
 
 ## Existing evidence and later tickets
 
-Infrastructure coverage includes runtime version boundaries, non-destructive provisioning, invalid CLI commands, real SQLite migrations/history validation, transaction rollback and database bootstrap/doctor smoke verification. See [database readiness](database_bootstrap.md) and [transactions](sqlite_transactions.md).
+Infrastructure coverage includes runtime version boundaries, non-destructive provisioning, invalid CLI commands, real SQLite migrations/history validation, transaction rollback and database bootstrap/doctor smoke verification. See [database readiness](../persistence/database_bootstrap.md) and [transactions](../persistence/sqlite_transactions.md).
 
 The existing React tests primarily check rendering/contracts. React Testing Library interaction infrastructure is delivered by ENV-04-T02; the Playwright harness belongs to ENV-04-T04. Scenario, property and invariant infrastructure retain their separate tickets. Completing ENV-04-T01 establishes the runner and reporting, not completion of those testing layers.
 
