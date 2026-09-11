@@ -20,4 +20,4 @@ Adding a workflow makes checks available; requiring them before merge is a separ
 
 ## Validation
 
-Hosted validation pending; keep ENV-05-T01 In progress until the workflow has run successfully on the PR.
+The [successful hosted run](https://github.com/Velosoda/military-management/actions/runs/34559338584) on PR #25 passed every required stage on a fresh Windows runner: locked installation, frontend build, aggregate checks, database bootstrap/repeated migration/status and browser smoke tests. The aggregate includes its six stage-failure regression cases. ENV-05-T01 is complete.

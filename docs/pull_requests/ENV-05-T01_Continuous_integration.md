@@ -17,7 +17,7 @@ Adds Windows pull-request CI for locked dependency installation, frontend build,
 
 Inspect the PR's **Windows quality checks** run. Local gates: `corepack pnpm check` and `corepack pnpm test:e2e`, plus `corepack pnpm db:bootstrap` and `corepack pnpm db:migrate` on a disposable development database.
 
-Hosted validation pending. The ticket remains In progress until a successful PR run verifies the fresh Windows environment.
+The [successful hosted run](https://github.com/Velosoda/military-management/actions/runs/34559338584) passed on a fresh Windows runner, including all required quality, database and browser gates. The aggregate includes six regression cases proving each stage failure returns nonzero and stops later stages.
 
 ## Artifacts
 
@@ -25,9 +25,9 @@ GitHub step logs are available. Downloadable diagnostic artifacts remain ENV-05-
 
 ## Checklist
 
-- [ ] Tests / quality gates pass in CI
+- [x] Tests / quality gates pass in CI
 - [x] README / docs updated
-- [ ] Build verified on clean environment
+- [x] Build verified on clean environment
 
 ## Related Tickets
 
