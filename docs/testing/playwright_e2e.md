@@ -25,7 +25,7 @@ This is browser-level E2E of the same React frontend used by Tauri. It does not 
 
 Failures retain `test-results/**/trace.zip` and screenshots. `playwright-report/index.html` links to the results; open it with `test:e2e:report`. Artifacts are ignored by Git and excluded from lint/format scans. There are no automatic retries to hide failures. Tests marked `.only` fail the run.
 
-Run `corepack pnpm check` and `corepack pnpm test:e2e` before reviewing E2E changes. They are separate commands: the existing aggregate check does not download browsers or silently add browser prerequisites to bootstrap. CI artifact upload remains with ENV-05-T03; this ticket establishes local diagnostic files.
+Run `corepack pnpm check` and `corepack pnpm test:e2e` before reviewing E2E changes. They are separate commands: the existing aggregate check does not download browsers or silently add browser prerequisites to bootstrap. Failed CI runs upload these diagnostics through [failure artifact retention](failure_artifacts.md) (ENV-05-T03).
 
 The configuration and tests are typechecked and linted. Vitest explicitly discovers unit/integration directories, so Playwright tests are not accidentally executed by Vitest.
 

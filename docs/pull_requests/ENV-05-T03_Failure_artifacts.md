@@ -15,7 +15,7 @@ Retains failed CI command logs, reproduction metadata, browser screenshots/trace
 
 ## How to test / QA
 
-Hosted forced-failure verification is pending. This PR is draft while a temporary browser assertion failure and invalid DB CLI argument verify uploads and failure propagation. Both will be removed before completion and followed by a normal passing run.
+The [forced-failure run](https://github.com/Velosoda/military-management/actions/runs/34650074305) verified failed frontend/native/final statuses and successful uploads. Downloaded archives contained the expected logs/metadata, HTML report, valid PNG/readable trace and an intact SQLite fixture with migration version 1. Artifact expiry confirmed 14-day retention. Temporary failures are removed; normal hosted validation is pending.
 
 ## Artifacts
 
@@ -23,7 +23,7 @@ Hosted forced-failure verification is pending. This PR is draft while a temporar
 
 ## Checklist
 
-- [ ] Forced-failure artifact contents verified
+- [x] Forced-failure artifact contents verified
 - [x] Docs updated
 - [ ] Temporary failures removed and normal CI passes
 

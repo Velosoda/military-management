@@ -23,4 +23,4 @@ Actual Scenario Library runners are not implemented yet. When introduced, their 
 
 ## Verification
 
-Hosted forced-failure verification is in progress. The draft PR temporarily includes an intentional browser assertion failure and an invalid DB status argument after a valid bootstrap. Both temporary changes must be removed before completion. Verification must confirm failed job/final statuses, downloadable logs/metadata, a readable screenshot/trace/report and an intact SQLite fixture, followed by a passing normal run.
+The [forced-failure run](https://github.com/Velosoda/military-management/actions/runs/34650074305) deliberately failed a browser assertion and a DB status command after successful bootstrap. Both jobs and the combined gate failed while both uploads succeeded. Downloaded archives passed ZIP integrity checks; the browser bundle contained logs, allowlisted metadata, HTML report, a PNG screenshot and a readable trace archive. The database bundle contained logs/metadata and a database passing SQLite quick_check with migration version 1. Both artifacts expire after 14 days. Temporary failures have been removed; the normal passing run is pending.
