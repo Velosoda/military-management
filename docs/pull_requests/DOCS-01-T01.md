@@ -14,6 +14,7 @@ Adopts the user's updated design and architecture documents and detailed backlog
 - Added the revision audit and a separate documentation-maintenance ticket.
 - Recorded the player's save-file decision: multiple files, exactly one campaign per file, with corresponding WORLD-01-T01 acceptance criteria.
 - Recorded calendar dates with a fixed 2005-01-01 00:00 development default and room for future starting-year/warfare-era selection.
+- Added a standing engineering/kickoff rule to capture meaningful decisions in the GDD/SDD and keep minor implementation detail in supporting notes.
 
 ## How to test / QA
 
