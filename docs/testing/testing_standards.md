@@ -44,3 +44,5 @@ jsdom 26.1.0 is pinned to support the repository's Node minimum without changing
 Reference: [Testing Library setup](https://testing-library.com/docs/react-testing-library/setup/) and [user-event interactions](https://testing-library.com/docs/user-event/intro/).
 
 Repository tests can use the [migrated SQLite fixture](sqlite_test_harness.md) from ENV-04-T03; it owns a disposable file database and cleans up after the test.
+
+See [property testing](property_testing.md) for seeded fast-check examples and failure replay (ENV-04-T05).
