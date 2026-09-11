@@ -1,24 +1,38 @@
-# MILITARY MANAGEMENT — GAME DESIGN DOCUMENT
+# MILITARY MANAGEMENT --- GAME DESIGN DOCUMENT
 
 **Working project name:** Military Management\
 **Document status:** MVP1 implementation baseline\
-**Last architecture freeze:** 2026-09-08
+**Last architecture freeze:** 2026-09-11
 
 # Document Purpose
 
-This document defines the current MVP1 game design baseline for Military Management. It is intentionally implementation-oriented: it records the minimum coherent rules needed to build a playable simulation and separates those rules from formulas that should be tuned through scenario testing.
+This document defines the current MVP1 game design baseline for Military
+Management. It is intentionally implementation-oriented: it records the
+minimum coherent rules needed to build a playable simulation and
+separates those rules from formulas that should be tuned through
+scenario testing.
 
-A design item is considered **defined enough to build** when the game can coherently determine what happens without inventing a new subsystem. Exact probabilities, thresholds, rates, and balance values are not blockers unless the simulation cannot function without them.
+A design item is considered **defined enough to build** when the game
+can coherently determine what happens without inventing a new subsystem.
+Exact probabilities, thresholds, rates, and balance values are not
+blockers unless the simulation cannot function without them.
 
 # 1. Executive Summary
 
-Military Management is a persistent, menu-driven military management simulation. The player manages a national military rather than directly controlling individual soldiers. The player creates operations, assigns formations, issues formation-level missions, manages personnel and equipment, buys materiel, and reacts to reports and decision points while the simulation advances continuously.
+Military Management is a persistent, menu-driven military management
+simulation. The player manages a national military rather than directly
+controlling individual soldiers. The player creates operations, assigns
+formations, issues formation-level missions, manages personnel and
+equipment, buys materiel, and reacts to reports and decision points
+while the simulation advances continuously.
 
-The game deliberately avoids tactical pathfinding and physics-heavy combat. The player commands formations; the simulation resolves what happens to squads and soldiers underneath those orders.
+The game deliberately avoids tactical pathfinding and physics-heavy
+combat. The player commands formations; the simulation resolves what
+happens to squads and soldiers underneath those orders.
 
 The core operational hierarchy is:
 
-```text
+``` text
 Directive
   ↓
 Operation
@@ -34,41 +48,62 @@ World State + Events + Player Knowledge
 
 The MVP1 low-level command vocabulary is deliberately small:
 
-```text
+``` text
 MOVE
 OBSERVE
 SECURE
 HOLD
 ```
 
-These commands are intended to behave like a small instruction set. Mission types are reusable templates that generate command queues.
+These commands are intended to behave like a small instruction set.
+Mission types are reusable templates that generate command queues.
 
 # 2. Design Pillars
 
-1. **Command at the right level.** The player gives meaningful military direction without manually moving squads around a cell.
-2. **Simulation creates the story.** Casualties, detection, failed assumptions, reinforcement, control changes, and recovery emerge from persistent state.
-3. **World truth and player knowledge are different.** Hidden forces remain hidden until some legitimate source discovers them.
-4. **Numbers are inspectable, not magical.** Strength, readiness, supply, casualties, and control arise from modeled state rather than opaque success scores.
-5. **A small command vocabulary should produce many behaviors.** New mission types should preferably compose existing commands rather than add bespoke simulation logic.
-6. **MVP abstractions must have a clean expansion path.** Simplified inventory, geography, combat, and medicine may later gain more spatial/logistical detail without invalidating their core identities.
+1.  **Command at the right level.** The player gives meaningful military
+    direction without manually moving squads around a cell.
+2.  **Simulation creates the story.** Casualties, detection, failed
+    assumptions, reinforcement, control changes, and recovery emerge
+    from persistent state.
+3.  **World truth and player knowledge are different.** Hidden forces
+    remain hidden until some legitimate source discovers them.
+4.  **Numbers are inspectable, not magical.** Strength, readiness,
+    supply, casualties, and control arise from modeled state rather than
+    opaque success scores.
+5.  **A small command vocabulary should produce many behaviors.** New
+    mission types should preferably compose existing commands rather
+    than add bespoke simulation logic.
+6.  **MVP abstractions must have a clean expansion path.** Simplified
+    inventory, geography, combat, and medicine may later gain more
+    spatial/logistical detail without invalidating their core
+    identities.
 
 ## Explicit MVP Non-Goals
 
-MVP1 does not require sub-cell squad coordinates, tactical pathfinding, real-time animation, convoy routing, individual truck simulation, detailed CASEVAC, wound locations, formal operation phases, a separate emergency-order hierarchy, freeform natural-language plans, or a fully modeled air war.
+MVP1 does not require sub-cell squad coordinates, tactical pathfinding,
+real-time animation, convoy routing, individual truck simulation,
+detailed CASEVAC, wound locations, formal operation phases, a separate
+emergency-order hierarchy, freeform natural-language plans, or a fully
+modeled air war.
 
 # 3. Player Role and Authority
 
-The player controls the national military at a high organizational level. The player can:
+The player controls the national military at a high organizational
+level. The player can:
 
-- create and manage Operations in response to government Directives;
-- assign formations and support resources;
-- issue Missions to formations;
-- inspect generated Command queues and controls;
-- manage personnel, training, replacements, procurement, and inventory;
-- review operational information, reports, timelines, and casualties;
-- respond to Decision Points when normal execution can no longer continue coherently.
+-   create and manage Operations in response to government Directives;
+-   assign formations and support resources;
+-   issue Missions to formations;
+-   inspect generated Command queues and controls;
+-   manage personnel, training, replacements, procurement, and
+    inventory;
+-   review operational information, reports, timelines, and casualties;
+-   respond to Decision Points when normal execution can no longer
+    continue coherently.
 
-The player does **not** directly select which squad fires at which squad. Squad-level encounters are generated and resolved by the simulation.
+The player does **not** directly select which squad fires at which
+squad. Squad-level encounters are generated and resolved by the
+simulation.
 
 # 4. Time Model
 
@@ -76,28 +111,40 @@ The player does **not** directly select which squad fires at which squad. Squad-
 
 MVP1 uses a **15-minute simulation tick**.
 
-The tick is an internal simulation interval, not a mandatory player interaction. A requested 24-hour advance may therefore execute up to 96 ticks.
+The tick is an internal simulation interval, not a mandatory player
+interaction. A requested 24-hour advance may therefore execute up to 96
+ticks.
 
-Each tick can advance movement, observation, contact, combat, control, recovery, production, training, and other time-dependent systems as appropriate.
+Each tick can advance movement, observation, contact, combat, control,
+recovery, production, training, and other time-dependent systems as
+appropriate.
 
 ## 4.2 Continuous Advancement and Interrupts
 
-The player chooses or accepts an advancement horizon, such as several hours or 24 hours. The simulation runs tick after tick until one of the following occurs:
+The player chooses or accepts an advancement horizon, such as several
+hours or 24 hours. The simulation runs tick after tick until one of the
+following occurs:
 
-- the requested horizon is reached;
-- a Decision Point requires player authority;
-- a materially significant event or concentration of action crosses the interruption threshold;
-- a hard simulation error/invariant failure prevents safe continuation.
+-   the requested horizon is reached;
+-   a Decision Point requires player authority;
+-   a materially significant event or concentration of action crosses
+    the interruption threshold;
+-   a hard simulation error/invariant failure prevents safe
+    continuation.
 
-Routine low-value events accumulate without stopping time. When the simulation stops, the player receives a useful timeline/report derived from the events generated during the elapsed ticks.
+Routine low-value events accumulate without stopping time. When the
+simulation stops, the player receives a useful timeline/report derived
+from the events generated during the elapsed ticks.
 
-The exact interruption thresholds are tuning values. The architecture only requires that events can be classified by significance and that Decision Points always have the ability to interrupt advancement.
+The exact interruption thresholds are tuning values. The architecture
+only requires that events can be classified by significance and that
+Decision Points always have the ability to interrupt advancement.
 
 # 5. World and Geography
 
 The MVP1 geography hierarchy is:
 
-```text
+``` text
 Country
   ↓
 Region
@@ -109,52 +156,66 @@ Operational Cell
 
 ## 5.1 One Cell = One Meaningful Objective
 
-For MVP1, each Operational Cell represents one militarily meaningful terrain or infrastructure objective. Examples include:
+For MVP1, each Operational Cell represents one militarily meaningful
+terrain or infrastructure objective. Examples include:
 
-- forest;
-- open terrain;
-- road;
-- bridge;
-- factory;
-- airfield;
-- port;
-- urban area;
-- base.
+-   forest;
+-   open terrain;
+-   road;
+-   bridge;
+-   factory;
+-   airfield;
+-   port;
+-   urban area;
+-   base.
 
-There are no independently controllable sub-targets inside a cell in MVP1. This keeps movement, observation, contact, combat, and control at one authoritative spatial resolution.
+There are no independently controllable sub-targets inside a cell in
+MVP1. This keeps movement, observation, contact, combat, and control at
+one authoritative spatial resolution.
 
-Future versions may allow multiple targets inside a cell without changing the MVP1 principle that cells are the authoritative maneuver unit.
+Future versions may allow multiple targets inside a cell without
+changing the MVP1 principle that cells are the authoritative maneuver
+unit.
 
 ## 5.2 Position and Movement Progress
 
-A formation has an authoritative cell location. While moving between connected cells, the simulation may store fractional progress along the movement leg. Fractional progress is not a hidden tactical coordinate system.
+A formation has an authoritative cell location. While moving between
+connected cells, the simulation may store fractional progress along the
+movement leg. Fractional progress is not a hidden tactical coordinate
+system.
 
 # 6. Government Directives and Operations
 
-A **Directive** is a government-level desired outcome. A Directive may be satisfied by one or more Operations.
+A **Directive** is a government-level desired outcome. A Directive may
+be satisfied by one or more Operations.
 
-An **Operation** is a persistent military workspace centered on an objective. It can contain:
+An **Operation** is a persistent military workspace centered on an
+objective. It can contain:
 
-- objective and target area;
-- commander;
-- assigned formations;
-- assigned support;
-- operational information;
-- active Missions;
-- historical Missions;
-- reports;
-- Decision Points;
-- event history.
+-   objective and target area;
+-   commander;
+-   assigned formations;
+-   assigned support;
+-   operational information;
+-   active Missions;
+-   historical Missions;
+-   reports;
+-   Decision Points;
+-   event history.
 
-MVP1 does not require formal Operation phases. Operations evolve as the player receives information and issues new Missions.
+MVP1 does not require formal Operation phases. Operations evolve as the
+player receives information and issues new Missions.
 
 # 7. Missions and Commands
 
 ## 7.1 Core Rule
 
-> An Operation has many Missions. A Mission has a sequential queue of Commands.
+> An Operation has many Missions. A Mission has a sequential queue of
+> Commands.
 
-Commands are sequential **within one formation's Mission**. Concurrency comes from different formations executing their own Missions at the same time.
+Commands are sequential **within one formation's Mission**. Concurrency
+comes from different formations executing their own Missions at the same
+time.
 
 ## 7.2 MOVE
 
@@ -162,14 +223,15 @@ Commands are sequential **within one formation's Mission**. Concurrency comes fr
 
 Required inputs:
 
-- formation;
-- destination cell;
-- effort;
-- Contact Posture: AVOID or OPPORTUNISTIC.
+-   formation;
+-   destination cell;
+-   effort;
+-   Contact Posture: AVOID or OPPORTUNISTIC.
 
 Completion: the formation reaches the destination.
 
-MOVE changes position. Merely moving through or entering a cell does not automatically establish control.
+MOVE changes position. Merely moving through or entering a cell does not
+automatically establish control.
 
 ## 7.3 OBSERVE
 
@@ -177,17 +239,22 @@ MOVE changes position. Merely moving through or entering a cell does not automat
 
 Required inputs:
 
-- formation;
-- target cell;
-- effort;
-- Intel Threshold;
-- Contact Posture: AVOID or OPPORTUNISTIC.
+-   formation;
+-   target cell;
+-   effort;
+-   Intel Threshold;
+-   Contact Posture: AVOID or OPPORTUNISTIC.
 
-OBSERVE uses the same underlying detection/information mechanisms used by incidental contact. Its distinction is intent: the formation deliberately spends time and effort attempting to discover information.
+OBSERVE uses the same underlying detection/information mechanisms used
+by incidental contact. Its distinction is intent: the formation
+deliberately spends time and effort attempting to discover information.
 
 ### Intel Threshold
 
-Discoverable facts have hidden Intel Values. The cell has a hidden total discoverable value. The player selects an Intel Threshold representing how much of that hidden value must be discovered before the command is considered sufficiently complete.
+Discoverable facts have hidden Intel Values. The cell has a hidden total
+discoverable value. The player selects an Intel Threshold representing
+how much of that hidden value must be discovered before the command is
+considered sufficiently complete.
 
 The player does not see hidden totals or hidden item counts.
 
@@ -197,50 +264,60 @@ The player does not see hidden totals or hidden item counts.
 
 Required inputs:
 
-- formation;
-- target cell;
-- Secure Approach;
-- Contact Posture: OPPORTUNISTIC or AGGRESSIVE.
+-   formation;
+-   target cell;
+-   Secure Approach;
+-   Contact Posture: OPPORTUNISTIC or AGGRESSIVE.
 
-SECURE does not include movement. The formation must be able to operate in the target cell.
+SECURE does not include movement. The formation must be able to operate
+in the target cell.
 
 ### Secure Approach
 
 MVP1 uses three working approaches:
 
-- **CAUTIOUS** — slower, more deliberate establishment of control with lower desired exposure;
-- **BALANCED** — default rate/risk tradeoff;
-- **FORCEFUL** — faster, broader establishment of control with greater exposure and contact risk.
+-   **CAUTIOUS** --- slower, more deliberate establishment of control
+    with lower desired exposure;
+-   **BALANCED** --- default rate/risk tradeoff;
+-   **FORCEFUL** --- faster, broader establishment of control with
+    greater exposure and contact risk.
 
 Exact modifiers are tuning values.
 
-SECURE activity increases opportunities to detect opposition because squads are actively clearing and establishing presence. It does not automatically reveal every enemy in the cell.
+SECURE activity increases opportunities to detect opposition because
+squads are actively clearing and establishing presence. It does not
+automatically reveal every enemy in the cell.
 
 ## 7.5 HOLD
 
-**Intent:** Establish and maintain control of a cell while remaining prepared to defend it.
+**Intent:** Establish and maintain control of a cell while remaining
+prepared to defend it.
 
 Required inputs:
 
-- formation;
-- cell;
-- Contact Posture: OPPORTUNISTIC or AGGRESSIVE.
+-   formation;
+-   cell;
+-   Contact Posture: OPPORTUNISTIC or AGGRESSIVE.
 
-HOLD is persistent. It has no inherent completion condition. A Mission can complete while its final HOLD remains the formation's current persistent activity until relieved or superseded.
+HOLD is persistent. It has no inherent completion condition. A Mission
+can complete while its final HOLD remains the formation's current
+persistent activity until relieved or superseded.
 
-HOLD can establish control even if SECURE was never issued. SECURE is the active takeover command; HOLD establishes and maintains control through sustained presence and defensive posture.
+HOLD can establish control even if SECURE was never issued. SECURE is
+the active takeover command; HOLD establishes and maintains control
+through sustained presence and defensive posture.
 
 ## 7.6 Mission Templates
 
 MVP1 mission types are macros that generate boilerplate command queues.
 
-```text
+``` text
 MOVE Mission
 1. MOVE → Destination
 2. HOLD → Destination
 ```
 
-```text
+``` text
 RECON Mission
 1. MOVE → Target
 2. OBSERVE → Target
@@ -248,83 +325,98 @@ RECON Mission
 4. HOLD → Return Position
 ```
 
-```text
+``` text
 ATTACK Mission
 1. MOVE → Target
 2. SECURE → Target
 3. HOLD → Target
 ```
 
-```text
+``` text
 HOLD Mission
 1. HOLD → Position
 ```
 
-```text
+``` text
 WITHDRAW Mission
 1. MOVE → Withdrawal Destination
 2. HOLD → Destination
 ```
 
-A separate DISENGAGE command is not required unless implementation proves that MOVE + AVOID and combat detachment behavior cannot express withdrawal coherently.
+A separate DISENGAGE command is not required unless implementation
+proves that MOVE + AVOID and combat detachment behavior cannot express
+withdrawal coherently.
 
 # 8. Contact Posture
 
-Contact Posture describes willingness to accept combat risk while performing the current Command. It is intent, not protection and not a flat combat bonus.
+Contact Posture describes willingness to accept combat risk while
+performing the current Command. It is intent, not protection and not a
+flat combat bonus.
 
-- **AVOID** — attempt to avoid or break contact; fight when necessary for preservation.
-- **OPPORTUNISTIC** — voluntarily engage when local circumstances appear clearly favorable; otherwise avoid or detach when practical.
-- **AGGRESSIVE** — actively prosecute viable contact and accept more risk/loss, while still retaining basic self-preservation.
+-   **AVOID** --- attempt to avoid or break contact; fight when
+    necessary for preservation.
+-   **OPPORTUNISTIC** --- voluntarily engage when local circumstances
+    appear clearly favorable; otherwise avoid or detach when practical.
+-   **AGGRESSIVE** --- actively prosecute viable contact and accept more
+    risk/loss, while still retaining basic self-preservation.
 
 Allowed MVP combinations:
 
-| Command | AVOID | OPPORTUNISTIC | AGGRESSIVE |
-| --- | ---: | ---: | ---: |
-| MOVE | Yes | Yes | No |
-| OBSERVE | Yes | Yes | No |
-| SECURE | No | Yes | Yes |
-| HOLD | No | Yes | Yes |
+  Command     AVOID   OPPORTUNISTIC   AGGRESSIVE
+  --------- ------- --------------- ------------
+  MOVE          Yes             Yes           No
+  OBSERVE       Yes             Yes           No
+  SECURE         No             Yes          Yes
+  HOLD           No             Yes          Yes
 
-AGGRESSIVE never means suicidal. A tiny squad that recognizes an overwhelming enemy can still decline a voluntary engagement.
+AGGRESSIVE never means suicidal. A tiny squad that recognizes an
+overwhelming enemy can still decline a voluntary engagement.
 
 # 9. Detection, Intelligence, and Player Knowledge
 
-## 9.1 World Truth vs. Player Knowledge
+## 9.1 World Truth vs. Player Knowledge
 
-World state is authoritative and may contain information the player does not know.
+World state is authoritative and may contain information the player does
+not know.
 
 Example:
 
-```text
+``` text
 World truth: 143 enemy soldiers in C4
 Player knowledge: Enemy infantry estimated 100–180, confidence MEDIUM
 ```
 
 ## 9.2 Detection Is a Shared Capability
 
-Detection is not exclusive to OBSERVE. Any legitimate detection can update player knowledge.
+Detection is not exclusive to OBSERVE. Any legitimate detection can
+update player knowledge.
 
 Examples:
 
-- an OBSERVE command deliberately discovers an enemy squad;
-- a HOLDING squad spots movement;
-- a MOVING squad stumbles onto opposition;
-- a SECURING squad flushes out defenders;
-- combat reveals information about an enemy force.
+-   an OBSERVE command deliberately discovers an enemy squad;
+-   a HOLDING squad spots movement;
+-   a MOVING squad stumbles onto opposition;
+-   a SECURING squad flushes out defenders;
+-   combat reveals information about an enemy force.
 
-These should use common detection and information-quality models wherever practical.
+These should use common detection and information-quality models
+wherever practical.
 
-A detection can update an Intel Fact with subject, cell, estimated quantity/type, confidence, source, and observation time.
+A detection can update an Intel Fact with subject, cell, estimated
+quantity/type, confidence, source, and observation time.
 
-One-sided detection is valid. If Blue detects Red and Red does not detect Blue, Blue can receive an information and initiative advantage while Red receives no corresponding knowledge update.
+One-sided detection is valid. If Blue detects Red and Red does not
+detect Blue, Blue can receive an information and initiative advantage
+while Red receives no corresponding knowledge update.
 
-# 10. Contact Engine — Game Behavior
+# 10. Contact Engine --- Game Behavior
 
-Contact operates below the player's formation-level command layer, primarily at squad level.
+Contact operates below the player's formation-level command layer,
+primarily at squad level.
 
 For each relevant cell/time interval:
 
-```text
+``` text
 Opposing formations present/relevant
         ↓
 Generate N potential squad encounters
@@ -342,35 +434,47 @@ Fight / avoid / detach
 If fighting occurs, create an Engagement
 ```
 
-The exact formula for `N` is not a design blocker. It is a simulation tuning value influenced by formation presence, terrain, current commands, Secure Approach, observation effort, and randomness as implementation proves useful.
+The exact formula for `N` is not a design blocker. It is a simulation
+tuning value influenced by formation presence, terrain, current
+commands, Secure Approach, observation effort, and randomness as
+implementation proves useful.
 
 ## 10.1 Engagement Viability
 
-An aware squad or local commander makes a rough assessment of whether voluntary combat is favorable enough to attempt. It uses **apparent information**, not omniscient truth.
+An aware squad or local commander makes a rough assessment of whether
+voluntary combat is favorable enough to attempt. It uses **apparent
+information**, not omniscient truth.
 
 Potential inputs include:
 
-- friendly apparent strength;
-- estimated enemy strength;
-- readiness;
-- terrain;
-- defensive preparation;
-- support;
-- surprise/detection advantage.
+-   friendly apparent strength;
+-   estimated enemy strength;
+-   readiness;
+-   terrain;
+-   defensive preparation;
+-   support;
+-   surprise/detection advantage.
 
 Bad intelligence can therefore cause bad engagement decisions.
 
-If both sides detect one another, each can make its own posture/viability decision. If only one side detects the other, the detecting side gets to make the first meaningful decision and may begin combat with surprise/initiative advantage.
+If both sides detect one another, each can make its own
+posture/viability decision. If only one side detects the other, the
+detecting side gets to make the first meaningful decision and may begin
+combat with surprise/initiative advantage.
 
-# 11. Combat Engine — Game Behavior
+# 11. Combat Engine --- Game Behavior
 
-Combat receives the squads that Contact actually brought into an Engagement. It does not arbitrarily choose a percentage of the parent formation after combat begins.
+Combat receives the squads that Contact actually brought into an
+Engagement. It does not arbitrarily choose a percentage of the parent
+formation after combat begins.
 
-A formation may therefore have different squads fighting separate engagements in the same cell during the same simulation period while other squads are not currently fighting.
+A formation may therefore have different squads fighting separate
+engagements in the same cell during the same simulation period while
+other squads are not currently fighting.
 
 Combat resolves repeated exchanges:
 
-```text
+``` text
 Engagement
   ↓
 Calculate effective fire/combat effect for both sides
@@ -386,25 +490,33 @@ Recalculate Combat Effectiveness
 Continue fighting or attempt self-preservation/detachment
 ```
 
-There is no single winner roll. Casualties and degradation create the eventual outcome.
+There is no single winner roll. Casualties and degradation create the
+eventual outcome.
 
 ## 11.1 Combat Effectiveness
 
-Combat Effectiveness is a derived calculation representing the current ability of a squad/formation to continue fighting effectively. It may draw from:
+Combat Effectiveness is a derived calculation representing the current
+ability of a squad/formation to continue fighting effectively. It may
+draw from:
 
-- combat-capable personnel;
-- wounds/deaths;
-- weapons/equipment;
-- ammunition;
-- readiness;
-- cohesion/suppression;
-- fatigue or other later factors.
+-   combat-capable personnel;
+-   wounds/deaths;
+-   weapons/equipment;
+-   ammunition;
+-   readiness;
+-   cohesion/suppression;
+-   fatigue or other later factors.
 
 The exact formula is a tuning/implementation problem.
 
-Contact Posture influences willingness to continue accepting losses. AVOID attempts to preserve early, OPPORTUNISTIC accepts moderate risk when worthwhile, and AGGRESSIVE accepts more degradation. All postures retain a self-preservation floor.
+Contact Posture influences willingness to continue accepting losses.
+AVOID attempts to preserve early, OPPORTUNISTIC accepts moderate risk
+when worthwhile, and AGGRESSIVE accepts more degradation. All postures
+retain a self-preservation floor.
 
-If a squad wants to leave combat, it attempts to detach. If detachment fails, combat continues. Forced displacement can change position without creating a player-issued MOVE command.
+If a squad wants to leave combat, it attempts to detach. If detachment
+fails, combat continues. Forced displacement can change position without
+creating a player-issued MOVE command.
 
 # 12. Casualties, Wounds, Recovery, and Return
 
@@ -412,7 +524,7 @@ Combat effects apply to persistent soldiers.
 
 MVP casualty flow:
 
-```text
+``` text
 Casualty event
   ↓
 Severity resolution
@@ -426,17 +538,21 @@ Severity resolution
         └── medically discharged
 ```
 
-Recovered soldiers return to the military's available personnel/replacement pool. Normal replacement rules assign them to an open billet. Their career history persists.
+Recovered soldiers return to the military's available
+personnel/replacement pool. Normal replacement rules assign them to an
+open billet. Their career history persists.
 
-Preferentially returning a recovered soldier to the old unit is a future logistics/personnel enhancement rather than an MVP requirement.
+Preferentially returning a recovered soldier to the old unit is a future
+logistics/personnel enhancement rather than an MVP requirement.
 
 # 13. Territorial Control
 
 Control exists at the Operational Cell level in MVP1.
 
-Control is a world-truth calculation based on effective opposing control presence/pressure. Conceptually:
+Control is a world-truth calculation based on effective opposing control
+presence/pressure. Conceptually:
 
-```text
+``` text
 Blue effective control: 90
 Red effective control: 10
 → BLUE CONTROL
@@ -446,36 +562,49 @@ Red effective control: 45
 → CONTESTED
 ```
 
-A working example is that one side must exceed the other by roughly 20 percentage points, but the exact threshold is a tuning value.
+A working example is that one side must exceed the other by roughly 20
+percentage points, but the exact threshold is a tuning value.
 
 Command relationship:
 
-- MOVE changes position but does not deliberately establish control;
-- OBSERVE gathers information but does not deliberately establish control;
-- SECURE actively builds offensive control pressure;
-- HOLD establishes and maintains defensive control presence.
+-   MOVE changes position but does not deliberately establish control;
+-   OBSERVE gathers information but does not deliberately establish
+    control;
+-   SECURE actively builds offensive control pressure;
+-   HOLD establishes and maintains defensive control presence.
 
-The player does not see hidden control-pressure percentages. The map displays the player's best known control state, subject to information quality/staleness.
+The player does not see hidden control-pressure percentages. The map
+displays the player's best known control state, subject to information
+quality/staleness.
 
-MVP1 does not simulate a literal moving sub-cell front. Progressive SECURE/HOLD pressure and combat outcomes can create the *feel* of a front advancing, stalling, or being pushed back without sub-cell geometry.
+MVP1 does not simulate a literal moving sub-cell front. Progressive
+SECURE/HOLD pressure and combat outcomes can create the *feel* of a
+front advancing, stalling, or being pushed back without sub-cell
+geometry.
 
 # 14. Personnel, Formations, and Replacements
 
 The simulation retains persistent individual soldiers and officers.
 
-Player-facing formations contain lower-level units such as squads. Formation hierarchy, capacity, commanders, training, promotion, retirement, assignment, and replacements remain persistent systems.
+Player-facing formations contain lower-level units such as squads.
+Formation hierarchy, capacity, commanders, training, promotion,
+retirement, assignment, and replacements remain persistent systems.
 
-The player commands formations; the simulation can inspect and resolve lower-level squads/soldiers when required by Contact and Combat.
+The player commands formations; the simulation can inspect and resolve
+lower-level squads/soldiers when required by Contact and Combat.
 
-Replacement policy should fill valid open billets from an available personnel pool using role/qualification rules. Recovered soldiers use the same assignment path.
+Replacement policy should fill valid open billets from an available
+personnel pool using role/qualification rules. Recovered soldiers use
+the same assignment path.
 
 # 15. Equipment and Military-Wide Inventory
 
-MVP1 deliberately uses a **military-wide persistent inventory** rather than location-based supply depots or high-level-unit inventories.
+MVP1 deliberately uses a **military-wide persistent inventory** rather
+than location-based supply depots or high-level-unit inventories.
 
 Core loop:
 
-```text
+``` text
 BUY / PRODUCE
       ↓
 MILITARY INVENTORY
@@ -487,27 +616,42 @@ CONSUME / LOSE
 REPLACE
 ```
 
-The military-wide inventory stores quantities of equipment, ammunition, medical supplies, and other modeled materiel. Equipment may be assigned to formations/soldiers, while consumables are deducted as systems use them.
+The military-wide inventory stores quantities of equipment, ammunition,
+medical supplies, and other modeled materiel. Equipment may be assigned
+to formations/soldiers, while consumables are deducted as systems use
+them.
 
-This abstraction intentionally ignores the physical question of how a box of ammunition reaches a company in a particular cell. Detailed logistics, depots, trucks, convoy routes, and local supply isolation are deferred.
+This abstraction intentionally ignores the physical question of how a
+box of ammunition reaches a company in a particular cell. Detailed
+logistics, depots, trucks, convoy routes, and local supply isolation are
+deferred.
 
-Persistence and conservation still matter: purchased/produced items must be recorded, assignments and consumption must be persisted, and inventory should not duplicate or disappear except through explicit events.
+Persistence and conservation still matter: purchased/produced items must
+be recorded, assignments and consumption must be persisted, and
+inventory should not duplicate or disappear except through explicit
+events.
 
 # 16. Defense Industry and Procurement
 
-Companies/manufacturers can expose products, inventory/production, and work orders. Procurement spends national/military funds and ultimately adds delivered materiel to the military-wide inventory.
+Companies/manufacturers can expose products, inventory/production, and
+work orders. Procurement spends national/military funds and ultimately
+adds delivered materiel to the military-wide inventory.
 
-MVP1 may model supplier production and FIFO work orders without requiring spatial commercial shipping. Physical supplier-to-front logistics are deferred.
+MVP1 may model supplier production and FIFO work orders without
+requiring spatial commercial shipping. Physical supplier-to-front
+logistics are deferred.
 
 # 17. Commanders and Decision Points
 
-Commanders are officers assigned to formations/operations. They execute normal local behavior within the constraints of Mission, Command, posture, and simulation state.
+Commanders are officers assigned to formations/operations. They execute
+normal local behavior within the constraints of Mission, Command,
+posture, and simulation state.
 
 A separate Emergency Order hierarchy is not required.
 
 The governing rule is:
 
-```text
+``` text
 Unexpected event
       ↓
 Can the current Command still execute coherently?
@@ -517,17 +661,21 @@ Can the current Command still execute coherently?
 
 Examples:
 
-- brief combat during OBSERVE does not automatically cancel OBSERVE if the formation remains capable of observing;
-- severe combat displaces a formation away from a SECURE target, making SECURE impossible and creating a Decision Point;
-- a commander may recommend a normal MissionDraft using the same Mission form available to the player.
+-   brief combat during OBSERVE does not automatically cancel OBSERVE if
+    the formation remains capable of observing;
+-   severe combat displaces a formation away from a SECURE target,
+    making SECURE impossible and creating a Decision Point;
+-   a commander may recommend a normal MissionDraft using the same
+    Mission form available to the player.
 
 # 18. Events, Reports, Timelines, and History
 
-Simulation systems emit structured events. Events are infrastructure, not merely UI text.
+Simulation systems emit structured events. Events are infrastructure,
+not merely UI text.
 
 Examples include:
 
-```text
+``` text
 FormationMoved
 FormationDetected
 IntelUpdated
@@ -543,45 +691,53 @@ DecisionPointCreated
 
 Events feed:
 
-- Mission Timeline;
-- Operation History;
-- reports/inbox;
-- strategic map;
-- Operational Information;
-- unit history;
-- soldier career history;
-- In Memoriam;
-- Decision Points;
-- simulation interruption/significance logic.
+-   Mission Timeline;
+-   Operation History;
+-   reports/inbox;
+-   strategic map;
+-   Operational Information;
+-   unit history;
+-   soldier career history;
+-   In Memoriam;
+-   Decision Points;
+-   simulation interruption/significance logic.
 
-The event log makes the 15-minute simulation useful without requiring the player to watch every tick. The game can advance through quiet intervals and stop with a compact account of meaningful changes.
+The event log makes the 15-minute simulation useful without requiring
+the player to watch every tick. The game can advance through quiet
+intervals and stop with a compact account of meaningful changes.
 
 # 19. Enemy Military Controller
 
-Enemy AI should use the same core application and simulation boundaries as the player where practical. It should not receive omniscient player-forbidden knowledge simply because it is AI.
+Enemy AI should use the same core application and simulation boundaries
+as the player where practical. It should not receive omniscient
+player-forbidden knowledge simply because it is AI.
 
-The controller evaluates its knowledge and issues normal Missions. Tactical squad-level Contact/Combat behavior remains shared simulation behavior.
+The controller evaluates its knowledge and issues normal Missions.
+Tactical squad-level Contact/Combat behavior remains shared simulation
+behavior.
 
 # 20. Interface Philosophy
 
 Primary MVP surfaces include:
 
-- strategic map;
-- Operations workspace;
-- Mission form and Command queue;
-- Inbox/reports;
-- formation/personnel details;
-- inventory/procurement;
-- Simulation Lab (development only);
-- history/In Memoriam.
+-   strategic map;
+-   Operations workspace;
+-   Mission form and Command queue;
+-   Inbox/reports;
+-   formation/personnel details;
+-   inventory/procurement;
+-   Simulation Lab (development only);
+-   history/In Memoriam.
 
-The interface should let the player drill from a high-level report into the formation, Mission, cell, soldier, inventory item, or event that produced it.
+The interface should let the player drill from a high-level report into
+the formation, Mission, cell, soldier, inventory item, or event that
+produced it.
 
 # 21. MVP1 Vertical Slice
 
 A minimal playable scenario should prove the following loop:
 
-```text
+``` text
 Create/load campaign
 ↓
 Persistent soldiers → squads → formations
@@ -617,82 +773,189 @@ Player responds to meaningful interruption/Decision Point
 
 Reference pressure-test map:
 
-```text
+``` text
 [C1 Base] — [C2 Forest] — [C3 Airfield]
 ```
 
 Example forces:
 
-- Blue Infantry Company: 10 squads;
-- Red Infantry Company: 6 squads;
-- optional Blue Recon Platoon.
+-   Blue Infantry Company: 10 squads;
+-   Red Infantry Company: 6 squads;
+-   optional Blue Recon Platoon.
 
 Example Blue Mission:
 
-```text
+``` text
 MOVE C2
 SECURE C2
 HOLD C2
 ```
 
-The scenario becomes richer by adding Recon against C3 and a later ATTACK Mission against the Airfield.
+The scenario becomes richer by adding Recon against C3 and a later
+ATTACK Mission against the Airfield.
 
-# 22. Defined vs. Tunable
+# 22. Defined vs. Tunable
 
 The following are intentionally **not blockers** for implementation:
 
-- encounter-count formula;
-- detection probability;
-- Engagement Viability weights/thresholds;
-- hit/casualty generation formula;
-- wound/kill distribution;
-- Combat Effectiveness formula;
-- detach/retreat thresholds;
-- control-pressure formula and dominance threshold;
-- Secure Approach modifiers;
-- terrain modifiers;
-- defensive preparation values;
-- ammunition consumption rates;
-- recovery-duration distributions;
-- activity/significance interruption thresholds.
+-   encounter-count formula;
+-   detection probability;
+-   Engagement Viability weights/thresholds;
+-   hit/casualty generation formula;
+-   wound/kill distribution;
+-   Combat Effectiveness formula;
+-   detach/retreat thresholds;
+-   control-pressure formula and dominance threshold;
+-   Secure Approach modifiers;
+-   terrain modifiers;
+-   defensive preparation values;
+-   ammunition consumption rates;
+-   recovery-duration distributions;
+-   activity/significance interruption thresholds.
 
-These should begin with simple deterministic/seeded formulas and be tuned through named scenarios and batch simulation.
+These should begin with simple deterministic/seeded formulas and be
+tuned through named scenarios and batch simulation.
 
 # 23. Explicitly Deferred
 
-The following are outside the MVP1 core vertical slice unless implementation demonstrates they are unexpectedly cheap and necessary:
+The following are outside the MVP1 core vertical slice unless
+implementation demonstrates they are unexpectedly cheap and necessary:
 
-- local depots and high-level-unit supply inventories;
-- truck/convoy movement and route interdiction;
-- detailed resupply pathfinding;
-- sub-cell tactical coordinates/front geometry;
-- multiple independently controllable targets per cell;
-- detailed CASEVAC/hospital system;
-- wound location/infection/prosthetics;
-- detailed stealth mechanics;
-- detailed air-sortie simulation;
-- formal Operation phases;
-- separate Emergency Order hierarchy;
-- natural-language commander planning;
-- hundreds of specialized Command types.
+-   local depots and high-level-unit supply inventories;
+-   truck/convoy movement and route interdiction;
+-   detailed resupply pathfinding;
+-   sub-cell tactical coordinates/front geometry;
+-   multiple independently controllable targets per cell;
+-   detailed CASEVAC/hospital system;
+-   wound location/infection/prosthetics;
+-   detailed stealth mechanics;
+-   detailed air-sortie simulation;
+-   formal Operation phases;
+-   separate Emergency Order hierarchy;
+-   natural-language commander planning;
+-   hundreds of specialized Command types.
 
 # 24. MVP1 Architecture Freeze Summary
 
 The following decisions are the baseline to build against:
 
-1. 15-minute simulation ticks; player advancement can span many ticks and interrupt early for meaningful events.
-2. One Operational Cell equals one meaningful terrain/infrastructure objective in MVP1.
-3. Directive → Operation → Mission → sequential Command queue.
-4. Commands are MOVE, OBSERVE, SECURE, HOLD.
-5. Contact Posture is AVOID / OPPORTUNISTIC / AGGRESSIVE and represents combat willingness, not protection.
-6. SECURE Approach is CAUTIOUS / BALANCED / FORCEFUL for now.
-7. Detection is shared and always capable of feeding Intel.
-8. Contact generates squad-level encounters, resolves detection, and creates Engagements.
-9. Combat resolves the squads Contact actually placed in the Engagement; there is no arbitrary formation participation percentage.
-10. Casualties/degradation produce outcomes rather than a winner roll producing casualties.
-11. Combat Effectiveness plus posture/self-preservation determines willingness to continue or detach.
-12. SECURE and HOLD both establish control; SECURE actively takes it, HOLD establishes/maintains it.
-13. Hidden control pressure remains world truth and is not directly exposed to the player.
+1.  15-minute simulation ticks; player advancement can span many ticks
+    and interrupt early for meaningful events.
+2.  One Operational Cell equals one meaningful terrain/infrastructure
+    objective in MVP1.
+3.  Directive → Operation → Mission → sequential Command queue.
+4.  Commands are MOVE, OBSERVE, SECURE, HOLD.
+5.  Contact Posture is AVOID / OPPORTUNISTIC / AGGRESSIVE and represents
+    combat willingness, not protection.
+6.  SECURE Approach is CAUTIOUS / BALANCED / FORCEFUL for now.
+7.  Detection is shared and always capable of feeding Intel.
+8.  Contact generates squad-level encounters, resolves detection, and
+    creates Engagements.
+9.  Combat resolves the squads Contact actually placed in the
+    Engagement; there is no arbitrary formation participation
+    percentage.
+10. Casualties/degradation produce outcomes rather than a winner roll
+    producing casualties.
+11. Combat Effectiveness plus posture/self-preservation determines
+    willingness to continue or detach.
+12. SECURE and HOLD both establish control; SECURE actively takes it,
+    HOLD establishes/maintains it.
+13. Hidden control pressure remains world truth and is not directly
+    exposed to the player.
 14. Military-wide persistent inventory is the MVP supply abstraction.
 15. Detailed logistics are deferred.
-16. Exact formulas are implementation/tuning work, primarily validated through scenario tests.
+16. Exact formulas are implementation/tuning work, primarily validated
+    through scenario tests.
+
+# 25. Stress-Test Decisions --- 2026-09-11
+
+This section is canonical where it conflicts with earlier wording.
+
+## 25.1 Time and Advance Time
+
+The 15-minute tick is internal resolution. The world runs 24 hours, with
+a configurable **16-hour operational window / 8-hour rest window** in
+MVP1. MOVE, OBSERVE, and SECURE progress only in the operational window
+and resume automatically next period. HOLD remains in place and
+maintains defensive/control presence overnight while active work is
+reduced/paused. Deliberate night offensive operations are deferred.
+
+Normal Events do not automatically stop time. **PAUSE** freezes time but
+stays on the Advance Time screen; **RESUME** continues; **STOP** freezes
+time and returns Home/HQ. Clicking a Timeline/Overview item stops time
+and navigates to the relevant screen. Only unresolved Decision Points or
+simulation failure force an automatic stop. At the requested horizon,
+show a compact review and short auto-continue countdown. Simulation
+speed and presentation speed are separate.
+
+## 25.2 Advance Time Information
+
+**Timeline = what changed. Overview = what is true now.**
+
+Timeline has a collapsible pinned **Ongoing** section for active
+multi-event Incidents and chronological Recent items. Overview has
+expandable Operations, Training, Personnel, Inventory/Procurement,
+Maintenance, and other implemented summaries. Titles lead; details
+appear underneath when useful.
+
+Raw Events remain granular. Related Events may be grouped into an
+**Incident** by explicit causal identity (Engagement, air strike,
+training class, shipment), never merely because timestamps are close.
+
+Example:
+
+``` text
+14:15–14:41  ENGAGEMENT — C3 Forest
+             9 friendly casualties
+             17 enemy casualties observed
+             4 enemy squads detached
+             Engagement ended
+```
+
+## 25.3 Detection and OBSERVE
+
+Detection identifies persistent enemy entities. Repeat sightings update
+the same entity. Detection may also identify observable activity: moving
+northbound/southbound/eastbound/westbound, attempting to SECURE,
+HOLDING, or OBSERVING. This does not reveal hidden Mission parameters.
+Identified squads may be associated with a parent formation without
+revealing its undiscovered total strength. Friendly discoveries become
+faction-wide knowledge immediately in MVP1.
+
+When a player-level formation executes OBSERVE, all subordinate squads
+abstractly conduct reconnaissance. **Effort** controls deliberate
+detection intensity, **Intel Threshold** controls completion, and
+**Contact Posture** controls willingness to fight. OBSERVE does not
+inherently make ordinary infantry stealthier or weaker.
+
+## 25.4 Contact, AVOID, Support, and Detachment
+
+Command activity may influence encounter generation, but **AVOID is
+never a casualty shield**. An AVOID force may refrain from seeking
+contact; an enemy that detects and chooses to prosecute it can still
+attack it, and it fights at real capability.
+
+An **available squad** is combat-capable and not currently in an
+Engagement. An engaged squad may request help when Command + posture +
+Engagement Viability justify it. An available squad must establish its
+own contact with the known enemy; it does not teleport into the existing
+Engagement. `B1↔R3` may therefore coexist with `B2↔R3`, sharing the same
+persistent R3 state/resources.
+
+Detachment is an abstract maneuverability contest using terrain,
+mobility, condition, initiative, pursuer intent, and seeded variance.
+Failed detachment returns to normal Combat resolution.
+
+## 25.5 Control Capture
+
+Control is **dominance-gated capture**. A side must exceed the opponent
+by the configured dominance threshold. Once eligible, capture fills over
+time; a larger effective dominance gap fills faster, up to a maximum.
+Even uncontested capture takes non-zero time.
+
+If an established controller falls below the dominance threshold,
+control is lost and the cell becomes **CONTESTED**. No side gains
+capture while neither side meets the threshold. **NEUTRAL** means no
+established controller/no active challenge to prior control. SECURE need
+not eliminate every concealed enemy; it must establish sufficient
+effective dominance. SECURE and HOLD use the same capture system.

@@ -1,32 +1,47 @@
-# MILITARY MANAGEMENT — MVP1 DEVELOPMENT BACKLOG
+# MILITARY MANAGEMENT --- MVP1 DEVELOPMENT BACKLOG
 
-**Baseline:** rebuilt 2026-09-08 against current GDD/SDD architecture.\
+**Baseline:** rebuilt 2026-09-11 against current GDD/SDD architecture
+and stress-test decisions.\
 **Primary workflow:** Epic → Story → Ticket.\
-**Simulation baseline:** 15-minute ticks with multi-tick `AdvanceTime`, squad-level Contact/Engagements, cell-level Control, and military-wide inventory.
+**Simulation baseline:** 15-minute ticks with multi-tick `AdvanceTime`,
+squad-level Contact/Engagements, cell-level Control, and military-wide
+inventory.
 
 ## Status Preservation Rule
 
-This backlog was rebuilt from the v0.4 backlog and reconciled against merged main (`837d9c7`) on 2026-09-08. ENV-03-T03 and ENV-03-T04 are Completed, as verified by merged PRs #13 and #14.
+The 2026-09-11 document revision was reconciled against merged main
+(`cc2fccb`). All 232 existing ticket statuses were preserved. The merged
+ENV-03-T06 repair was restored, and ENV-06-T03/ENV-06-T04 remain Completed.
+The 18 new stress-test refinement tickets retain Not yet started status.
 
-**Hard rule:** every pre-existing ticket retains its original Status. Tickets that were `Completed` or `In progress` also retain their original ticket content verbatim in EPIC-00. No completed/in-progress work is redefined by this rewrite.
+**Hard rule:** every pre-existing ticket retains its original Status.
+Tickets that were `Completed` or `In progress` also retain their
+original ticket content verbatim in EPIC-00. No completed/in-progress
+work is redefined by this rewrite.
 
-All gameplay/domain tickets were `Not yet started` in the canonical source and may therefore be rewritten around the new architecture while retaining their IDs and statuses.
+All gameplay/domain tickets were `Not yet started` in the canonical
+source and may therefore be rewritten around the new architecture while
+retaining their IDs and statuses.
 
 ## Backlog Operating Rules
 
-- Ticket IDs remain stable references.
-- `Completed` and `In progress` tickets are immutable unless the user explicitly changes this rule.
-- Exact simulation formulas are not architecture blockers; create scenario tests and tune them.
-- Every persistent schema change requires a migration and migration test.
-- Every simulation-visible bug should become a regression test or named Scenario Library fixture where practical.
-- All randomness must be explicit and deterministic under seed.
-- A feature is complete only when its required automated tests and scenario visibility exist.
+-   Ticket IDs remain stable references.
+-   `Completed` and `In progress` tickets are immutable unless the user
+    explicitly changes this rule.
+-   Exact simulation formulas are not architecture blockers; create
+    scenario tests and tune them.
+-   Every persistent schema change requires a migration and migration
+    test.
+-   Every simulation-visible bug should become a regression test or
+    named Scenario Library fixture where practical.
+-   All randomness must be explicit and deterministic under seed.
+-   A feature is complete only when its required automated tests and
+    scenario visibility exist.
 
 ## Recommended Kanban Columns
 
 `Backlog → Ready → In Progress → Code Review → QA / Scenario Verification → Done`
 
----
 # EPIC-00 --- Development Environment & Engineering Foundation
 
 Create a deterministic, testable, offline desktop development
@@ -141,13 +156,20 @@ the beginning so no feature requires tedious manual setup.
 | ENV-06-T03 | Completed | Frontend | Create Simulation Lab shell | Build dev-only page with Load, Reset, Advance 1/N Days, seed override and invariant controls. | Controls invoke application layer without direct DB mutation. | ENV-02-T08, ENV-06-T01 | Simulation Lab E2E | P0 | SDD §21, §25 |
 | ENV-06-T04 | Completed | QA | Create baseline EmptyWorld scenario | First minimal valid scenario for environment/regression checks. | Loads via UI/programmatically; invariants pass; same seed yields same state. | ENV-06-T02 | Scenario regression | P0 | SDD §21 |
 
+## DOCS-01 --- Build document maintenance
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DOCS-01-T01 | Completed | Documentation | Reconcile the revised build documents | Adopt the new GDD/SDD and detailed backlog; restore Markdown tables and merged ticket history. | Existing statuses and protected ticket content match merged main; new tickets and design detail are retained; table columns and dependency IDs validate. | ENV-06-T04 | Document structure and status audit | P0 | GDD §25; SDD §31 |
+
 ------------------------------------------------------------------------
 
-# EPIC-01 — Campaign, World & Time Foundation
+# EPIC-01 --- Campaign, World & Time Foundation
 
-Implement persistent campaign identity, the MVP geography hierarchy, and the 15-minute continuous simulation clock.
+Implement persistent campaign identity, the MVP geography hierarchy, and
+the 15-minute continuous simulation clock.
 
-## WORLD-01 — Campaign lifecycle
+## WORLD-01 --- Campaign lifecycle
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -156,7 +178,7 @@ Implement persistent campaign identity, the MVP geography hierarchy, and the 15-
 | WORLD-01-T03 | Not yet started | Backend | Implement campaign load/save metadata | List/load campaign metadata and validate schema/simulation versions. | Valid saves load; unsupported saves report actionable errors. | WORLD-01-T01 | Integration tests | P0 | SDD §21 |
 | WORLD-01-T04 | Not yet started | Frontend | Build campaign start/load shell | Provide minimal New Campaign / Load Campaign UI. | E2E can create, close/reopen, and load a campaign. | WORLD-01-T02, WORLD-01-T03 | E2E | P1 | GDD §21 |
 
-## WORLD-02 — World geography
+## WORLD-02 --- World geography
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -166,7 +188,7 @@ Implement persistent campaign identity, the MVP geography hierarchy, and the 15-
 | WORLD-02-T04 | Not yet started | Backend | Implement geography connection model | Represent allowed cell/sector adjacency for movement. | Invalid edges are rejected; deterministic traversal query works. | WORLD-02-T02, WORLD-02-T03 | Invariant + query tests | P0 | SDD §6 |
 | WORLD-02-T05 | Not yet started | QA | Create BorderCrisis geography scenario | Build a compact two-country map with terrain/infrastructure cells suitable for movement/contact/control tests. | Scenario passes invariants and is reusable by later stories. | WORLD-02-T04 | Scenario regression | P1 | GDD §21 |
 
-## WORLD-03 — Simulation time
+## WORLD-03 --- Simulation time
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -247,11 +269,12 @@ vacancies without destroying cohesion/history.
 | TRAIN-02-T02 | Not yet started | Backend | Implement replacement assignment policy | Prioritize understrength formations using operational priority, compatibility and geography without auto-rebalancing everything. | Policy produces explainable deterministic choices for fixed state/seed. | TRAIN-02-T01 | Unit + scenario | P2 | GDD replacement philosophy |
 | TRAIN-02-T03 | Not yet started | Backend | Implement consolidation command | Allow authorized understrength formation consolidation while retaining historical formation records. | Transferred personnel/equipment remain accounted for; dissolved formation becomes inactive, not deleted. | TRAIN-02-T01 | Integration + invariant | P2 | GDD consolidation |
 
-# EPIC-04 — Equipment, Military-Wide Inventory & Resource Accounting
+# EPIC-04 --- Equipment, Military-Wide Inventory & Resource Accounting
 
-MVP1 deliberately uses one military-wide persistent inventory. Spatial/local supply movement is deferred.
+MVP1 deliberately uses one military-wide persistent inventory.
+Spatial/local supply movement is deferred.
 
-## INV-01 — Item catalog and military inventory
+## INV-01 --- Item catalog and military inventory
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -261,7 +284,7 @@ MVP1 deliberately uses one military-wide persistent inventory. Spatial/local sup
 | INV-01-T04 | Not yet started | Backend | Implement inventory mutation primitives | Add transactional purchase/add, assign/reserve, consume/loss and return primitives without spatial shipping. | Every mutation has explicit source/reason and cannot produce negative quantity. | INV-01-T03 | Unit + SQLite integration | P0 | SDD §16 |
 | INV-01-T05 | Not yet started | QA | Implement material conservation checker | Verify items only appear/disappear through explicit production/purchase/consumption/loss mutations. | Intentional duplication/loss fixture fails with precise invariant. | INV-01-T04, ENV-04-T06 | Invariant/property tests | P0 | SDD §16, §26 |
 
-## INV-02 — Equipment assignment and readiness
+## INV-02 --- Equipment assignment and readiness
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -269,7 +292,7 @@ MVP1 deliberately uses one military-wide persistent inventory. Spatial/local sup
 | INV-02-T02 | Not yet started | Backend | Create ammo/resource readiness derived summaries | Derive whether modeled formations have usable assigned equipment and required military-wide consumables for current actions. | Readiness summary updates after assignment/consumption without local depot logic. | INV-02-T01 | Unit tests | P1 | GDD §15 |
 | INV-02-T03 | Not yet started | Frontend | Render military inventory and formation equipment/readiness | Show military-wide stock plus assigned formation equipment/readiness. | Player can inspect stock, assignment and consumption-relevant state. | INV-02-T01, INV-02-T02 | Component + E2E | P1 | GDD §15; SDD §24 |
 
-# EPIC-05 — Defense Industry, Procurement & Inventory Delivery
+# EPIC-05 --- Defense Industry, Procurement & Inventory Delivery
 
 Implement persistent region-based suppliers, product lines, funds,
 immediate fulfillment, FIFO Work Orders, partial shipment, production,
@@ -348,11 +371,13 @@ to arrive at a safe facility.
 | PROC-06-T04 | Not yet started | Backend | Handle supplier availability state | Define MVP behavior when HQ becomes contested/unsafe: block new dispatch and expose status; preserve in-progress shipment policy explicitly. | Scenario behavior is deterministic and documented; no silent disappearance. | PROC-06-T02, WORLD-02-T02 | Scenario + unit | P1 | SDD TBD HQ contested |
 | PROC-06-T05 | Not yet started | QA | Create SupplierHQContested scenario | Fixture validates blocked/new shipment behavior when HQ safety changes. | Scenario exposes expected catalog/order/shipment state and passes invariants. | PROC-06-T04 | Scenario regression | P1 | SDD §21 |
 
-# EPIC-06 — MVP Resource Consumption & Deferred Local Logistics
+# EPIC-06 --- MVP Resource Consumption & Deferred Local Logistics
 
-Local depots, routes, trucks and physical resupply are explicitly deferred. Existing logistics ticket IDs are retained for continuity; only military-wide resource consumption is in the MVP core.
+Local depots, routes, trucks and physical resupply are explicitly
+deferred. Existing logistics ticket IDs are retained for continuity;
+only military-wide resource consumption is in the MVP core.
 
-## LOG-01 — Deferred military transfer network
+## LOG-01 --- Deferred military transfer network
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -361,7 +386,7 @@ Local depots, routes, trucks and physical resupply are explicitly deferred. Exis
 | LOG-01-T03 | Not yet started | Design | Defer military shipment time progression | Future local logistics may advance through the same 15-minute tick system. | No implementation required for MVP1 exit. | LOG-01-T02 | Architecture review | P3 | SDD §29 |
 | LOG-01-T04 | Not yet started | Frontend | Defer Logistics shipment view | Do not build shipment UI until local logistics exists. | MVP navigation contains no broken dependency on this view. | LOG-01-T02 | Navigation smoke | P3 | SDD §29 |
 
-## LOG-02 — Deferred local resupply
+## LOG-02 --- Deferred local resupply
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -370,7 +395,7 @@ Local depots, routes, trucks and physical resupply are explicitly deferred. Exis
 | LOG-02-T03 | Not yet started | Design | Defer resupply execution/shipments | Retain future insertion point after local logistics is designed. | MVP1 remains coherent without physical resupply execution. | LOG-02-T02 | Architecture review | P3 | SDD §29 |
 | LOG-02-T04 | Not yet started | QA | Reserve AmmoShortage scenario for future local logistics | Keep scenario ID available for later logistics work; MVP combat resource depletion is covered elsewhere. | Not required by MVP1 vertical-slice exit. | LOG-02-T03 | Scenario placeholder | P3 | SDD §29 |
 
-## LOG-03 — Consumable use and deferred isolation
+## LOG-03 --- Consumable use and deferred isolation
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -378,7 +403,7 @@ Local depots, routes, trucks and physical resupply are explicitly deferred. Exis
 | LOG-03-T02 | Not yet started | Design | Defer route-loss shortage behavior | Route isolation/encirclement supply effects require future local logistics and are not MVP1 blockers. | No MVP1 rule depends on route-loss supply state. | LOG-01-T01 | Design review | P3 | GDD §23 |
 | LOG-03-T03 | Not yet started | QA | Reserve EncircledBattalion logistics scenario | Keep fixture ID for future local-supply expansion. | Not required by MVP1 exit. | LOG-03-T02 | Scenario placeholder | P3 | GDD §23 |
 
-## LOG-04 — Mission-critical resource consequences
+## LOG-04 --- Mission-critical resource consequences
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -416,11 +441,12 @@ objective rather than tactical micromanagement.
 | GOV-02-T04 | Not yet started | Backend | Evaluate Directive completion in AdvanceTime | Re-evaluate after control/world consequences and mark completed only when objective predicate is true. | Completion occurs in documented phase and emits event/report. | GOV-02-T02, WORLD-03-T02 | Simulation test | P0 | SDD §13 |
 | GOV-02-T05 | Not yet started | Frontend | Build Directive summary UI | Show active objective, reason, urgency and measurable completion criteria. | Player can inspect objective from Inbox/Operations shell. | GOV-02-T03 | E2E | P1 | GDD player role |
 
-# EPIC-08 — Operations, Missions, Commands & Routes
+# EPIC-08 --- Operations, Missions, Commands & Routes
 
-Replace the legacy operational Order/phase model with Operation → Mission → sequential Command queues.
+Replace the legacy operational Order/phase model with Operation →
+Mission → sequential Command queues.
 
-## OPS-01 — Mission domain
+## OPS-01 --- Mission domain
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -429,7 +455,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | OPS-01-T03 | Not yet started | Backend | Implement Mission application commands | Create/activate/cancel Mission through application layer and persist generated command queue. | UI/AI can issue Missions without direct repository mutation. | OPS-01-T02 | Command integration | P0 | SDD §20 |
 | OPS-01-T04 | Not yet started | QA | Add Mission/Command invariants | Enforce one stable sequential queue, valid posture/control parameters and formation ownership. | Invalid fixtures fail with precise invariant messages. | OPS-01-T01, ENV-04-T06 | Invariant/property tests | P0 | SDD §26 |
 
-## OPS-02 — Route planning
+## OPS-02 --- Route planning
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -438,7 +464,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | OPS-02-T03 | Not yet started | Backend | Allow player route override | Validate and persist player-edited MOVE route. | Valid override executes; invalid route is rejected before activation. | OPS-02-T01 | Command tests | P1 | GDD §7.2 |
 | OPS-02-T04 | Not yet started | Frontend | Build route preview/editor | Show proposed MOVE route and permit valid override. | Player can inspect/edit route from Mission form. | OPS-02-T02, OPS-02-T03 | Component + E2E | P1 | SDD §24 |
 
-## OPS-03 — Operation workspace
+## OPS-03 --- Operation workspace
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -448,7 +474,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | OPS-03-T04 | Not yet started | Frontend | Build Operation workspace | Display objective, forces/support, operational information, Missions, timeline/reports and unresolved Decision Points. | Player can navigate from operation to Mission/formation/cell/report. | OPS-03-T01, KNOW-01-T01, HIST-03-T01 | Component + E2E | P1 | GDD §6, §20 |
 | OPS-03-T05 | Not yet started | QA | Create Operation revision scenario | Prove player can issue additional Missions after new reports without rebuilding an up-front phase plan. | Operation history retains old Missions and new Mission executes normally. | OPS-03-T03 | Scenario regression | P1 | GDD §6 |
 
-## OPS-04 — Command vocabulary and execution
+## OPS-04 --- Command vocabulary and execution
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -459,15 +485,15 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | OPS-04-T05 | Not yet started | Backend | Implement SECURE Approach parameter | Add CAUTIOUS/BALANCED/FORCEFUL as configurable SECURE execution intent. | SECURE requires valid approach; modifiers are centralized/tunable. | OPS-04-T01 | Unit tests | P1 | GDD §7.4; SDD §8.5 |
 | OPS-04-T06 | Not yet started | QA | Create concurrent Mission/Command scenario | Run two formations with different sequential Mission queues over same elapsed time. | Queues remain independent; tick ordering is deterministic. | OPS-04-T02, ENV-06-T02 | Scenario regression | P0 | GDD §7.1 |
 
-## OPS-05 — Projects
+## OPS-05 --- Projects
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | OPS-05-T01 | Not yet started | Backend | Preserve Project domain outside operational command core | Keep long-running non-Mission work as a separate extensibility concept; no dependency on it for vertical slice. | Core Operation/Mission loop works without Project implementation. | OPS-03-T01 | Architecture test | P3 | GDD §23 |
 
-# EPIC-09 — Commander Authority, Reports & Decision Points
+# EPIC-09 --- Commander Authority, Reports & Decision Points
 
-## CMD-01 — Operation commander
+## CMD-01 --- Operation commander
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -475,7 +501,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | CMD-01-T02 | Not yet started | Backend | Create commander assessment/recommendation service | Produce bounded recommendations from current player-available operational information, not omniscient truth. | Recommendation is deterministic/explainable and never mutates state by itself. | CMD-01-T01, KNOW-01-T01 | Unit + scenario | P2 | GDD §17 |
 | CMD-01-T03 | Not yet started | Backend | Create MissionDraft recommendation record | Represent commander request/recommendation using same fields as player Mission form. | Draft can be opened/edited/accepted without a separate order system. | CMD-01-T02, OPS-01-T03 | Unit tests | P2 | GDD §17 |
 
-## CMD-02 — Decision Points and interruption
+## CMD-02 --- Decision Points and interruption
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -483,7 +509,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | CMD-02-T02 | Not yet started | Backend | Interrupt AdvanceTime for unresolved Decision Point | Wire Decision Point creation to hard simulation interruption after current tick commits. | AdvanceTime stops cleanly and returns reason/context. | CMD-02-T01, WORLD-03-T02 | Integration + scenario | P0 | SDD §7.4, §19 |
 | CMD-02-T03 | Not yet started | QA | Create CommandUnableToContinue scenario | Displace/degrade a formation so its current SECURE cannot continue and prove Decision Point interruption. | Scenario produces one reproducible Decision Point and no emergency-order insertion. | CMD-02-T02 | Scenario regression | P0 | GDD §17 |
 
-## CMD-03 — Commander reports
+## CMD-03 --- Commander reports
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -491,18 +517,18 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | CMD-03-T02 | Not yet started | Backend | Implement event-to-report generator | Aggregate meaningful events over elapsed ticks into concise report entries. | Quiet ticks do not spam; significant action remains inspectable in timeline. | CMD-03-T01 | Unit + scenario | P1 | GDD §4, §18 |
 | CMD-03-T03 | Not yet started | Frontend | Build Inbox list/detail | Render reports and Decision Points with links to relevant operation/mission/formation/cell. | Player can navigate from interruption to underlying state. | CMD-03-T02, OPS-03-T04 | Component + E2E | P1 | GDD §20 |
 
-# EPIC-10 — Operational Grid, Movement, Detection, Contact & Ground Combat
+# EPIC-10 --- Operational Grid, Movement, Detection, Contact & Ground Combat
 
-## GRID-01 — Operational grid domain
+## GRID-01 --- Operational grid domain
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | GRID-01-T01 | Not yet started | Backend | Create OperationalCell model/repository | Persist one authoritative cell per meaningful terrain/infrastructure objective. | Cells round-trip with classification/feature metadata and no required sub-targets. | WORLD-02-T03 | Unit + integration | P0 | GDD §5; SDD §6 |
-| GRID-01-T02 | Not yet started | QA | Create handcrafted reference grid | Build compact Base–Forest–Airfield style grid for movement/contact/control. | Fixture is deterministic and reused by combat vertical-slice tests. | GRID-01-T01, WORLD-02-T04 | Scenario regression | P0 | GDD §21 |
+| GRID-01-T02 | Not yet started | QA | Create handcrafted reference grid | Build compact Base--Forest--Airfield style grid for movement/contact/control. | Fixture is deterministic and reused by combat vertical-slice tests. | GRID-01-T01, WORLD-02-T04 | Scenario regression | P0 | GDD §21 |
 | GRID-01-T03 | Not yet started | Backend | Persist formation cell location | Store authoritative stationary cell plus optional movement-leg progress. | Save/load preserves location/progress without sub-cell coordinates. | GRID-01-T01, PERS-02-T01 | Integration + invariant | P0 | SDD §6 |
 | GRID-01-T04 | Not yet started | Backend | Add grid topology/movement-cost service | Query adjacency/routes and terrain movement cost deterministically. | Invalid move edges rejected; route cost is reproducible. | GRID-01-T01 | Unit tests | P0 | SDD §6, §10 |
 
-## COMBAT-01 — Movement and presence
+## COMBAT-01 --- Movement and presence
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -510,7 +536,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | COMBAT-01-T02 | Not yet started | Backend | Track cell presence for eligible squads/formations | Expose which capable formations/squads are relevant to each cell for detection/contact/control. | Queries reflect moves/displacement without implying control. | GRID-01-T03 | Integration + invariant | P0 | SDD §12, §15 |
 | COMBAT-01-T03 | Not yet started | QA | Prove contact does not automatically cancel MOVE | A moving formation can encounter combat and continue MOVE if still capable; impossible movement can create Decision Point. | Scenario covers both continue and unable-to-continue paths. | COMBAT-01-T01, CMD-02-T01 | Scenario regression | P1 | GDD §7.2, §17 |
 
-## COMBAT-02 — Shared detection and observation
+## COMBAT-02 --- Shared detection and observation
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -518,7 +544,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | COMBAT-02-T02 | Not yet started | Backend | Implement OBSERVE tick effect and Intel Threshold | Use repeated shared detection/discovery to progress hidden Intel Value threshold. | OBSERVE can complete without exposing hidden total/value to player. | COMBAT-02-T01, KNOW-01-T01, OPS-04-T01 | Unit + scenario | P0 | GDD §7.3; SDD §11.4 |
 | COMBAT-02-T03 | Not yet started | QA | Add hidden-position and incidental-detection scenarios | Prove OBSERVE and non-OBSERVE detection both update Intel while one-sided detection remains one-sided. | No hidden world truth leaks to undetecting side. | COMBAT-02-T02 | Scenario + leakage tests | P0 | GDD §9 |
 
-## COMBAT-03 — Squad Contact and engagement decisions
+## COMBAT-03 --- Squad Contact and engagement decisions
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -527,7 +553,7 @@ Replace the legacy operational Order/phase model with Operation → Mission → 
 | COMBAT-03-T03 | Not yet started | Backend | Resolve encounter detection and Engagement Viability | For each candidate, resolve one-/two-sided detection, update Intel, and calculate acting side viability from its knowledge. | Tiny force can refuse obvious suicide; bad intel can produce bad decision. | COMBAT-03-T02, COMBAT-02-T01, KNOW-01-T01 | Unit + scenarios | P0 | GDD §10.1; SDD §12.2 |
 | COMBAT-03-T04 | Not yet started | QA | Add contact posture behavior scenarios | Cover both avoid, both fight, one seeks/one detaches, and one-sided detection/initiative. | Behavior matches AVOID/OPPORTUNISTIC/AGGRESSIVE semantics without casualty shielding. | COMBAT-03-T03, OPS-04-T04 | Scenario regression | P0 | GDD §8, §10 |
 
-## COMBAT-04 — Squad Engagement combat resolution
+## COMBAT-04 --- Squad Engagement combat resolution
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -577,9 +603,9 @@ statistically rather than by anecdote.
 | COMBAT-06-T02 | Not yet started | QA | Assert intensity missioning | Compare equivalent adjacent vs same-cell cases statistically. | Same-cell engagement is materially more intense on configured participation/effect metrics. | COMBAT-06-T01 | Statistical regression | P0 | GDD Proximity |
 | COMBAT-06-T03 | Not yet started | Frontend | Expose proximity combat scenarios in Simulation Lab | Load/run/reset/batch adjacent and same-cell reference scenarios. | Developer can inspect and compare without manual setup. | COMBAT-06-T01, ENV-06 | Simulation Lab E2E | P1 | SDD Simulation Lab |
 
-# EPIC-11 — Territorial Control, Knowledge & Strategic Map
+# EPIC-11 --- Territorial Control, Knowledge & Strategic Map
 
-## CTRL-01 — Cell control
+## CTRL-01 --- Cell control
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -587,7 +613,7 @@ statistically rather than by anecdote.
 | CTRL-01-T02 | Not yet started | Backend | Implement sector/region control summaries | Aggregate authoritative cell control into higher-level summaries without making them primary combat state. | Summary is deterministic and updates after cell changes. | CTRL-01-T01 | Unit tests | P1 | GDD §5 |
 | CTRL-01-T03 | Not yet started | Backend | Integrate control recompute into simulation tick | Recompute affected cells after command/combat/displacement state changes each tick. | Control change emits structured event and does not leak hidden pressure values. | CTRL-01-T01, WORLD-03-T02 | Scenario + event tests | P0 | SDD §15, §23 |
 
-## KNOW-01 — Player knowledge
+## KNOW-01 --- Player knowledge
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -595,7 +621,7 @@ statistically rather than by anecdote.
 | KNOW-01-T02 | Not yet started | Backend | Implement PerfectKnowledgeAdapter for developer scenarios only | Provide opt-in dev/test adapter while production read models require knowledge. | Adapter is impossible to enable accidentally in normal player flow. | KNOW-01-T01 | Unit tests | P2 | SDD §25 |
 | KNOW-01-T03 | Not yet started | QA | Create truth-vs-knowledge leakage rules | Assert hostile world truth never enters player-facing read models without valid knowledge source. | Intentional leak fixture fails. | KNOW-01-T01, ENV-04-T06 | Invariant + integration | P0 | SDD §6, §26 |
 
-## MAP-01 — Strategic map
+## MAP-01 --- Strategic map
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -603,9 +629,9 @@ statistically rather than by anecdote.
 | MAP-01-T02 | Not yet started | Frontend | Build simple SVG/HTML strategic map | Render cells/connections, known control, formations/known contacts and selection. | Player can navigate map to operation/mission/formation/cell. | MAP-01-T01 | Component + E2E | P1 | GDD §20 |
 | MAP-01-T03 | Not yet started | Frontend | Add uncertainty/staleness presentation | Show confidence/last-observed states without revealing hidden percentages or totals. | Stale/estimated control/contact is visually distinguishable from current friendly truth. | MAP-01-T02 | Component + E2E | P1 | GDD §9, §13 |
 
-# EPIC-12 — Events, Timelines, Careers & In Memoriam
+# EPIC-12 --- Events, Timelines, Careers & In Memoriam
 
-## HIST-01 — Event system
+## HIST-01 --- Event system
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -613,7 +639,7 @@ statistically rather than by anecdote.
 | HIST-01-T02 | Not yet started | Backend | Create event append service | Append immutable/material events transactionally from simulation systems. | Events share consistent metadata and cannot be partially written with state mutation. | HIST-01-T01, ENV-03-T04 | Integration tests | P0 | SDD §18 |
 | HIST-01-T03 | Not yet started | Backend | Create entity/time/type history queries | Query events for Mission, Operation, formation, person, cell and elapsed time window. | Timeline queries return ordered relevant events efficiently. | HIST-01-T02 | Repository tests | P1 | GDD §18 |
 
-## HIST-02 — Personnel history and casualties
+## HIST-02 --- Personnel history and casualties
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -622,7 +648,7 @@ statistically rather than by anecdote.
 | HIST-02-T03 | Not yet started | Frontend | Build In Memoriam/archive view | List killed personnel and drill into career history. | Death archive is derived from persistent person/events. | HIST-02-T02 | Component + E2E | P2 | GDD §18 |
 | HIST-02-T04 | Not yet started | QA | Create HeavyCasualtiesRecovery scenario | Generate wounds/deaths, advance recovery, return survivors to personnel pool or discharge. | Same seed reproduces outcomes and career history. | COMBAT-04-T03, TRAIN-02-T01 | Scenario regression | P1 | GDD §12 |
 
-## HIST-03 — Mission and Operation history
+## HIST-03 --- Mission and Operation history
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -658,9 +684,9 @@ situation.
 | AI-02-T04 | Not yet started | Frontend | Expose AI score trace in Simulation Lab | Show candidate actions, scores, rejected actions and issued commands. | Developer can explain why enemy chose an action on a given day/seed. | AI-02-T03, ENV-06-T03 | Simulation Lab E2E | P2 | SDD §25 |
 | AI-02-T05 | Not yet started | QA | Create plan-disruption enemy scenario | Enemy reinforcement/counterattack can stall or invalidate a player plan. | Scenario produces materially different next decision without AI cheating. | AI-02-T03, OPS-03-T05, COMBAT-04-T04 | Scenario regression | P0 | MVP proof loop |
 
-# EPIC-14 — Integrated Time Simulation, Reporting & Vertical Slice
+# EPIC-14 --- Integrated Time Simulation, Reporting & Vertical Slice
 
-## DAY-01 — Full simulation tick pipeline
+## DAY-01 --- Full simulation tick pipeline
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -669,18 +695,18 @@ situation.
 | DAY-01-T03 | Not yet started | QA | Run global invariants at committed tick boundary | Execute critical invariants before committing invalid simulation state. | Intentional invalid state prevents commit with precise diagnostics. | DAY-01-T01, ENV-04-T06 | Integration/invariant | P0 | SDD §21, §26 |
 | DAY-01-T04 | Not yet started | DevEx | Add per-phase/tick performance timings | Measure tick phases and total multi-tick AdvanceTime duration. | Simulation Lab/perf output identifies expensive phases without changing deterministic state. | DAY-01-T01 | Performance smoke | P2 | SDD §22 |
 
-## DAY-02 — Player interruption/revision workflow
+## DAY-02 --- Player interruption/revision workflow
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | DAY-02-T01 | Not yet started | Frontend | Connect Inbox/interrupt → Map/Operation/Mission navigation | Allow player to jump from report/Decision Point to relevant operational state. | Interruption context is actionable in one navigation flow. | CMD-03-T03, MAP-01-T02, OPS-03-T04 | E2E | P1 | GDD §20 |
 | DAY-02-T02 | Not yet started | Frontend | Connect Mission revision controls after reports | Create/adjust subsequent Missions from current Operation after new information without mutating historical Missions. | Player can react to report and resume AdvanceTime. | DAY-02-T01, OPS-01-T03 | E2E | P1 | GDD §6, §17 |
 
-## SLICE-01 — MVP vertical slice
+## SLICE-01 --- MVP vertical slice
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SLICE-01-T01 | Not yet started | QA | Author Base–Forest–Airfield vertical slice fixture | Build Blue/Red formations, military inventory, operation, connected cells and hidden enemy state. | Fixture loads in Simulation Lab and exercises current architecture. | GRID-01-T02, PERS-02-T06, INV-01-T03, OPS-03-T01 | Scenario regression | P0 | GDD §21 |
+| SLICE-01-T01 | Not yet started | QA | Author Base--Forest--Airfield vertical slice fixture | Build Blue/Red formations, military inventory, operation, connected cells and hidden enemy state. | Fixture loads in Simulation Lab and exercises current architecture. | GRID-01-T02, PERS-02-T06, INV-01-T03, OPS-03-T01 | Scenario regression | P0 | GDD §21 |
 | SLICE-01-T02 | Not yet started | QA | Automate vertical-slice golden path | Execute MOVE → SECURE → HOLD plus Recon/Intel/Contact/Combat/Control over multi-tick time advancement. | Golden path reaches coherent state with timeline and no knowledge leak/invariant failure. | SLICE-01-T01, DAY-01-T01, HIST-03-T01 | Scenario + E2E | P0 | GDD §21 |
 | SLICE-01-T03 | Not yet started | QA | Add vertical-slice failure/stress paths | Cover bad intel, one-sided detection, failed detachment, casualties, depletion and Decision Point interruption. | Each failure path is deterministic and regression-protected. | SLICE-01-T02 | Scenario batch | P0 | GDD §21-22 |
 | SLICE-01-T04 | Not yet started | QA | Define MVP1 core exit checklist | Define objective criteria for first playable operational simulation before deeper logistics/air/medical systems. | Checklist requires coherent loop, persistence, scenarios, UI drill-down and deterministic tests. | SLICE-01-T02 | Review + CI evidence | P0 | GDD §24 |
@@ -725,44 +751,84 @@ offline desktop application.
 
 ------------------------------------------------------------------------
 
----
+------------------------------------------------------------------------
 
 ## Current Architecture Checkpoints
 
 The backlog now assumes the following implementation baseline:
 
-- 15-minute simulation tick; multi-tick AdvanceTime with early interruption.
-- One Operational Cell = one meaningful terrain/infrastructure objective in MVP1.
-- Directive → Operation → Mission → sequential Command queue.
-- MOVE / OBSERVE / SECURE / HOLD only for the core command vocabulary.
-- SECURE Approach: CAUTIOUS / BALANCED / FORCEFUL.
-- Contact Posture: AVOID / OPPORTUNISTIC / AGGRESSIVE.
-- Shared detection feeds Intel from OBSERVE and incidental/contact sources.
-- Contact generates squad-level encounter candidates and decides which become Engagements.
-- Combat receives those actual squads; no posture-based formation participation percentage.
-- Casualties/wounds degrade persistent Combat Effectiveness; posture/self-preservation drives continue/detach behavior.
-- SECURE and HOLD establish control through hidden world-truth control pressure.
-- Military-wide inventory is the MVP supply abstraction; local logistics is deferred.
-- Exact formulas/thresholds are tuned through Scenario Library and batch simulation rather than treated as architecture blockers.
+-   15-minute simulation tick; multi-tick AdvanceTime with early
+    interruption.
+-   One Operational Cell = one meaningful terrain/infrastructure
+    objective in MVP1.
+-   Directive → Operation → Mission → sequential Command queue.
+-   MOVE / OBSERVE / SECURE / HOLD only for the core command vocabulary.
+-   SECURE Approach: CAUTIOUS / BALANCED / FORCEFUL.
+-   Contact Posture: AVOID / OPPORTUNISTIC / AGGRESSIVE.
+-   Shared detection feeds Intel from OBSERVE and incidental/contact
+    sources.
+-   Contact generates squad-level encounter candidates and decides which
+    become Engagements.
+-   Combat receives those actual squads; no posture-based formation
+    participation percentage.
+-   Casualties/wounds degrade persistent Combat Effectiveness;
+    posture/self-preservation drives continue/detach behavior.
+-   SECURE and HOLD establish control through hidden world-truth control
+    pressure.
+-   Military-wide inventory is the MVP supply abstraction; local
+    logistics is deferred.
+-   Exact formulas/thresholds are tuned through Scenario Library and
+    batch simulation rather than treated as architecture blockers.
 
 ## First Playable Coding Sequence
 
-1. Finish the currently active foundation tickets without changing their content/status.
-2. Complete SQLite test harness, deterministic RNG, invariants and Scenario Library bootstrap.
-3. Campaign + 15-minute clock + AdvanceTime.
-4. OperationalCell graph + formation location.
-5. Person/squad/formation persistence.
-6. Military-wide inventory + equipment assignment.
-7. Operation + Mission + Command queue.
-8. MOVE.
-9. Shared detection + Intel.
+1.  Finish the currently active foundation tickets without changing
+    their content/status.
+2.  Complete SQLite test harness, deterministic RNG, invariants and
+    Scenario Library bootstrap.
+3.  Campaign + 15-minute clock + AdvanceTime.
+4.  OperationalCell graph + formation location.
+5.  Person/squad/formation persistence.
+6.  Military-wide inventory + equipment assignment.
+7.  Operation + Mission + Command queue.
+8.  MOVE.
+9.  Shared detection + Intel.
 10. Contact encounter generation + posture/viability decisions.
 11. Combat + wounds/deaths + Combat Effectiveness + detachment.
 12. SECURE/HOLD + Control.
 13. Events/timeline/reports + Decision Point interruption.
 14. Strategic Map / Operation / Mission UI.
-15. Base–Forest–Airfield vertical slice and batch tuning.
+15. Base--Forest--Airfield vertical slice and batch tuning.
 
 ## Definition of Done
 
-A simulation ticket is Done only when its acceptance criteria pass, persistence/migration work is complete where relevant, deterministic automated tests exist, and at least one named scenario/regression fixture exposes the player-visible behavior where practical.
+A simulation ticket is Done only when its acceptance criteria pass,
+persistence/migration work is complete where relevant, deterministic
+automated tests exist, and at least one named scenario/regression
+fixture exposes the player-visible behavior where practical.
+
+# EPIC-16 --- Stress-Test Refinements
+
+These tickets are new. Existing ticket rows and **all existing Status
+values above remain unchanged**.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TIME-01-T01 | Not yet started | Backend | Implement `OperationalSchedulePolicy` | Configurable 16h operational/8h rest policy. Key variables: `SIMULATION_TICK_MINUTES=15`, `operationalStartMinute`, `operationalDurationMinutes=960`, `restDurationMinutes=480`. MOVE/OBSERVE/SECURE use `canProgress`; HOLD preserves position/control overnight. | Boundary tests prove pause/resume at rest automatically; no deliberate night offensive progression. | WORLD-03-T01, OPS-04-T02 | Unit + day/night scenario | P0 | GDD §25.1; SDD §31.1 |
+| TIME-01-T02 | Not yet started | Backend | Create `AdvanceRequest` lifecycle | Model `RUNNING/PAUSED/COMPLETED/STOPPED/INTERRUPTED`; Pause/Resume/Stop. Routine Events never hard-stop; DecisionPoint/error does. | Pause freezes time; Resume keeps horizon; Stop returns after last committed tick. | WORLD-03-T02 | State-machine + integration | P0 | SDD §31.1 |
+| TIME-01-T03 | Not yet started | Frontend | Build live Advance Time screen | Left: collapsible Ongoing + Recent Timeline. Right: expandable Overview. Pause/Resume + Stop always available. Click item = Stop + navigate. Horizon completion = review + auto-continue countdown. | E2E covers advance/pause/resume/stop/navigation/auto-continue without per-tick animation. | TIME-01-T02, HIST-04-T03 | Component + E2E | P0 | GDD §25.2 |
+| TIME-01-T04 | Not yet started | QA | Create 90-day quiet progression scenario | Advance training/production/recovery for 90 days without per-tick acknowledgement. | Deterministic; routine Events never force stop; projections remain bounded. | TIME-01-T02, TRAIN-01-T03 | Scenario + perf smoke | P1 | GDD §25.1 |
+| INTEL-02-T01 | Not yet started | Backend | Extend `DetectionResult` | Add stable `subjectId`, optional parent formation, `observedActivity`, `observedDirection`, confidence/source/time. Examples: R1 moving northbound; R1 SECURING/HOLDING/OBSERVING C4. | No hidden Mission parameters leak; activity becomes faction Knowledge after commit. | COMBAT-02-T01, KNOW-01-T01 | Unit + leakage | P0 | GDD §25.3; SDD §31.2 |
+| INTEL-02-T02 | Not yet started | Backend | Deduplicate sightings by entity identity | Repeated sightings update one hostile KnowledgeRecord; parent formation can accumulate discovered members without revealing total. Example: B1+B2 see R4 → one R4 history. | Duplicate sightings cannot inflate enemy count; last-known state updates correctly. | INTEL-02-T01 | Unit + integration + property | P0 | SDD §31.2 |
+| INTEL-02-T03 | Not yet started | Backend | Formalize formation-wide OBSERVE | All subordinate squads conduct OBSERVE abstractly. `effort` controls detection opportunity intensity; `intelThreshold` completion; posture fight willingness. | No squad micro/sub-cell coordinates; OBSERVE alone grants no stealth/combat penalty. | COMBAT-02-T02, PERS-02-T02 | Unit + scenario | P0 | GDD §25.3 |
+| CONTACT-02-T01 | Not yet started | Backend | Implement `SquadAvailabilityService` | Available = combat-capable and not in an active Engagement. No reserve state. | Engaged/incapacitated unavailable; detached/finished return when capable. | COMBAT-04-T01 | Unit + invariant | P0 | GDD §25.4 |
+| CONTACT-02-T02 | Not yet started | Backend | Implement `SupportRequest` | Engaged squad/parent may request support when Command + posture + Engagement Viability justify it. Fields include requester, target squad, parent formation, viability, time. | Support never bypasses viability/self-preservation. | CONTACT-02-T01, COMBAT-03-T03 | Unit + scenario | P0 | SDD §31.3 |
+| CONTACT-02-T03 | Not yet started | Backend | Resolve support through normal Contact | Available supporter attempts Contact with known target. Permit B1↔R3 and B2↔R3; R3 state/resources remain singular. | Seeded success/failure; no teleport; no duplicated target capability/resources. | CONTACT-02-T02, COMBAT-04-T02 | Unit + property + scenario | P0 | SDD §31.3 |
+| CONTACT-02-T04 | Not yet started | QA | Create `AvoidIsNotAShield` scenario | MOVE+AVOID force is detected and prosecuted by enemy. | AVOID cannot cap enemy attack/damage; engaged force uses real capability and detaches normally. | COMBAT-03-T04, COMBAT-04-T04 | Scenario regression | P0 | GDD §25.4 |
+| CTRL-02-T01 | Not yet started | Backend | Implement dominance-gated `CellControlState` | Fields: controller, NEUTRAL/CONTESTED/CONTROLLED, capture side/progress. Capture begins only above threshold; larger dominance gap increases capped rate. | No capture below threshold; uncontested capture takes non-zero time; larger gap never slower. | CTRL-01-T01 | Unit + property + integration | P0 | GDD §25.5; SDD §31.4 |
+| CTRL-02-T02 | Not yet started | Backend | Implement loss-of-dominance transition | Controller falling below threshold loses control; opposing challenge yields CONTESTED; nobody fills until threshold restored. | 90:10 can capture; 55:45 cannot; reinforcement can break established control. | CTRL-02-T01 | Unit + scenario | P0 | GDD §25.5 |
+| CTRL-02-T03 | Not yet started | QA | Create `KingOfTheHillControl` scenario | Exercise HOLD capture, SECURE contested capture, reinforcement breaking dominance, recapture. | Deterministic events; hidden pressure percentages never leak. | CTRL-02-T02 | Scenario regression | P0 | GDD §25.5 |
+| HIST-04-T01 | Not yet started | Backend | Extend generic `Event` causal metadata | Add optional importance, incident/engagement and entity/context refs. Events remain immutable/system-agnostic. | Combat/training/procurement/movement/recovery/control share one Event model. | HIST-01-T01 | Migration + integration | P0 | GDD §25.2; SDD §31.5 |
+| HIST-04-T02 | Not yet started | Backend | Create generic `Incident` + projector | Incident has id/type/ACTIVE or COMPLETED/start/end/context/entities. Group explicit causal IDs, never timestamp proximity alone. | 50 deaths from one air strike render as one expandable Incident while 50 death Events remain inspectable. | HIST-04-T01 | Unit + projection | P0 | GDD §25.2; SDD §31.5 |
+| HIST-04-T03 | Not yet started | Backend | Build `AdvanceTimelineView` + `MilitaryOverviewView` | Timeline exposes `ongoing[]` + `recent[]`; Overview derives current Operations/Training/Personnel/Inventory/Procurement/Maintenance state. | Active Engagement stays Ongoing then moves to Recent; Overview stays correct independent of hidden routine Events. | HIST-04-T02 | Read-model + integration | P0 | GDD §25.2 |
+| HIST-04-T04 | Not yet started | QA | Create grouped incident projection scenarios | Generate many related casualties plus unrelated simultaneous Events. | Related events group; unrelated same-time events do not; drill-down preserves individuals/equipment. | HIST-04-T03 | Scenario + snapshot | P1 | GDD §25.2 |

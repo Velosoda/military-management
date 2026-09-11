@@ -1,64 +1,75 @@
-# MILITARY MANAGEMENT — SOFTWARE DESIGN DOCUMENT
+# MILITARY MANAGEMENT --- SOFTWARE DESIGN DOCUMENT
 
 **Working project name:** Military Management\
 **Document status:** MVP1 implementation baseline\
-**Architecture freeze:** 2026-09-08
+**Architecture freeze:** 2026-09-11
 
 # 0. Purpose and Authority
 
-This SDD translates the current Game Design Document into implementation boundaries for the Tauri/React/TypeScript/SQLite application. It is the technical baseline for the MVP1 vertical slice.
+This SDD translates the current Game Design Document into implementation
+boundaries for the Tauri/React/TypeScript/SQLite application. It is the
+technical baseline for the MVP1 vertical slice.
 
-The key architectural constraint is that player-facing Missions do not contain bespoke simulation code. They emit a small sequential Command vocabulary that is executed by shared simulation systems over authoritative persistent state.
+The key architectural constraint is that player-facing Missions do not
+contain bespoke simulation code. They emit a small sequential Command
+vocabulary that is executed by shared simulation systems over
+authoritative persistent state.
 
 # 1. MVP1 Product Scope
 
 MVP1 must prove a persistent offline desktop loop containing:
 
-- campaign/world/time persistence;
-- Operational Cells and formation locations;
-- persistent people, squads, and formations;
-- Directive → Operation → Mission → Command hierarchy;
-- 15-minute tick advancement with interruption;
-- MOVE / OBSERVE / SECURE / HOLD execution;
-- shared detection and knowledge updates;
-- squad-level Contact encounter generation;
-- Engagement Viability and Contact Posture behavior;
-- squad-level Combat and persistent casualties;
-- control derivation;
-- military-wide inventory, procurement, assignment, and consumption;
-- events/reports/history;
-- deterministic scenarios and batch simulation.
+-   campaign/world/time persistence;
+-   Operational Cells and formation locations;
+-   persistent people, squads, and formations;
+-   Directive → Operation → Mission → Command hierarchy;
+-   15-minute tick advancement with interruption;
+-   MOVE / OBSERVE / SECURE / HOLD execution;
+-   shared detection and knowledge updates;
+-   squad-level Contact encounter generation;
+-   Engagement Viability and Contact Posture behavior;
+-   squad-level Combat and persistent casualties;
+-   control derivation;
+-   military-wide inventory, procurement, assignment, and consumption;
+-   events/reports/history;
+-   deterministic scenarios and batch simulation.
 
-Detailed local logistics and sub-cell tactical simulation are explicitly deferred.
+Detailed local logistics and sub-cell tactical simulation are explicitly
+deferred.
 
 # 2. Technology Baseline
 
-- Desktop shell: Tauri
-- UI: React + TypeScript + Vite
-- Package manager: pnpm workspace
-- Persistence: SQLite with explicit migrations
-- Unit/integration testing: Vitest
-- UI testing: React Testing Library
-- E2E: Playwright
-- Property/invariant testing: fast-check where valuable
-- Styling/component foundation: Tailwind + shadcn/ui/Base UI + Lucide
+-   Desktop shell: Tauri
+-   UI: React + TypeScript + Vite
+-   Package manager: pnpm workspace
+-   Persistence: SQLite with explicit migrations
+-   Unit/integration testing: Vitest
+-   UI testing: React Testing Library
+-   E2E: Playwright
+-   Property/invariant testing: fast-check where valuable
+-   Styling/component foundation: Tailwind + shadcn/ui/Base UI + Lucide
 
-The game is offline-first and must launch as a desktop application without requiring a hosted backend.
+The game is offline-first and must launch as a desktop application
+without requiring a hosted backend.
 
 # 3. Architectural Principles
 
-1. **Domain/simulation packages do not depend on React or Tauri.**
-2. **SQLite persistence is explicit and transactionally safe.**
-3. **World truth is authoritative; player knowledge is a separate model.**
-4. **All simulation randomness is derived from explicit deterministic RNG streams/seeds.**
-5. **Simulation-visible behavior should emit structured Events.**
-6. **Derived values such as Combat Effectiveness and control pressure are recalculable from authoritative state where practical.**
-7. **Exact tuning values belong in configuration, not scattered constants.**
-8. **No sub-cell tactical coordinates in MVP1.**
+1.  **Domain/simulation packages do not depend on React or Tauri.**
+2.  **SQLite persistence is explicit and transactionally safe.**
+3.  **World truth is authoritative; player knowledge is a separate
+    model.**
+4.  **All simulation randomness is derived from explicit deterministic
+    RNG streams/seeds.**
+5.  **Simulation-visible behavior should emit structured Events.**
+6.  **Derived values such as Combat Effectiveness and control pressure
+    are recalculable from authoritative state where practical.**
+7.  **Exact tuning values belong in configuration, not scattered
+    constants.**
+8.  **No sub-cell tactical coordinates in MVP1.**
 
 # 4. High-Level Architecture
 
-```text
+``` text
 React UI / Read Models
         ↓ commands / queries
 Application Layer
@@ -87,13 +98,15 @@ Control
 Events / Decision Points / Interrupt Evaluation
 ```
 
-Inventory, recovery, training, production, and other time-based systems plug into the same tick orchestrator as their MVP stories are implemented.
+Inventory, recovery, training, production, and other time-based systems
+plug into the same tick orchestrator as their MVP stories are
+implemented.
 
 # 5. Core Domain Model
 
 Suggested core aggregates/entities:
 
-```text
+``` text
 Campaign
 Country
 Region
@@ -118,7 +131,8 @@ Event
 Report
 ```
 
-Stable IDs are required for all persistent identities. Every entity is campaign-scoped unless explicitly configuration/catalog data.
+Stable IDs are required for all persistent identities. Every entity is
+campaign-scoped unless explicitly configuration/catalog data.
 
 # 6. Geography Model
 
@@ -126,7 +140,7 @@ Stable IDs are required for all persistent identities. Every entity is campaign-
 
 Minimum fields:
 
-```text
+``` text
 OperationalCell
 - id
 - campaignId
@@ -139,9 +153,10 @@ OperationalCell
 
 Connections are explicit graph edges between cells.
 
-A formation has one authoritative current cell when stationary. A moving formation can additionally store:
+A formation has one authoritative current cell when stationary. A moving
+formation can additionally store:
 
-```text
+``` text
 MovementProgress
 - fromCellId
 - toCellId
@@ -155,9 +170,10 @@ MovementProgress
 
 ## 7.1 Clock
 
-Use an authoritative campaign game timestamp with a fixed **15-minute tick duration**.
+Use an authoritative campaign game timestamp with a fixed **15-minute
+tick duration**.
 
-```text
+``` text
 SIMULATION_TICK_MINUTES = 15
 ```
 
@@ -167,13 +183,14 @@ A 24-hour horizon is 96 ticks.
 
 Replace the old conceptual `AdvanceDay` boundary with:
 
-```text
+``` text
 AdvanceTime(campaignId, horizon)
 ```
 
-The application command opens an advancement transaction/checkpoint strategy and executes ticks until:
+The application command opens an advancement transaction/checkpoint
+strategy and executes ticks until:
 
-```text
+``` text
 currentTime >= requestedHorizon
 OR interruptRequested == true
 OR unrecoverable invariant/error
@@ -185,7 +202,7 @@ The horizon may be represented as duration or target game timestamp.
 
 Each tick returns/records a result such as:
 
-```text
+``` text
 TickResult
 - startTime
 - endTime
@@ -201,32 +218,35 @@ Do not require the player to acknowledge every tick.
 
 Hard interrupt:
 
-- unresolved Decision Point that requires player authority;
-- simulation failure/invariant violation.
+-   unresolved Decision Point that requires player authority;
+-   simulation failure/invariant violation.
 
 Soft/material interrupt:
 
-- significant event or burst of operational activity crosses configured threshold.
+-   significant event or burst of operational activity crosses
+    configured threshold.
 
-Exact significance scoring is intentionally deferred. The event model must contain enough metadata to support it.
+Exact significance scoring is intentionally deferred. The event model
+must contain enough metadata to support it.
 
 # 8. Directive, Operation, Mission, Command Domain
 
 ## 8.1 Hierarchy
 
-```text
+``` text
 Directive 1..* Operation
 Operation 1..* Mission
 Mission 1..* ExecutionCommand
 ```
 
-An Operation is a living workspace. It does not require a phase state machine in MVP1.
+An Operation is a living workspace. It does not require a phase state
+machine in MVP1.
 
 ## 8.2 Mission
 
 Suggested state:
 
-```text
+``` text
 DRAFT
 ACTIVE
 COMPLETED
@@ -234,24 +254,27 @@ CANCELLED
 BLOCKED
 ```
 
-A Mission references one primary assigned formation for MVP execution. Multi-formation operations are expressed through multiple concurrent Missions.
+A Mission references one primary assigned formation for MVP execution.
+Multi-formation operations are expressed through multiple concurrent
+Missions.
 
 ## 8.3 ExecutionCommand
 
 Command type enum:
 
-```text
+``` text
 MOVE
 OBSERVE
 SECURE
 HOLD
 ```
 
-Commands are ordered by `sequenceIndex` and execute sequentially for the assigned formation.
+Commands are ordered by `sequenceIndex` and execute sequentially for the
+assigned formation.
 
 Suggested shared fields:
 
-```text
+``` text
 ExecutionCommand
 - id
 - missionId
@@ -267,11 +290,12 @@ ExecutionCommand
 - secureApproach?
 ```
 
-Do not create a separate engine implementation per Mission type. Mission templates create these Command records.
+Do not create a separate engine implementation per Mission type. Mission
+templates create these Command records.
 
 ## 8.4 Contact Posture
 
-```text
+``` text
 AVOID
 OPPORTUNISTIC
 AGGRESSIVE
@@ -279,77 +303,87 @@ AGGRESSIVE
 
 Validation:
 
-- MOVE: AVOID | OPPORTUNISTIC
-- OBSERVE: AVOID | OPPORTUNISTIC
-- SECURE: OPPORTUNISTIC | AGGRESSIVE
-- HOLD: OPPORTUNISTIC | AGGRESSIVE
+-   MOVE: AVOID \| OPPORTUNISTIC
+-   OBSERVE: AVOID \| OPPORTUNISTIC
+-   SECURE: OPPORTUNISTIC \| AGGRESSIVE
+-   HOLD: OPPORTUNISTIC \| AGGRESSIVE
 
-Posture is consumed by Contact and Combat continuation behavior. It must never be implemented as a flat rule limiting how many enemy attacks can affect the unit.
+Posture is consumed by Contact and Combat continuation behavior. It must
+never be implemented as a flat rule limiting how many enemy attacks can
+affect the unit.
 
 ## 8.5 Secure Approach
 
 Working enum:
 
-```text
+``` text
 CAUTIOUS
 BALANCED
 FORCEFUL
 ```
 
-It modifies SECURE progress/exposure/contact generation rather than combat willingness.
+It modifies SECURE progress/exposure/contact generation rather than
+combat willingness.
 
 # 9. Mission Execution Coordinator
 
 For each active Mission:
 
-1. find the first non-completed Command;
-2. validate that the formation can currently execute it;
-3. invoke the appropriate shared system behavior for the current tick;
-4. update Command progress/status;
-5. if completed, allow the next Command to become active on a later/same tick only according to explicit coordinator rules;
-6. if execution becomes impossible and requires authority, create a Decision Point rather than silently rewriting the Mission.
+1.  find the first non-completed Command;
+2.  validate that the formation can currently execute it;
+3.  invoke the appropriate shared system behavior for the current tick;
+4.  update Command progress/status;
+5.  if completed, allow the next Command to become active on a
+    later/same tick only according to explicit coordinator rules;
+6.  if execution becomes impossible and requires authority, create a
+    Decision Point rather than silently rewriting the Mission.
 
-Combat/contact alone does not imply Command failure. The governing test is whether the formation remains capable of executing the current Command.
+Combat/contact alone does not imply Command failure. The governing test
+is whether the formation remains capable of executing the current
+Command.
 
 # 10. Movement System
 
 Responsibilities:
 
-- validate cell adjacency/route;
-- consume movement progress according to formation/terrain/time;
-- update movement leg/progress;
-- emit movement events;
-- complete MOVE when destination is reached.
+-   validate cell adjacency/route;
+-   consume movement progress according to formation/terrain/time;
+-   update movement leg/progress;
+-   emit movement events;
+-   complete MOVE when destination is reached.
 
 Movement must not directly alter territorial control.
 
-Forced combat displacement can update formation location through a specific displacement result/service without fabricating a player-issued MOVE command.
+Forced combat displacement can update formation location through a
+specific displacement result/service without fabricating a player-issued
+MOVE command.
 
 # 11. Detection and Knowledge
 
 ## 11.1 Shared Detection Function
 
-Implement detection as a reusable simulation function/service, not as OBSERVE-only logic.
+Implement detection as a reusable simulation function/service, not as
+OBSERVE-only logic.
 
 Conceptual signature:
 
-```text
+``` text
 resolveDetection(observer, subject, context, rng) -> DetectionResult
 ```
 
 Context can include:
 
-- cell terrain;
-- current commands;
-- OBSERVE effort;
-- SECURE approach;
-- HOLD preparation/activity;
-- stealth/detection capability when later modeled;
-- time/weather when later modeled.
+-   cell terrain;
+-   current commands;
+-   OBSERVE effort;
+-   SECURE approach;
+-   HOLD preparation/activity;
+-   stealth/detection capability when later modeled;
+-   time/weather when later modeled.
 
 ## 11.2 Detection Result
 
-```text
+``` text
 DetectionResult
 - detected: boolean
 - observerId
@@ -361,13 +395,15 @@ DetectionResult
 - initiative/surprise metadata if relevant
 ```
 
-Successful detection is offered to the Knowledge/Intel updater regardless of whether it came from OBSERVE, MOVE, HOLD, SECURE, or Contact.
+Successful detection is offered to the Knowledge/Intel updater
+regardless of whether it came from OBSERVE, MOVE, HOLD, SECURE, or
+Contact.
 
 ## 11.3 IntelFact
 
 Suggested structure:
 
-```text
+``` text
 IntelFact
 - id
 - campaignId
@@ -381,21 +417,26 @@ IntelFact
 - lastUpdatedAt
 ```
 
-The UI queries IntelFacts/read models rather than raw hostile world state.
+The UI queries IntelFacts/read models rather than raw hostile world
+state.
 
 ## 11.4 OBSERVE and Intel Threshold
 
-OBSERVE repeatedly attempts detection/discovery during ticks and accumulates hidden discovered Intel Value against a hidden cell total. The player sees progress only through permitted read-model abstractions; hidden totals are never exposed.
+OBSERVE repeatedly attempts detection/discovery during ticks and
+accumulates hidden discovered Intel Value against a hidden cell total.
+The player sees progress only through permitted read-model abstractions;
+hidden totals are never exposed.
 
 # 12. Contact System
 
-Contact is responsible for turning co-located/relevant opposing lower-level units into zero or more potential engagements.
+Contact is responsible for turning co-located/relevant opposing
+lower-level units into zero or more potential engagements.
 
 ## 12.1 Encounter Generation
 
 Per relevant cell/tick:
 
-```text
+``` text
 1. collect eligible opposing squads
 2. calculate/generate N potential encounters
 3. distribute/select eligible squads among those encounter candidates
@@ -405,32 +446,37 @@ Per relevant cell/tick:
 7. create Engagement records/events for candidates that become combat
 ```
 
-The exact `N` formula is configurable/tunable. MVP implementation may begin with a simple seeded function of squad counts, command activity, terrain, and random variance.
+The exact `N` formula is configurable/tunable. MVP implementation may
+begin with a simple seeded function of squad counts, command activity,
+terrain, and random variance.
 
-A squad should not be duplicated into incompatible simultaneous engagements within the same resolution slice unless the combat model explicitly supports that later.
+A squad should not be duplicated into incompatible simultaneous
+engagements within the same resolution slice unless the combat model
+explicitly supports that later.
 
 ## 12.2 Engagement Viability
 
 Conceptual function:
 
-```text
+``` text
 calculateEngagementViability(sideView, encounterContext) -> score/band
 ```
 
-It must use the acting side's available knowledge/observations rather than omniscient hostile state.
+It must use the acting side's available knowledge/observations rather
+than omniscient hostile state.
 
 Possible inputs:
 
-- apparent friendly strength;
-- estimated enemy strength;
-- readiness;
-- terrain/defensive preparation;
-- known support;
-- detection/initiative advantage.
+-   apparent friendly strength;
+-   estimated enemy strength;
+-   readiness;
+-   terrain/defensive preparation;
+-   known support;
+-   detection/initiative advantage.
 
 Posture maps viability to behavior:
 
-```text
+``` text
 AVOID          -> normally avoid/detach
 OPPORTUNISTIC  -> engage clearly favorable encounters
 AGGRESSIVE     -> engage favorable and some uncertain encounters
@@ -442,22 +488,25 @@ All postures can refuse obviously suicidal voluntary engagements.
 
 When only one side detects the other:
 
-- only the detecting side receives the corresponding Intel update;
-- the detecting side can choose whether to initiate;
-- if it initiates, the Engagement carries surprise/initiative context into Combat;
-- the unaware side's AVOID posture cannot prevent an attack it has not detected, though it affects behavior after awareness/contact begins.
+-   only the detecting side receives the corresponding Intel update;
+-   the detecting side can choose whether to initiate;
+-   if it initiates, the Engagement carries surprise/initiative context
+    into Combat;
+-   the unaware side's AVOID posture cannot prevent an attack it has not
+    detected, though it affects behavior after awareness/contact begins.
 
 # 13. Combat System
 
 Combat operates on `Engagement` participants supplied by Contact.
 
-It must **not** recalculate a formation-wide participation percentage based solely on posture.
+It must **not** recalculate a formation-wide participation percentage
+based solely on posture.
 
 ## 13.1 Engagement
 
 Suggested state:
 
-```text
+``` text
 Engagement
 - id
 - campaignId
@@ -468,13 +517,14 @@ Engagement
 - contactContext (detection/initiative/surprise)
 ```
 
-Multiple Engagements may exist in the same cell at the same time involving different squads from the same parent formations.
+Multiple Engagements may exist in the same cell at the same time
+involving different squads from the same parent formations.
 
 ## 13.2 Combat Tick
 
 For each active Engagement:
 
-```text
+``` text
 1. load participating squads/soldiers/equipment/current state
 2. calculate effective combat/fire effect for each side
 3. generate casualty/hit opportunities independently for each side
@@ -488,13 +538,15 @@ For each active Engagement:
 11. emit events
 ```
 
-No single "winner roll" should create casualties after the fact. Outcomes emerge from persistent losses/degradation/detachment.
+No single "winner roll" should create casualties after the fact.
+Outcomes emerge from persistent losses/degradation/detachment.
 
 ## 13.3 Combat Effectiveness
 
-Implement as a derived/calculated value from available properties. Initial MVP inputs can be deliberately small, e.g.:
+Implement as a derived/calculated value from available properties.
+Initial MVP inputs can be deliberately small, e.g.:
 
-```text
+``` text
 combat-capable personnel
 weapon/equipment capability
 ammo availability
@@ -502,19 +554,26 @@ readiness
 cohesion/suppression (if implemented in first slice)
 ```
 
-Do not block the engine on a perfect formula. Keep weights/configuration centralized and scenario-tested.
+Do not block the engine on a perfect formula. Keep weights/configuration
+centralized and scenario-tested.
 
 ## 13.4 Continue / Detach
 
 Each combat tick evaluates capability plus posture-driven willingness.
 
-- AVOID prefers preservation and attempts detachment readily.
-- OPPORTUNISTIC accepts moderate degradation when the fight remains worthwhile.
-- AGGRESSIVE accepts greater risk/loss but still respects a self-preservation floor.
+-   AVOID prefers preservation and attempts detachment readily.
+-   OPPORTUNISTIC accepts moderate degradation when the fight remains
+    worthwhile.
+-   AGGRESSIVE accepts greater risk/loss but still respects a
+    self-preservation floor.
 
-Detachment success may depend on encounter context, relative capability, terrain, mobility, initiative, and randomness. Exact formula is deferred.
+Detachment success may depend on encounter context, relative capability,
+terrain, mobility, initiative, and randomness. Exact formula is
+deferred.
 
-A trapped unit may fail to detach and continue fighting. Surrender/final-stand depth is not required for the first slice unless tests expose a logical need.
+A trapped unit may fail to detach and continue fighting.
+Surrender/final-stand depth is not required for the first slice unless
+tests expose a logical need.
 
 # 14. Casualty and Recovery System
 
@@ -522,7 +581,7 @@ Combat creates persistent soldier casualties.
 
 Suggested person availability states may include:
 
-```text
+``` text
 AVAILABLE
 WOUNDED
 RECOVERING
@@ -530,9 +589,12 @@ DISCHARGED
 KILLED
 ```
 
-A wound stores severity/recovery timing sufficient for the recovery system to process later ticks.
+A wound stores severity/recovery timing sufficient for the recovery
+system to process later ticks.
 
-When recovery succeeds, the soldier returns to the military-wide available personnel/replacement pool. Replacement assignment chooses an appropriate open billet. Previous-unit preference is deferred.
+When recovery succeeds, the soldier returns to the military-wide
+available personnel/replacement pool. Replacement assignment chooses an
+appropriate open billet. Previous-unit preference is deferred.
 
 # 15. Control System
 
@@ -540,7 +602,7 @@ MVP control is cell-level only.
 
 Conceptual calculation:
 
-```text
+``` text
 friendlyControlPressure
 opposingControlPressure
 ↓ compare dominance
@@ -551,17 +613,19 @@ Exact pressure formula and dominance threshold are configuration/tuning.
 
 Inputs can include:
 
-- capable formations/squads present;
-- HOLD activity and defensive preparation;
-- SECURE progress/activity;
-- combat degradation/displacement;
-- terrain modifiers when useful.
+-   capable formations/squads present;
+-   HOLD activity and defensive preparation;
+-   SECURE progress/activity;
+-   combat degradation/displacement;
+-   terrain modifiers when useful.
 
 MOVE and OBSERVE do not directly establish control merely by presence.
 
-SECURE actively increases offensive control pressure/progress. HOLD establishes and maintains defensive control presence.
+SECURE actively increases offensive control pressure/progress. HOLD
+establishes and maintains defensive control presence.
 
-Control recomputes from world truth. Player-facing map control comes from Knowledge/read models and may be stale or uncertain.
+Control recomputes from world truth. Player-facing map control comes
+from Knowledge/read models and may be stale or uncertain.
 
 # 16. Military-Wide Inventory
 
@@ -569,7 +633,7 @@ MVP1 uses a single campaign/side-wide military inventory.
 
 Suggested model:
 
-```text
+``` text
 MilitaryInventoryEntry
 - campaignId
 - militarySideId
@@ -578,25 +642,30 @@ MilitaryInventoryEntry
 - quantityReserved/assigned if needed
 ```
 
-Persistent equipment assignments can reference formations/persons separately.
+Persistent equipment assignments can reference formations/persons
+separately.
 
 Core invariants:
 
-- purchase/production adds explicit quantity;
-- assignment cannot create quantity;
-- consumption/loss explicitly subtracts quantity or assigned stock;
-- quantities never become negative;
-- all mutations are transactional and auditable through Events/ledger entries where practical.
+-   purchase/production adds explicit quantity;
+-   assignment cannot create quantity;
+-   consumption/loss explicitly subtracts quantity or assigned stock;
+-   quantities never become negative;
+-   all mutations are transactional and auditable through Events/ledger
+    entries where practical.
 
-There is no MVP requirement to answer where a consumable is physically stored or how it reaches a formation. Local depots, routes, shipments, trucks, and encirclement supply are deferred.
+There is no MVP requirement to answer where a consumable is physically
+stored or how it reaches a formation. Local depots, routes, shipments,
+trucks, and encirclement supply are deferred.
 
 # 17. Procurement and Production
 
-Companies/ProductLines/WorkOrders may remain part of MVP1 economic origin.
+Companies/ProductLines/WorkOrders may remain part of MVP1 economic
+origin.
 
 A simple purchase path is:
 
-```text
+``` text
 funds validation
 ↓
 supplier available inventory allocation
@@ -616,7 +685,7 @@ Every material simulation change should emit a structured Event.
 
 Minimum event fields:
 
-```text
+``` text
 Event
 - id
 - campaignId
@@ -631,23 +700,25 @@ Event
 
 Events support:
 
-- Mission Timeline;
-- Operation History;
-- Inbox/Reports;
-- player Knowledge updates where appropriate;
-- In Memoriam/person history;
-- simulation interrupt evaluation;
-- deterministic replay/debug traces.
+-   Mission Timeline;
+-   Operation History;
+-   Inbox/Reports;
+-   player Knowledge updates where appropriate;
+-   In Memoriam/person history;
+-   simulation interrupt evaluation;
+-   deterministic replay/debug traces.
 
-Do not use UI prose as the source of truth. Reports are derived from structured events and knowledge.
+Do not use UI prose as the source of truth. Reports are derived from
+structured events and knowledge.
 
 # 19. Decision Points
 
-`DecisionPoint` is created when a meaningful situation requires player authority or the active Command cannot continue coherently.
+`DecisionPoint` is created when a meaningful situation requires player
+authority or the active Command cannot continue coherently.
 
 Suggested fields:
 
-```text
+``` text
 DecisionPoint
 - id
 - campaignId
@@ -669,7 +740,7 @@ No separate Emergency Order execution hierarchy is required.
 
 Important application commands/read paths include:
 
-```text
+``` text
 CreateCampaign
 AdvanceTime
 CreateOperation
@@ -685,7 +756,7 @@ AssignEquipment
 
 Read models should include:
 
-```text
+``` text
 StrategicMapView
 OperationWorkspaceView
 MissionDetailView
@@ -705,22 +776,26 @@ SQLite is authoritative persistent storage.
 
 Rules:
 
-- every schema change has a migration and migration test;
-- material application commands use explicit transactions;
-- simulation advancement must not leave a half-applied tick;
-- an interrupt is a normal committed result, not a rollback condition;
-- invariant failure should prevent committing invalid state;
-- save schema and simulation version are persisted on Campaign.
+-   every schema change has a migration and migration test;
+-   material application commands use explicit transactions;
+-   simulation advancement must not leave a half-applied tick;
+-   an interrupt is a normal committed result, not a rollback condition;
+-   invariant failure should prevent committing invalid state;
+-   save schema and simulation version are persisted on Campaign.
 
-A practical implementation may commit each 15-minute tick transactionally rather than holding one 24-hour transaction open. The `AdvanceTime` command then orchestrates a sequence of committed ticks and can stop cleanly after any tick.
+A practical implementation may commit each 15-minute tick
+transactionally rather than holding one 24-hour transaction open. The
+`AdvanceTime` command then orchestrates a sequence of committed ticks
+and can stop cleanly after any tick.
 
 # 22. Deterministic RNG
 
-All simulation randomness must come from an explicit RNG service derived from the Campaign root seed plus stable context.
+All simulation randomness must come from an explicit RNG service derived
+from the Campaign root seed plus stable context.
 
 Useful stream keys can include:
 
-```text
+``` text
 campaignId
 gameTime
 systemName
@@ -729,13 +804,14 @@ engagementId
 entityId
 ```
 
-The same scenario seed and inputs must reproduce the same simulation results.
+The same scenario seed and inputs must reproduce the same simulation
+results.
 
 # 23. Tick Pipeline
 
 Initial recommended tick ordering:
 
-```text
+``` text
 1. load/validate campaign tick context
 2. production/training/recovery time progression as implemented
 3. Mission Execution: MOVE / OBSERVE / SECURE / HOLD progress
@@ -751,23 +827,26 @@ Initial recommended tick ordering:
 13. decide continue vs interrupt
 ```
 
-Exact sub-order can change if implementation proves a causality problem. Any change should be protected by scenario regression tests.
+Exact sub-order can change if implementation proves a causality problem.
+Any change should be protected by scenario regression tests.
 
 # 24. UI Architecture
 
 Primary screens:
 
-- Campaign start/load
-- Strategic Map
-- Operations workspace
-- Mission form / Command queue
-- Formation/personnel detail
-- Military Inventory / Procurement
-- Inbox / Reports
-- History / In Memoriam
-- Simulation Lab (dev-only)
+-   Campaign start/load
+-   Strategic Map
+-   Operations workspace
+-   Mission form / Command queue
+-   Formation/personnel detail
+-   Military Inventory / Procurement
+-   Inbox / Reports
+-   History / In Memoriam
+-   Simulation Lab (dev-only)
 
-Time controls should support at least a useful default advance horizon (e.g. 24 hours) and visibly indicate when advancement stopped early and why.
+Time controls should support at least a useful default advance horizon
+(e.g. 24 hours) and visibly indicate when advancement stopped early and
+why.
 
 # 25. Testing Strategy
 
@@ -777,56 +856,66 @@ Named deterministic scenarios are a first-class development tool.
 
 Required early scenarios should include:
 
-- empty world/time smoke;
-- movement between connected cells;
-- hidden enemy detection;
-- one-sided detection/ambush;
-- both sides avoid;
-- one side seeks contact, other detaches;
-- small force refuses suicidal voluntary engagement;
-- multiple simultaneous squad Engagements in one cell;
-- SECURE vs HOLD contested control;
-- heavy-casualty recovery;
-- military inventory purchase/use/persistence;
-- full vertical slice.
+-   empty world/time smoke;
+-   movement between connected cells;
+-   hidden enemy detection;
+-   one-sided detection/ambush;
+-   both sides avoid;
+-   one side seeks contact, other detaches;
+-   small force refuses suicidal voluntary engagement;
+-   multiple simultaneous squad Engagements in one cell;
+-   SECURE vs HOLD contested control;
+-   heavy-casualty recovery;
+-   military inventory purchase/use/persistence;
+-   full vertical slice.
 
 ## 25.2 Statistical Harness
 
-Exact tuning values should be tested by repeated deterministic seed batches. The harness should report distributions such as:
+Exact tuning values should be tested by repeated deterministic seed
+batches. The harness should report distributions such as:
 
-- engagement frequency;
-- detection rate;
-- casualties by side;
-- combat duration;
-- detachment/displacement rate;
-- control outcomes;
-- ammo/resource use;
-- recovery outcomes.
+-   engagement frequency;
+-   detection rate;
+-   casualties by side;
+-   combat duration;
+-   detachment/displacement rate;
+-   control outcomes;
+-   ammo/resource use;
+-   recovery outcomes.
 
-A design question that can be answered by changing a formula and rerunning scenarios is not an architecture blocker.
+A design question that can be answered by changing a formula and
+rerunning scenarios is not an architecture blocker.
 
 # 26. Core Invariants
 
 At minimum:
 
-1. No entity references another campaign illegally.
-2. A person cannot be alive and killed simultaneously.
-3. A person cannot occupy incompatible active formation billets simultaneously.
-4. A squad in an Engagement must be eligible and present in the relevant cell/context.
-5. A squad is not duplicated into incompatible simultaneous Engagements in the same resolution slice.
-6. Hostile world truth never leaks directly into player read models without Knowledge.
-7. Inventory quantities never go negative.
-8. Material conservation holds except for explicit purchase/production/consumption/loss events.
-9. Command queue sequence is stable and only the appropriate Command executes.
+1.  No entity references another campaign illegally.
+2.  A person cannot be alive and killed simultaneously.
+3.  A person cannot occupy incompatible active formation billets
+    simultaneously.
+4.  A squad in an Engagement must be eligible and present in the
+    relevant cell/context.
+5.  A squad is not duplicated into incompatible simultaneous Engagements
+    in the same resolution slice.
+6.  Hostile world truth never leaks directly into player read models
+    without Knowledge.
+7.  Inventory quantities never go negative.
+8.  Material conservation holds except for explicit
+    purchase/production/consumption/loss events.
+9.  Command queue sequence is stable and only the appropriate Command
+    executes.
 10. MOVE does not directly flip control.
-11. Control is derived from authoritative world state, not player Knowledge.
-12. Same seed + same initial state + same commands reproduces the same result.
+11. Control is derived from authoritative world state, not player
+    Knowledge.
+12. Same seed + same initial state + same commands reproduces the same
+    result.
 
 # 27. Implementation Sequence
 
 Recommended first playable path:
 
-```text
+``` text
 Foundation already in progress/completed
 ↓
 SQLite test harness + deterministic RNG + scenarios
@@ -858,52 +947,195 @@ Strategic map + Operation/Mission UI
 Vertical slice + statistical tuning
 ```
 
-Procurement/production can be layered once the inventory exists; advanced logistics stays deferred.
+Procurement/production can be layered once the inventory exists;
+advanced logistics stays deferred.
 
 # 28. Decisions Explicitly Deferred to Prototype/Tuning
 
-- encounter-count function;
-- detection equations;
-- Intel Value distributions;
-- Engagement Viability calculation;
-- surprise/initiative modifiers;
-- combat/fire equations;
-- casualty opportunity rate;
-- wound/kill severity distribution;
-- Combat Effectiveness weights;
-- detach/displacement formula;
-- control-pressure equation and dominance threshold;
-- Secure Approach multipliers;
-- terrain and defensive-preparation modifiers;
-- ammo consumption rates;
-- recovery-duration/discharge probabilities;
-- soft interrupt/significance thresholds.
+-   encounter-count function;
+-   detection equations;
+-   Intel Value distributions;
+-   Engagement Viability calculation;
+-   surprise/initiative modifiers;
+-   combat/fire equations;
+-   casualty opportunity rate;
+-   wound/kill severity distribution;
+-   Combat Effectiveness weights;
+-   detach/displacement formula;
+-   control-pressure equation and dominance threshold;
+-   Secure Approach multipliers;
+-   terrain and defensive-preparation modifiers;
+-   ammo consumption rates;
+-   recovery-duration/discharge probabilities;
+-   soft interrupt/significance thresholds.
 
-These values must be centralized, deterministic under seed, and easy to change in scenario tests.
+These values must be centralized, deterministic under seed, and easy to
+change in scenario tests.
 
 # 29. Explicit Post-MVP Architecture
 
 Do not build these into the core vertical slice:
 
-- local/unit-level supply inventories and depots;
-- shipment/convoy pathfinding and interdiction;
-- sub-cell tactical coordinates;
-- multiple independent targets per cell;
-- detailed medical evacuation/hospitals;
-- detailed stealth;
-- detailed air-sortie simulation;
-- formal Operation phase state machine;
-- Emergency Order hierarchy.
+-   local/unit-level supply inventories and depots;
+-   shipment/convoy pathfinding and interdiction;
+-   sub-cell tactical coordinates;
+-   multiple independent targets per cell;
+-   detailed medical evacuation/hospitals;
+-   detailed stealth;
+-   detailed air-sortie simulation;
+-   formal Operation phase state machine;
+-   Emergency Order hierarchy.
 
 # 30. Engineering Definition of Done
 
 A simulation feature is not Done until:
 
-- persistent schema/migrations exist when required;
-- unit/integration tests cover the core rule;
-- at least one named scenario exercises the behavior;
-- deterministic seed behavior is verified;
-- relevant invariants are enforced;
-- the Simulation Lab can expose the behavior where practical;
-- player-facing hostile information respects Knowledge boundaries;
-- no architecture dependency rule is violated.
+-   persistent schema/migrations exist when required;
+-   unit/integration tests cover the core rule;
+-   at least one named scenario exercises the behavior;
+-   deterministic seed behavior is verified;
+-   relevant invariants are enforced;
+-   the Simulation Lab can expose the behavior where practical;
+-   player-facing hostile information respects Knowledge boundaries;
+-   no architecture dependency rule is violated.
+
+# 31. Stress-Test Implementation Addendum --- 2026-09-11
+
+This section is canonical where it conflicts with earlier sections.
+
+## 31.1 Time Models
+
+``` text
+OperationalSchedulePolicy
+- operationalStartMinute
+- operationalDurationMinutes = 960
+- restDurationMinutes = 480
+- canProgress(commandType, gameTime)
+
+AdvanceRequest
+- id
+- campaignId
+- requestedUntil
+- status: RUNNING | PAUSED | COMPLETED | STOPPED | INTERRUPTED
+- startedAt
+- stoppedAt?
+```
+
+MOVE/OBSERVE/SECURE call `canProgress`; HOLD retains position/control
+presence during rest. Pause/Resume/Stop affect advancement state.
+Routine Events never hard-interrupt; unresolved DecisionPoint/error
+does. Auto-continue countdown is presentation state only.
+
+## 31.2 Detection / Knowledge
+
+``` text
+DetectionResult
+- detected
+- observerId
+- subjectId
+- subjectParentFormationId?
+- observedActivity?
+- observedDirection?
+- confidence
+- source
+- timestamp
+- initiative/surprise?
+```
+
+Knowledge is keyed by observing side + stable `subjectId`; repeat
+sightings update history/last-known state. Parent identity does not
+reveal undiscovered total formation size. MVP friendly propagation is
+faction-wide after tick commit. `ObserveExecutionContext` uses all
+subordinate squads; `effort` changes deliberate detection-opportunity
+intensity and `intelThreshold` controls completion.
+
+## 31.3 Contact Support
+
+``` text
+SquadAvailabilityService.isAvailableForContact(squadId)
+= combat-capable AND not in active Engagement
+
+SupportRequest
+- requestingSquadId
+- targetSubjectSquadId
+- parentFormationId
+- viabilityBand
+- requestedAt
+```
+
+Supporting squads use normal Contact to establish their own contact. No
+teleport/join shortcut. Shared target squads cannot duplicate
+personnel/equipment/ammo/combat capability across simultaneous contacts.
+
+## 31.4 Control
+
+``` text
+CellControlState
+- controllerSideId?
+- state: NEUTRAL | CONTESTED | CONTROLLED
+- captureSideId?
+- captureProgress: 0..1
+- lastChangedAt
+
+ControlEvaluation
+- pressureBySide
+- dominanceGap
+- thresholdMetBySide?
+- captureRate
+```
+
+`captureRate = f(dominanceGap)` is centralized/configurable/capped.
+Falling below threshold removes established control. Capture cannot
+progress without threshold dominance.
+
+## 31.5 Generic Events / Incidents / Advance Projections
+
+``` text
+Event
+- id
+- campaignId
+- gameTime
+- type
+- importance: ROUTINE | NOTABLE | CRITICAL
+- incidentId?
+- engagementId?
+- operationId?
+- missionId?
+- commandId?
+- formationId?
+- squadId?
+- personId?
+- cellId?
+- sourceEventId?
+- payload
+
+Incident
+- id
+- campaignId
+- type
+- status: ACTIVE | COMPLETED
+- startedAt
+- endedAt?
+- primaryContextRef
+- relatedEntityRefs[]
+```
+
+`IncidentTimelineProjector` groups by explicit causal identity, never
+timestamp proximity alone.
+
+``` text
+AdvanceTimelineView
+- ongoing[]
+- recent[]
+
+MilitaryOverviewView
+- operations
+- training
+- personnel
+- inventoryProcurement
+- maintenance
+```
+
+Timeline is Event/Incident-derived history. Overview is current-state
+projection. Clicking either issues Stop then navigation. Simulation
+execution speed is independent of UI presentation pacing.
