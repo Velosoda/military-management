@@ -99,6 +99,7 @@ and migrations available from day one.
 | ENV-03-T03 | Completed | DevEx | Add DB developer commands | Implement `pnpm db:migrate`, `pnpm db:reset`, `pnpm db:seed`, and DB path/diagnostic support. | Commands operate from repository root; reset affects development data only. | ENV-03-T02, ENV-01-T03 | CLI smoke | P0 | SDD §18, §25.1 |
 | ENV-03-T04 | Completed | Backend | Define transaction helper | Create reusable transaction boundaries for gameplay commands and AdvanceTime tick commits. | Forced failure rolls back all writes in real-SQLite integration test. | ENV-03-T01 | Rollback integration | P0 | SDD §18, §23 |
 | ENV-03-T05 | Completed | DevEx | Integrate database readiness into bootstrap and doctor | Bootstrap creates/migrates/seeds only as needed; doctor reports DB/migration health without mutation. | Fresh clone becomes DB-ready; repeated bootstrap preserves existing DB; doctor is read-only. | ENV-03-T02, ENV-03-T03, ENV-01-T03 | Fresh/repeat bootstrap DB test | P0 | SDD §25.2, §25.3 |
+| ENV-03-T06 | Completed | Configuration | Repair native environment template parsing | Quote the default app name and validate the shipped template with the native dotenv parser. | Template parses completely; database path resolves; local startup configuration is preserved. | ENV-03-T03 | Native parser regression + read-only DB status | P0 | SDD §21 |
 
 ## ENV-04 --- Automated test foundation
 
