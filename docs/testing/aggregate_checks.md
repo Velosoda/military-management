@@ -31,3 +31,5 @@ Formatting deliberately excludes generated/dependency/build/test-output files, l
 ## Failure-path evidence
 
 `tests/integration/check-command.test.mjs` runs the actual root aggregate script in disposable packages through the pinned pnpm version, with network disabled and leaf commands replaced by recording fixtures. It verifies success order plus failure/early-stop behavior for each of the five stages. This checks command orchestration without recursively invoking the real test suite; the full repository run separately validates the real tools and tests.
+
+The [CI workflow](../workflow/continuous_integration.md) runs this aggregate alongside database and browser smoke checks (ENV-05-T01).

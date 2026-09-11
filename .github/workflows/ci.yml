@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Windows quality checks
+    runs-on: windows-2022
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      RUSTUP_TOOLCHAIN: 1.98.1
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal
+
+      - name: Install locked workspace dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Build frontend assets for the native test build
+        run: corepack pnpm build:ui
+
+      - name: Run aggregate quality gate
+        run: corepack pnpm check
+
+      - name: Verify fresh database bootstrap
+        run: corepack pnpm db:bootstrap
+
+      - name: Verify repeated migration
+        run: corepack pnpm db:migrate
+
+      - name: Inspect migration status
+        run: corepack pnpm db:status
+
+      - name: Install pinned Playwright browser
+        run: corepack pnpm test:e2e:install
+
+      - name: Run browser workflow smoke tests
+        run: corepack pnpm test:e2e
