@@ -735,6 +735,9 @@ produced it.
 
 # 21. MVP1 Vertical Slice
 
+**Save-file ownership (player decision):** The player can keep multiple save
+files. Each save file contains exactly one campaign.
+
 A minimal playable scenario should prove the following loop:
 
 ``` text

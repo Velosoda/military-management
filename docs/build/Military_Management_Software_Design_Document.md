@@ -774,6 +774,10 @@ Read models must respect player Knowledge for hostile information.
 
 SQLite is authoritative persistent storage.
 
+**Save-file ownership (player decision):** Support multiple separate save
+files, with exactly one campaign per save file. Campaign persistence must
+enforce this boundary; do not store several campaigns in one save database.
+
 Rules:
 
 -   every schema change has a migration and migration test;

@@ -12,6 +12,7 @@ Adopts the user's updated design and architecture documents and detailed backlog
 - Preserved all 232 existing statuses and 18 new refinement tickets; restored the omitted startup repair and recently completed Lab/EmptyWorld tickets.
 - Corrected shifted HIST-04-T02 columns and documented the design addenda's precedence.
 - Added the revision audit and a separate documentation-maintenance ticket.
+- Recorded the player's save-file decision: multiple files, exactly one campaign per file, with corresponding WORLD-01-T01 acceptance criteria.
 
 ## How to test / QA
 

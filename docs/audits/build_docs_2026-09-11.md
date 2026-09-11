@@ -30,4 +30,4 @@ Validation checks every ticket row has ten columns, IDs are unique, status/prior
 
 WORLD-01-T01 is the next eligible implementation ticket: campaign identity, seed, game timestamp, schema/simulation versions and status must survive a SQLite round trip. ENV-03-T02 and ENV-04-T03 are complete.
 
-Clarify the player's calendar/start-time preference and separate named campaigns before implementing the campaign record. Time advancement, work/rest policy, creation commands and campaign UI remain in their own tickets. Technical storage choices should support those later behaviors without implementing them early.
+The player clarified that multiple save files must be supported, with exactly one campaign per file. This decision is recorded in GDD §21, SDD §21 and WORLD-01-T01. The calendar/start-time preference remains to be clarified. Time advancement, work/rest policy, creation commands and campaign UI remain in their own tickets. Technical storage choices should support those later behaviors without implementing them early.
