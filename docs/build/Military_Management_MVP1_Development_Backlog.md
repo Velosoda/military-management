@@ -135,7 +135,7 @@ the beginning so no feature requires tedious manual setup.
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ENV-06-T01 | Not yet started | QA | Create scenario definition interface | Define metadata, seed, builder/data, invariants, tags and optional run conditions. | Scenario can be registered, listed, built, reset and run under fixed seed. | ENV-04-T03, ENV-04-T07 | Scenario framework tests | P0 | SDD §21 |
+| ENV-06-T01 | Completed | QA | Create scenario definition interface | Define metadata, seed, builder/data, invariants, tags and optional run conditions. | Scenario can be registered, listed, built, reset and run under fixed seed. | ENV-04-T03, ENV-04-T07 | Scenario framework tests | P0 | SDD §21 |
 | ENV-06-T02 | Not yet started | QA | Create scenario builders/factories | Add deterministic builders for campaign, geography, people, formations, inventory, supplier and operation placeholders. | Builders create valid minimal entities with targeted overrides. | ENV-06-T01 | Builder/invariant tests | P0 | SDD §21, §26 |
 | ENV-06-T03 | Not yet started | Frontend | Create Simulation Lab shell | Build dev-only page with Load, Reset, Advance 1/N Days, seed override and invariant controls. | Controls invoke application layer without direct DB mutation. | ENV-02-T08, ENV-06-T01 | Simulation Lab E2E | P0 | SDD §21, §25 |
 | ENV-06-T04 | Not yet started | QA | Create baseline EmptyWorld scenario | First minimal valid scenario for environment/regression checks. | Loads via UI/programmatically; invariants pass; same seed yields same state. | ENV-06-T02 | Scenario regression | P0 | SDD §21 |
