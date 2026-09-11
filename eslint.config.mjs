@@ -51,7 +51,7 @@ export default [
     }
   },
   {
-    files: ['packages/{domain,simulation}/**/*.ts'],
+    files: ['packages/{domain,simulation}/**/*.{ts,tsx,js,mjs}'],
     rules: {
       'no-restricted-imports': [
         'error',
