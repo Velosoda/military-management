@@ -16,11 +16,11 @@ A failed stage returns nonzero and later stages do not run. Fix the reported pro
 
 ## Boundaries
 
-Browser E2E remains a separate `corepack pnpm test:e2e` command with an explicitly installed Playwright browser. Run it for browser workflow changes and as the dedicated CI E2E gate when ENV-05-T01 is implemented. The aggregate does not silently add browser/bootstrap prerequisites or claim release packaging validation.
+Browser E2E remains a separate `corepack pnpm test:e2e` command with an explicitly installed Playwright browser. Run it for browser workflow changes and as the dedicated CI E2E gate. The aggregate does not silently add browser/bootstrap prerequisites or claim release packaging validation.
 
 Invariant checks currently run as ordinary Vitest tests, including intentionally invalid fixtures and assertion failures. Future implemented game rules must add their invariant tests to the discovered suites. This command does not run unimplemented domain rules or inspect a player's campaign database. Native tests own disposable SQLite databases.
 
-No Git hooks are installed by this ticket; this is the stable local command for pre-commit/pre-PR use. The CI workflow itself remains ENV-05-T01.
+No Git hooks are installed by this ticket; this is the stable local command for pre-commit/pre-PR use. The CI workflow is documented under ENV-05-T01.
 
 ## ENV-04-T08 completion review
 
@@ -31,3 +31,5 @@ Formatting deliberately excludes generated/dependency/build/test-output files, l
 ## Failure-path evidence
 
 `tests/integration/check-command.test.mjs` runs the actual root aggregate script in disposable packages through the pinned pnpm version, with network disabled and leaf commands replaced by recording fixtures. It verifies success order plus failure/early-stop behavior for each of the five stages. This checks command orchestration without recursively invoking the real test suite; the full repository run separately validates the real tools and tests.
+
+The [CI workflow](../workflow/continuous_integration.md) runs these same gates in parallel frontend/native jobs, alongside database and browser smoke checks (ENV-05-T01).

@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  scope:
+    name: Determine required checks
+    runs-on: windows-2022
+    timeout-minutes: 5
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: scope
+        run: node scripts/ci-scope.mjs
+
+  frontend:
+    name: Frontend and browser checks
+    needs: scope
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+      - name: Cache pnpm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .pnpm-store
+          key: windows-2022-pnpm-9.15.0-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: windows-2022-pnpm-9.15.0-
+      - name: Install locked workspace dependencies
+        run: corepack pnpm install --frozen-lockfile --store-dir .pnpm-store
+      - name: Check formatting
+        run: corepack pnpm format:check
+      - name: Lint sources and tests
+        if: needs.scope.outputs.full == 'true'
+        run: corepack pnpm lint
+      - name: Check TypeScript
+        if: needs.scope.outputs.full == 'true'
+        run: corepack pnpm typecheck
+      - name: Run unit, integration and invariant tests
+        if: needs.scope.outputs.full == 'true'
+        run: corepack pnpm test
+      - name: Install pinned Playwright browser
+        if: needs.scope.outputs.full == 'true'
+        run: corepack pnpm test:e2e:install
+      - name: Run browser workflow smoke tests
+        if: needs.scope.outputs.full == 'true'
+        run: corepack pnpm test:e2e
+
+  native:
+    name: Native and database checks
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      RUSTUP_TOOLCHAIN: 1.98.1
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.13.0'
+          package-manager-cache: false
+      - name: Cache pnpm downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: .pnpm-store
+          key: windows-2022-pnpm-9.15.0-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: windows-2022-pnpm-9.15.0-
+      - name: Cache Rust dependencies and compilation
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: windows-2022-rust-1.98.1-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
+          restore-keys: windows-2022-rust-1.98.1-${{ hashFiles('**/Cargo.lock') }}-
+      - name: Install pinned Rust toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal
+      - name: Install locked workspace dependencies
+        run: corepack pnpm install --frozen-lockfile --store-dir .pnpm-store
+      - name: Build frontend assets for the native test build
+        run: corepack pnpm build:ui
+      - name: Run native tests
+        run: corepack pnpm test:native
+      - name: Verify fresh database bootstrap
+        run: corepack pnpm db:bootstrap
+      - name: Verify repeated migration
+        run: corepack pnpm db:migrate
+      - name: Inspect migration status
+        run: corepack pnpm db:status
+
+  quality:
+    name: Windows quality checks
+    needs: [scope, frontend, native]
+    if: always()
+    runs-on: windows-2022
+    timeout-minutes: 5
+    env:
+      SCOPE_RESULT: ${{ needs.scope.result }}
+      FULL_CHECKS: ${{ needs.scope.outputs.full }}
+      FRONTEND_RESULT: ${{ needs.frontend.result }}
+      NATIVE_RESULT: ${{ needs.native.result }}
+    steps:
+      - name: Require all applicable gates
+        run: |
+          if ($env:SCOPE_RESULT -ne 'success' -or $env:FRONTEND_RESULT -ne 'success') { exit 1 }
+          if ($env:FULL_CHECKS -eq 'true' -and $env:NATIVE_RESULT -ne 'success') { exit 1 }
+          if ($env:FULL_CHECKS -ne 'true' -and $env:NATIVE_RESULT -ne 'skipped') { exit 1 }
+          Write-Output 'All applicable quality gates passed.'
