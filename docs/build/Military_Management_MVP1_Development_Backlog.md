@@ -126,7 +126,7 @@ diagnosable.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ENV-05-T01 | Completed | DevOps | Create CI pipeline | Run install, lint, typecheck, unit/integration tests, migrations and E2E smoke on supported environment. | Pull-request CI is reproducible and fails on required quality gates. | ENV-04-T09, ENV-03-T02 | CI self-validation | P0 | SDD §21 |
 | ENV-05-T02 | Completed | Backend | Create structured development logger | Add logs with campaign/day/entity/system phase/seed context. | Simulation errors can include enough state references to reproduce. | ENV-01-T03 | Logger tests | P1 | SDD §23 |
-| ENV-05-T03 | Not yet started | QA | Add test artifact retention | Retain failure logs, screenshots, traces and DB fixtures where appropriate. | Failed E2E/scenario jobs expose reproducible artifacts. | ENV-05-T01 | Forced-failure verification | P1 | SDD §21, §23 |
+| ENV-05-T03 | Completed | QA | Add test artifact retention | Retain failure logs, screenshots, traces and DB fixtures where appropriate. | Failed E2E/scenario jobs expose reproducible artifacts. | ENV-05-T01 | Forced-failure verification | P1 | SDD §21, §23 |
 
 ## ENV-06 --- Scenario framework bootstrap
 

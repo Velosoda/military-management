@@ -46,6 +46,20 @@ jobs:
         with:
           node-version: '24.13.0'
           package-manager-cache: false
+      - name: Record reproduction metadata
+        run: |
+          New-Item -ItemType Directory -Force -Path .cache/ci-logs | Out-Null
+          @{
+            commit = $env:GITHUB_SHA
+            ref = $env:GITHUB_REF
+            runId = $env:GITHUB_RUN_ID
+            attempt = $env:GITHUB_RUN_ATTEMPT
+            job = $env:GITHUB_JOB
+            runner = $env:RUNNER_OS
+            node = (node --version)
+            pnpm = (Get-Content package.json | ConvertFrom-Json).packageManager
+            rust = $env:RUSTUP_TOOLCHAIN
+          } | ConvertTo-Json | Set-Content .cache/ci-logs/context.json
       - name: Cache pnpm downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -53,24 +67,52 @@ jobs:
           key: windows-2022-pnpm-9.15.0-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: windows-2022-pnpm-9.15.0-
       - name: Install locked workspace dependencies
-        run: corepack pnpm install --frozen-lockfile --store-dir .pnpm-store
+        run: |
+          corepack pnpm install --frozen-lockfile --store-dir .pnpm-store 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-01.log
+          exit $LASTEXITCODE
       - name: Check formatting
-        run: corepack pnpm format:check
+        run: |
+          corepack pnpm format:check 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-02.log
+          exit $LASTEXITCODE
       - name: Lint sources and tests
         if: needs.scope.outputs.full == 'true'
-        run: corepack pnpm lint
+        run: |
+          corepack pnpm lint 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-03.log
+          exit $LASTEXITCODE
       - name: Check TypeScript
         if: needs.scope.outputs.full == 'true'
-        run: corepack pnpm typecheck
+        run: |
+          corepack pnpm typecheck 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-04.log
+          exit $LASTEXITCODE
       - name: Run unit, integration and invariant tests
         if: needs.scope.outputs.full == 'true'
-        run: corepack pnpm test
+        run: |
+          corepack pnpm test 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-05.log
+          exit $LASTEXITCODE
       - name: Install pinned Playwright browser
         if: needs.scope.outputs.full == 'true'
-        run: corepack pnpm test:e2e:install
+        run: |
+          corepack pnpm test:e2e:install 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-06.log
+          exit $LASTEXITCODE
       - name: Run browser workflow smoke tests
         if: needs.scope.outputs.full == 'true'
-        run: corepack pnpm test:e2e
+        run: |
+          corepack pnpm test:e2e 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-07.log
+          exit $LASTEXITCODE
+
+      - name: Retain failed frontend diagnostics
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            .cache/ci-logs/
+            playwright-report/
+            test-results/
+            coverage/
 
   native:
     name: Native and database checks
@@ -81,6 +123,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: 1.98.1
       CARGO_TERM_COLOR: always
+      MILITARY_MANAGEMENT_DB_PATH: ./dev-data/ci.db
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -89,6 +132,20 @@ jobs:
         with:
           node-version: '24.13.0'
           package-manager-cache: false
+      - name: Record reproduction metadata
+        run: |
+          New-Item -ItemType Directory -Force -Path .cache/ci-logs | Out-Null
+          @{
+            commit = $env:GITHUB_SHA
+            ref = $env:GITHUB_REF
+            runId = $env:GITHUB_RUN_ID
+            attempt = $env:GITHUB_RUN_ATTEMPT
+            job = $env:GITHUB_JOB
+            runner = $env:RUNNER_OS
+            node = (node --version)
+            pnpm = (Get-Content package.json | ConvertFrom-Json).packageManager
+            rust = $env:RUSTUP_TOOLCHAIN
+          } | ConvertTo-Json | Set-Content .cache/ci-logs/context.json
       - name: Cache pnpm downloads
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -105,19 +162,47 @@ jobs:
           key: windows-2022-rust-1.98.1-${{ hashFiles('**/Cargo.lock') }}-${{ github.sha }}
           restore-keys: windows-2022-rust-1.98.1-${{ hashFiles('**/Cargo.lock') }}-
       - name: Install pinned Rust toolchain
-        run: rustup toolchain install 1.98.1 --profile minimal
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-08.log
+          exit $LASTEXITCODE
       - name: Install locked workspace dependencies
-        run: corepack pnpm install --frozen-lockfile --store-dir .pnpm-store
+        run: |
+          corepack pnpm install --frozen-lockfile --store-dir .pnpm-store 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-09.log
+          exit $LASTEXITCODE
       - name: Build frontend assets for the native test build
-        run: corepack pnpm build:ui
+        run: |
+          corepack pnpm build:ui 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-10.log
+          exit $LASTEXITCODE
       - name: Run native tests
-        run: corepack pnpm test:native
+        run: |
+          corepack pnpm test:native 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-11.log
+          exit $LASTEXITCODE
       - name: Verify fresh database bootstrap
-        run: corepack pnpm db:bootstrap
+        run: |
+          corepack pnpm db:bootstrap 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-12.log
+          exit $LASTEXITCODE
       - name: Verify repeated migration
-        run: corepack pnpm db:migrate
+        run: |
+          corepack pnpm db:migrate 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-13.log
+          exit $LASTEXITCODE
       - name: Inspect migration status
-        run: corepack pnpm db:status
+        run: |
+          corepack pnpm db:status 2>&1 | Tee-Object -FilePath .cache/ci-logs/step-14.log
+          exit $LASTEXITCODE
+
+      - name: Retain failed native diagnostics
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: native-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 14
+          if-no-files-found: warn
+          include-hidden-files: true
+          path: |
+            .cache/ci-logs/
+            dev-data/ci.db
+            dev-data/ci.db-wal
+            dev-data/ci.db-shm
 
   quality:
     name: Windows quality checks
