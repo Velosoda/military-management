@@ -8,6 +8,7 @@ import {
 } from '../../../../packages/scenarios/src/index';
 
 type DiagnosticState = { days: number; lastDraw: number };
+import { emptyWorldLab } from './empty-world-lab';
 
 /** Dev-only control probe. This is not EmptyWorld or the authoritative game clock. */
 export function createDevelopmentLab() {
@@ -36,8 +37,8 @@ export function createDevelopmentLab() {
       }
     ]
   });
-  return createSimulationLab(
-    registry.list().map((metadata) => ({
+  return createSimulationLab([
+    ...registry.list().map((metadata) => ({
       ...metadata,
       load(seed: bigint) {
         const session = registry.build(metadata.id, seed);
@@ -69,8 +70,9 @@ export function createDevelopmentLab() {
           }
         };
       }
-    }))
-  );
+    })),
+    emptyWorldLab
+  ]);
 }
 
 // Own the diagnostic session outside React so navigation does not reset it.

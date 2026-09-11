@@ -34,24 +34,29 @@ export default function SimulationLabPage({
   return (
     <section className="space-y-5" aria-label="Simulation Lab controls">
       <p className="text-muted">
-        Development tools. The diagnostic scenario tests these controls; game scenarios and the
-        campaign clock arrive in later tickets.
+        Development tools. EmptyWorld provides the baseline campaign fixture; the diagnostic
+        scenario tests time controls. The campaign clock arrives in a later ticket.
       </p>
       {scenarios.length === 0 ? <p>No scenarios registered.</p> : null}
       <form
         className="flex flex-wrap items-end gap-4"
         onSubmit={handleSubmit(({ scenarioId, seed }) => act(() => service.load(scenarioId, seed)))}
       >
-        <label className="grid gap-1">
-          Scenario
-          <select className={field} {...register('scenarioId')} disabled={!scenarios.length}>
+        <div className="grid gap-1">
+          <label htmlFor="lab-scenario">Scenario</label>
+          <select
+            id="lab-scenario"
+            className={field}
+            {...register('scenarioId')}
+            disabled={!scenarios.length}
+          >
             {scenarios.map((scenario) => (
               <option key={scenario.id} value={scenario.id}>
                 {scenario.name}
               </option>
             ))}
           </select>
-        </label>
+        </div>
         <label className="grid gap-1">
           Seed override
           <input
@@ -69,7 +74,10 @@ export default function SimulationLabPage({
         <Button disabled={!view} onClick={() => act(() => service.reset())}>
           Reset scenario
         </Button>
-        <Button disabled={!view} onClick={() => act(() => service.advanceDays(1))}>
+        <Button
+          disabled={!view || Boolean(view.advanceUnavailableReason)}
+          onClick={() => act(() => service.advanceDays(1))}
+        >
           Advance 1 day
         </Button>
         <label className="grid gap-1">
@@ -77,7 +85,7 @@ export default function SimulationLabPage({
           <input className={field} type="number" min="1" max="365" step="1" {...register('days')} />
         </label>
         <Button
-          disabled={!view}
+          disabled={!view || Boolean(view.advanceUnavailableReason)}
           onClick={() => act(() => service.advanceDays(Number(getValues('days'))))}
         >
           Advance N days
@@ -86,6 +94,7 @@ export default function SimulationLabPage({
           Check invariants
         </Button>
       </div>
+      {view?.advanceUnavailableReason ? <p>{view.advanceUnavailableReason}</p> : null}
       {error ? (
         <p role="alert" className="text-danger">
           {error}
