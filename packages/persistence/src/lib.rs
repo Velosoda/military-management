@@ -1,6 +1,8 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
 pub mod development;
 mod migrations;
+#[cfg(test)]
+mod test_support;
 mod transactions;
 use rusqlite::Connection;
 use std::{error::Error, fs, path::Path, sync::Mutex, time::Duration};
@@ -100,10 +102,10 @@ mod tests {
 
     #[test]
     fn env_03_t01_enforces_foreign_keys_on_every_open() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("foreign-keys.db");
+        let fixture = crate::test_support::TestDatabase::new().unwrap();
+        let path = fixture.path();
         for _ in 0..2 {
-            let db = Database::open(&path).unwrap();
+            let db = Database::open(path).unwrap();
             assert!(db.foreign_keys_enabled().unwrap());
             let connection = db.connection.lock().unwrap();
             connection
@@ -120,6 +122,7 @@ mod tests {
                 rusqlite::ffi::SQLITE_CONSTRAINT_FOREIGNKEY
             );
         }
+        fixture.close().unwrap();
     }
 
     #[test]
