@@ -4,31 +4,32 @@
 
 ## Summary
 
-Adds Windows pull-request CI for locked dependency installation, frontend build, aggregate quality checks, real database bootstrap/migrations and Chromium E2E smoke tests.
+Adds Windows pull-request CI with cached dependency/native builds and parallel frontend/browser and native/database checks. Documentation-only PRs run formatting; a stable final gate reports success only when every applicable check passes.
 
 ## What I changed
 
-- Added a read-only GitHub Actions workflow triggered by main PRs/pushes and manual dispatch.
-- Pinned action revisions, Node and Rust versions; reused the repository's pnpm and lockfiles.
-- Used the existing root commands as required gates, with cancellation of superseded PR runs and a job timeout.
-- Documented environment, failure handling and the distinction between checks and branch protection.
+- Pinned action revisions, Node and Rust; retained frozen pnpm and locked Cargo installation.
+- Added conservative full-PR change detection with tests; unknown changes/history require full checks.
+- Cached pnpm downloads and compatible Cargo build outputs without skipping test execution.
+- Split frontend/browser and native/database validation into independent jobs, retaining the Windows quality checks result.
+- Documented cache lifetime, cold runs, branch visibility and validation boundaries.
 
 ## How to test / QA
 
-Inspect the PR's **Windows quality checks** run. Local gates: `corepack pnpm check` and `corepack pnpm test:e2e`, plus `corepack pnpm db:bootstrap` and `corepack pnpm db:migrate` on a disposable development database.
+Inspect **Windows quality checks** and both job logs. Local commands remain `corepack pnpm check` and `corepack pnpm test:e2e`.
 
-The [successful hosted run](https://github.com/Velosoda/military-management/actions/runs/34559338584) passed on a fresh Windows runner, including all required quality, database and browser gates. The aggregate includes six regression cases proving each stage failure returns nonzero and stops later stages.
+The [original cold run](https://github.com/Velosoda/military-management/actions/runs/34559338584) passed 72 Vitest, 29 native and three browser tests, plus database bootstrap/repeated migration. Scope-classifier tests pass locally. Hosted validation of the optimized workflow is pending.
 
 ## Artifacts
 
-GitHub step logs are available. Downloadable diagnostic artifacts remain ENV-05-T03.
+GitHub step logs. Downloadable diagnostic artifacts remain ENV-05-T03. Build/download caches exclude databases, credentials and test reports.
 
 ## Checklist
 
-- [x] Tests / quality gates pass in CI
+- [x] Tests added / updated
 - [x] README / docs updated
-- [x] Build verified on clean environment
+- [ ] Optimized CI verified on hosted environment
 
 ## Related Tickets
 
-Depends on completed ENV-04-T09 and ENV-03-T02. Artifact retention is ENV-05-T03; release packaging is REL-01-T01.
+Depends on completed ENV-04-T09 and ENV-03-T02. Artifact retention is ENV-05-T03; release packaging is REL-01-T01. Branch protection settings are unchanged.
