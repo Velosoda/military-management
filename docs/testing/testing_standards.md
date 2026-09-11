@@ -29,7 +29,7 @@ The runner self-test launches a separate Vitest process against one intentional 
 
 Infrastructure coverage includes runtime version boundaries, non-destructive provisioning, invalid CLI commands, real SQLite migrations/history validation, transaction rollback and database bootstrap/doctor smoke verification. See [database readiness](../persistence/database_bootstrap.md) and [transactions](../persistence/sqlite_transactions.md).
 
-The testing foundation now includes React interaction tests, Playwright browser smoke tests, property testing, the shared invariant framework and deterministic RNG checks. Scenario infrastructure remains in ENV-06. These layers establish test infrastructure; actual gameplay coverage grows with each implemented feature.
+The testing foundation now includes React interaction tests, Playwright browser smoke tests, property testing, the shared invariant framework, deterministic RNG checks and the [scenario definition framework](scenario_framework.md). Scenario entity builders and Simulation Lab integration remain in later ENV-06 tickets. These layers establish test infrastructure; actual gameplay coverage grows with each implemented feature.
 
 To forward Vitest options, use explicit `corepack pnpm run test <options>`; pnpm?s `test` shorthand may interpret options itself. The initial measured baseline is 34.9% line coverage overall and 100% line/branch coverage for `scripts/environment.mjs`. These figures describe the current scaffold, not a target or proof of comprehensive behavior coverage.
 
