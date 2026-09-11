@@ -17,7 +17,7 @@ Native development startup now applies ordered, embedded SQLite migrations and r
 
 - Run `corepack pnpm check` for frontend/environment and native tests.
 - Run `corepack pnpm dev` with a disposable database path. Expect Home and a log reporting schema version 1; repeat startup must preserve the single history row.
-- Query `schema_migrations` with an inspection tool as documented in `docs/sqlite_migrations.md`.
+- Query `schema_migrations` with an inspection tool as documented in `docs/persistence/sqlite_migrations.md`.
 
 Validation: the full check passed all 52 tests. Rust formatting and diff checks passed. Native startup reached Home at version 1; repeat startup preserved both the single history row and the database's exact bytes. Local ignored smoke evidence is under `.cache/ENV-03-T02*`. Production packaging was not rerun.
 

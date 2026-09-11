@@ -12,7 +12,7 @@ This repository is implemented from the authoritative design and architecture do
 ## Work Discipline
 
 - Work Epic → Story → Task/Ticket.
-- Follow [the kickoff workflow](docs/ticket_kickoff.md). Routine foundation tickets proceed after a brief scope update without mandatory questions. Ask before implementation when a material technical decision or unresolved requirement needs user input. From Epic 01 onward, clarify gameplay rules, player workflows, and acceptance examples wherever needed; reuse decisions already supplied.
+- Follow [the kickoff workflow](docs/workflow/ticket_kickoff.md). Routine foundation tickets proceed after a brief scope update without mandatory questions. Ask before implementation when a material technical decision or unresolved requirement needs user input. From Epic 01 onward, clarify gameplay rules, player workflows, and acceptance examples wherever needed; reuse decisions already supplied.
 - A Task/Ticket is the normal unit of implementation and review.
 - Use exactly one ticket per branch and PR. Identify that ticket from the branch and set only its backlog Status to `In progress` before working on it. Defer unrelated repairs and ticket-status changes to their own branches and PRs.
 - Mark a ticket `Completed` only after checking its own acceptance criteria against the actual code and validation evidence. Keep unfinished work `In progress`; do not infer completion from an existing scaffold or from another ticket's success.
@@ -24,7 +24,7 @@ This repository is implemented from the authoritative design and architecture do
 
 ## Architecture
 
-- Follow [React engineering standards](docs/react_standards.md) for frontend work: colocate state, derive values, use composition, avoid premature abstractions, and test observable behavior.
+- Follow [React engineering standards](docs/frontend/react_standards.md) for frontend work: colocate state, derive values, use composition, avoid premature abstractions, and test observable behavior.
 
 - Canonical dependency direction: Desktop/UI → Application → Domain/Simulation; Persistence sits behind repository/data-access boundaries.
 - Domain and simulation code must not depend on React or Tauri.

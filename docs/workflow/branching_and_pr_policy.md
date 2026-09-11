@@ -21,6 +21,6 @@ PR description pattern:
 
 Agent guidance:
 
-- Before implementing a new ticket, follow `docs/ticket_kickoff.md` to establish shared scope with the user.
+- Before implementing a new ticket, follow `docs/workflow/ticket_kickoff.md` to establish shared scope with the user.
 - When creating branches, create one branch per ticket.
 - When an agent opens a PR, use the ticket ID plus short summary as the title and populate the PR body from the template.

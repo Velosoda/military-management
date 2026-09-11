@@ -28,4 +28,4 @@ Verified on Windows on 2026-09-07: `corepack pnpm check` passed all 40 existing 
 
 Migration/schema tracking is delivered by ENV-03-T02. Developer commands are delivered by ENV-03-T03; `db:status` opens existing databases read-only and does not create missing ones. The [transaction helper](sqlite_transactions.md) is delivered by ENV-03-T04. [Bootstrap/doctor readiness](database_bootstrap.md) is delivered by ENV-03-T05. The TypeScript persistence package manifest remains the workspace ownership marker; it exports no placeholder frontend SQL API.
 
-For new repository tests, use the [SQLite test harness](sqlite_test_harness.md) (ENV-04-T03) to start with a migrated disposable database.
+For new repository tests, use the [SQLite test harness](../testing/sqlite_test_harness.md) (ENV-04-T03) to start with a migrated disposable database.

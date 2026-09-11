@@ -15,7 +15,7 @@ Adds DOM interaction tests to the existing Vitest runner. Representative game co
 
 ## How to test / QA
 
-Run `corepack pnpm check`. Interaction tests run from the ordinary root test command and contribute to `coverage/index.html`. Read [testing standards](../testing_standards.md) for the per-file DOM opt-in and helper usage.
+Run `corepack pnpm check`. Interaction tests run from the ordinary root test command and contribute to `coverage/index.html`. Read [testing standards](../testing/testing_standards.md) for the per-file DOM opt-in and helper usage.
 
 ## Validation
 

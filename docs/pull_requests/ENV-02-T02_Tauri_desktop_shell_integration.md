@@ -16,7 +16,7 @@ From the repository root, run `corepack pnpm run doctor`, `corepack pnpm check`,
 
 ## Validation
 
-See [project audit](../docs/project_audit.md) for actual results. The full quality gate passes 22 tests. The root development command served the React entry point through Vite and opened a responsive Tauri debug window. Native release build produced the executable and both MSI/NSIS installers; the release executable launch smoke confirmed a responsive process and the expected window title. HMR edit/reload, visual rendering, installer execution and networking-disabled startup remain separate follow-up validation.
+See [project audit](../audits/project_audit.md) for actual results. The full quality gate passes 22 tests. The root development command served the React entry point through Vite and opened a responsive Tauri debug window. Native release build produced the executable and both MSI/NSIS installers; the release executable launch smoke confirmed a responsive process and the expected window title. HMR edit/reload, visual rendering, installer execution and networking-disabled startup remain separate follow-up validation.
 
 ## Expected artifacts
 
