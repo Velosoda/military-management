@@ -109,6 +109,13 @@ simulation.
 
 ## 4.1 Simulation Tick
 
+**Campaign calendar (player decision):** Display calendar dates and time.
+Use 1 January 2005 at 00:00 as the fixed initial development starting point,
+not a randomly selected date on each load. Starting years and warfare eras
+may become selectable later, including the Cold War, World War I and Roman
+eras. The current date is a configurable default, not a restriction to modern
+warfare. Era-specific content and rules are future work.
+
 MVP1 uses a **15-minute simulation tick**.
 
 The tick is an internal simulation interval, not a mandatory player

@@ -170,6 +170,14 @@ MovementProgress
 
 ## 7.1 Clock
 
+**Campaign calendar (player decision):** Persist calendar date/time, with
+2005-01-01 00:00 as the initial development default. Treat it as campaign
+time independent of the host computer's clock and timezone. Keep the
+starting date configurable and avoid a modern-era-only validation rule so
+future starting-year/era selection can support historical campaigns.
+Historical calendar conventions and era-specific gameplay are deferred;
+this decision does not add those systems to WORLD-01-T01.
+
 Use an authoritative campaign game timestamp with a fixed **15-minute
 tick duration**.
 
