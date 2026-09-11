@@ -201,7 +201,10 @@ mod tests {
         let bytes = std::fs::read(&path).unwrap();
         assert!(run_at(dir.path(), &path, "status")
             .unwrap()
-            .contains("schema_version=1"));
+            .contains(&format!(
+                "schema_version={}",
+                crate::migrations::latest_version()
+            )));
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
     }
 
@@ -222,7 +225,10 @@ mod tests {
         std::fs::write(&other, b"untouched").unwrap();
         run_at(dir.path(), &path, "reset").unwrap();
         let database = Database::open_read_only(&path).unwrap();
-        assert_eq!(database.schema_version().unwrap(), 1);
+        assert_eq!(
+            database.schema_version().unwrap(),
+            crate::migrations::latest_version()
+        );
         assert!(database
             .connection
             .lock()

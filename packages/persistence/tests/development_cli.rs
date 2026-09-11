@@ -45,9 +45,23 @@ fn env_03_t03_cli_status_migrate_seed_reset_round_trip() {
     let db = rusqlite::Connection::open(&path).unwrap();
     assert!(db.prepare("SELECT * FROM parent").is_err());
     let version: u32 = db
-        .query_row("SELECT version FROM schema_migrations", [], |r| r.get(0))
+        .query_row("SELECT max(version) FROM schema_migrations", [], |r| {
+            r.get(0)
+        })
         .unwrap();
-    assert_eq!(version, 1);
+    assert_eq!(
+        version,
+        military_management_persistence::Database::open_read_only(&path)
+            .unwrap()
+            .schema_version()
+            .unwrap()
+    );
+    assert_eq!(
+        db.query_row("SELECT count(*) FROM campaign", [], |row| row
+            .get::<_, u32>(0))
+            .unwrap(),
+        0
+    );
 }
 
 #[test]
@@ -104,7 +118,7 @@ fn env_03_t05_health_reports_pending_invalid_history_and_foreign_keys_without_re
     let before = std::fs::read(&path).unwrap();
     let pending = command(&path, "health");
     assert!(!pending.status.success());
-    assert!(String::from_utf8_lossy(&pending.stderr).contains("expected 1"));
+    assert!(String::from_utf8_lossy(&pending.stderr).contains("expected 2"));
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert!(command(&path, "bootstrap").status.success());
     {

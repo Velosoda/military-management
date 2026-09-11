@@ -1,4 +1,5 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
+pub mod campaign;
 pub mod development;
 mod migrations;
 #[cfg(test)]

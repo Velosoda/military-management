@@ -20,7 +20,7 @@ Native development startup calls the runner before publishing the database as ma
 
 ## Inspection and manual verification
 
-Run `corepack pnpm dev` with a disposable `MILITARY_MANAGEMENT_DB_PATH`. The log should include `schema version 1`, and Home should load. Stop and reopen: the version should remain 1, with a single history row and unchanged application data.
+Run `corepack pnpm dev` with a disposable `MILITARY_MANAGEMENT_DB_PATH`. The log should include `schema version 2` (WORLD-01-T01), and Home should load. Stop and reopen: the version should remain 2, with two history rows and unchanged application data. Migration 2 adds [campaign storage](campaign_storage.md); it does not create a campaign record.
 
 From a SQLite inspection tool, use:
 
