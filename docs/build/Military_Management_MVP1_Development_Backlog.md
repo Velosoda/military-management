@@ -116,6 +116,7 @@ simulation code exists so every system is born testable.
 | ENV-04-T07 | Completed | QA | Create deterministic RNG service | Implement explicit seeded RNG/derived streams and prohibit uncontrolled simulation `Math.random()`. | Same seed reproduces sequence; simulation direct randomness is lint/review blocked where practical. | ENV-01-T03 | RNG tests | P0 | SDD §13 |
 | ENV-04-T08 | Completed | DevEx | Configure ESLint, Prettier and strict TypeScript checks | Establish shared code-quality configuration across workspace. | Root lint/format/typecheck commands cover all packages. | ENV-01-T03 | Config smoke | P0 | SDD §2 |
 | ENV-04-T09 | Completed | DevEx | Add aggregate `pnpm check` | Run format check, lint, typecheck, unit/integration and critical invariants in stable order. | One root command is suitable for pre-commit/pre-PR validation. | ENV-04-T01, ENV-04-T08 | CI execution | P0 | SDD §25.1, §30 |
+| ENV-04-T10 | Completed | Configuration | Remove deprecated TypeScript baseUrl | Remove redundant baseUrl settings while retaining relative path aliases. | Root and desktop typechecks and frontend build pass without baseUrl or deprecation suppression. | ENV-04-T08 | Typecheck + frontend build | P1 | SDD §2 |
 
 ## ENV-05 --- CI and diagnostics
 
