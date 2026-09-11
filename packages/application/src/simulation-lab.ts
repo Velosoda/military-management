@@ -7,6 +7,7 @@ export type LabView = {
   summary: string;
   invariants: InvariantReport;
   reason: string;
+  advanceUnavailableReason?: string;
 };
 
 /** A scenario adapter owns the state and translates requested days into simulation work. */
@@ -61,7 +62,10 @@ export function createSimulationLab(scenarios: readonly LabScenario[]) {
       if (!Number.isInteger(days) || days < 1 || days > 365) {
         throw new Error('Choose a whole number of days from 1 to 365.');
       }
-      return active().advanceDays(days);
+      const session = active();
+      const unavailable = session.inspect().advanceUnavailableReason;
+      if (unavailable) throw new Error(unavailable);
+      return session.advanceDays(days);
     },
     checkInvariants: () => active().checkInvariants()
   };

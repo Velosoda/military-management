@@ -2,6 +2,8 @@
 
 Run `pnpm dev` to open the canonical Tauri development window, then select **Simulation Lab** in the left navigation.
 
+[EmptyWorld](empty_world.md) is available for baseline campaign-fixture loading and invariant checks (ENV-06-T04). Its time controls are disabled until the campaign clock exists. The steps below exercise the separate diagnostic scenario.
+
 1. Select **Lab controls diagnostic**. Leave Seed override empty for seed 42, or enter an unsigned 64-bit decimal integer.
 2. Select **Load scenario**. Check the effective seed, completed steps, diagnostic summary and invariant results.
 3. Use **Advance 1 day**, or enter a whole number from 1 to 365 and select **Advance N days**.

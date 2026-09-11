@@ -1,5 +1,24 @@
 import { test, expect } from './fixtures';
 
+test('ENV-06-T04 EmptyWorld loads and resets with passing invariants', async ({ page }) => {
+  await page.goto('/#/simulation-lab');
+  await page.getByLabel('Scenario', { exact: true }).selectOption('empty-world');
+  await page.getByLabel('Seed override').fill('18446744073709551615');
+  await page.getByRole('button', { name: 'Load scenario' }).click();
+  await expect(page.getByText('Loaded scenario: EmptyWorld')).toBeVisible();
+  await expect(page.getByText('Effective seed: 18446744073709551615')).toBeVisible();
+  const summary = page.getByText(/^Campaign: EmptyWorld;/);
+  await expect(summary).toContainText('people: 0; formations: 0; inventory: 0;');
+  const initial = await summary.textContent();
+  await expect(page.getByRole('button', { name: 'Advance 1 day', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Advance N days' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Check invariants' }).click();
+  await expect(page.getByText('Invariants: Passed', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset scenario' }).click();
+  await expect(summary).toHaveText(initial!);
+  await expect(page.getByText('Completed steps: 0')).toBeVisible();
+});
+
 test('ENV-06-T03 lab loads, advances, resets and replays with an explicit seed', async ({
   page
 }) => {
