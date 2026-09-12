@@ -755,6 +755,11 @@ the real creation date/time and a unique identifier so repeated names or
 simultaneous creations never overwrite another save. The creation date is
 separate from the campaign's starting game date (2005-01-01 by default).
 
+**Saving the current campaign (WORLD-01-T03):** Save updates the current
+campaign file, not a new checkpoint or copy. Committed game changes already
+persist; Save confirms that the current file has been saved successfully.
+Failed saves must report an error without replacing another campaign.
+
 A minimal playable scenario should prove the following loop:
 
 ``` text

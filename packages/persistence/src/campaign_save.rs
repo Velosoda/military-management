@@ -6,6 +6,20 @@ pub fn schema_version() -> u32 {
     crate::migrations::latest_version()
 }
 
+pub(crate) fn validate_file_name(file_name: &str) -> PersistenceResult<()> {
+    if !file_name.starts_with("campaign-")
+        || !file_name.ends_with(".sqlite")
+        || file_name.len() > 128
+        || file_name.contains("..")
+        || !file_name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'.')
+    {
+        return Err("Invalid campaign save filename".into());
+    }
+    Ok(())
+}
+
 /// Create a new save, returning only committed metadata (WORLD-01-T02).
 ///
 /// ```
@@ -30,16 +44,7 @@ pub fn create(
     file_name: &str,
     campaign: &CampaignRecord,
 ) -> PersistenceResult<CampaignRecord> {
-    if !file_name.starts_with("campaign-")
-        || !file_name.ends_with(".sqlite")
-        || file_name.len() > 128
-        || file_name.contains("..")
-        || !file_name
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'.')
-    {
-        return Err("Invalid campaign save filename".into());
-    }
+    validate_file_name(file_name)?;
     fs::create_dir_all(directory)?;
     let path = directory.join(file_name);
     // Refuse orphaned SQLite sidecars as well as an existing main file.

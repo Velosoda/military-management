@@ -1,0 +1,347 @@
+//! WORLD-01-T03: inspect/load existing saves and confirm durability of the selected file.
+use crate::{campaign, campaign::CampaignRecord, campaign_save, migrations, PersistenceResult};
+use rusqlite::{Connection, OpenFlags, TransactionBehavior};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    time::Duration,
+};
+
+pub struct SaveEntry {
+    pub file_name: String,
+    pub result: Result<CampaignRecord, String>,
+}
+
+fn path(directory: &Path, file_name: &str) -> PersistenceResult<PathBuf> {
+    campaign_save::validate_file_name(file_name)?;
+    let path = directory.join(file_name);
+    if !fs::symlink_metadata(&path)?.file_type().is_file() {
+        return Err("Select a regular campaign save file, not a directory or link".into());
+    }
+    Ok(path)
+}
+
+fn compatible(
+    connection: &Connection,
+    simulation_version: &str,
+) -> PersistenceResult<CampaignRecord> {
+    let version = migrations::schema_version(connection)?;
+    if version != campaign_save::schema_version() {
+        return Err(format!("Save schema version {version} is unsupported; this application requires {}. Use a compatible application version or restore a compatible backup; do not reset this save.", campaign_save::schema_version()).into());
+    }
+    let campaign = campaign::read(connection)?.ok_or(
+        "Save is incomplete: no campaign metadata. Select another save or restore a backup.",
+    )?;
+    if campaign.schema_version != version {
+        return Err(
+            "Campaign schema version does not match its database. Restore a valid backup.".into(),
+        );
+    }
+    if campaign.simulation_version != simulation_version || simulation_version.trim().is_empty() {
+        return Err(format!("Save simulation version '{}' is unsupported; this application requires '{simulation_version}'. Use the matching application version or select another save.", campaign.simulation_version).into());
+    }
+    if [&campaign.id, &campaign.name]
+        .iter()
+        .any(|value| value.trim().is_empty() || value.contains('\0'))
+        || campaign.game_time_minutes.unsigned_abs() > 144_000_000_000
+        || campaign.status != "active"
+    {
+        return Err("Save contains invalid campaign metadata. Restore a valid backup.".into());
+    }
+    Ok(campaign)
+}
+
+/// Never creates or migrates files; one consistent read transaction per save.
+pub fn load(
+    directory: &Path,
+    file_name: &str,
+    simulation_version: &str,
+) -> PersistenceResult<CampaignRecord> {
+    let result = (|| {
+        let path = path(directory, file_name)?;
+        let mut connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        connection.busy_timeout(Duration::from_secs(5))?;
+        let transaction = connection.transaction()?;
+        let campaign = compatible(&transaction, simulation_version)?;
+        transaction.commit()?;
+        Ok(campaign)
+    })();
+    result.map_err(|error: Box<dyn std::error::Error + Send + Sync>| {
+        format!("Cannot load '{file_name}': {error}. Select a compatible save or restore a backup.")
+            .into()
+    })
+}
+
+/// Newest generated filenames first; damaged entries remain visible with individual errors.
+pub fn list(directory: &Path, simulation_version: &str) -> PersistenceResult<Vec<SaveEntry>> {
+    let entries = match fs::read_dir(directory) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(vec![]),
+        Err(error) => return Err(format!("Cannot list campaign saves: {error}").into()),
+    };
+    let mut results = vec![];
+    for entry in entries {
+        let entry = entry?;
+        let Some(file_name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if !file_name.starts_with("campaign-") || !file_name.ends_with(".sqlite") {
+            continue;
+        }
+        results.push(SaveEntry {
+            result: load(directory, &file_name, simulation_version)
+                .map_err(|error| error.to_string()),
+            file_name,
+        });
+    }
+    results.sort_by(|a, b| b.file_name.cmp(&a.file_name));
+    Ok(results)
+}
+
+/// Save is a durability barrier for already committed authoritative state, never a UI snapshot.
+pub fn save(
+    directory: &Path,
+    file_name: &str,
+    campaign_id: &str,
+    simulation_version: &str,
+) -> PersistenceResult<CampaignRecord> {
+    let result = (|| {
+        let path = path(directory, file_name)?;
+        // READ_WRITE without CREATE: a missing save must never become an empty database.
+        let mut connection = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        connection.busy_timeout(Duration::from_secs(5))?;
+        connection.pragma_update(None, "foreign_keys", true)?;
+        connection.pragma_update(None, "synchronous", "FULL")?;
+        let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let campaign = compatible(&transaction, simulation_version)?;
+        if campaign.id != campaign_id {
+            return Err(
+                "The selected save now contains a different campaign. Load it again before saving."
+                    .into(),
+            );
+        }
+        transaction.commit()?;
+        let (busy, _, _): (i64, i64, i64) =
+            connection.query_row("PRAGMA wal_checkpoint(FULL)", [], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })?;
+        if busy != 0 {
+            return Err(
+                "Save is busy in another session. Finish that operation and retry saving.".into(),
+            );
+        }
+        fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .open(path)?
+            .sync_all()?;
+        Ok(campaign)
+    })();
+    result.map_err(|error: Box<dyn std::error::Error + Send + Sync>| {
+        format!("Cannot save '{file_name}': {error}. Existing campaign data has not been replaced.")
+            .into()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    const VERSION: &str = "simulation-v1";
+    const NAME: &str = "campaign-2026-09-11-test.sqlite";
+    fn fixture(directory: &Path, file_name: &str, id: &str) -> CampaignRecord {
+        let campaign = CampaignRecord {
+            id: id.into(),
+            name: "New Campaign".into(),
+            seed: u64::MAX,
+            game_time_minutes: 18_408_960,
+            schema_version: campaign_save::schema_version(),
+            simulation_version: VERSION.into(),
+            status: "active".into(),
+        };
+        campaign_save::create(directory, file_name, &campaign).unwrap();
+        campaign
+    }
+
+    #[test]
+    fn world_01_t03_lists_valid_and_damaged_saves_without_modifying_any_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let missing = directory.path().join("missing");
+        assert!(list(&missing, VERSION).unwrap().is_empty());
+        assert!(!missing.exists());
+        let good = fixture(directory.path(), NAME, "one");
+        fs::write(directory.path().join("campaign-z.sqlite"), b"corrupt").unwrap();
+        fs::write(directory.path().join("notes.txt"), b"ignore").unwrap();
+        let original = fs::read(directory.path().join(NAME)).unwrap();
+        let entries = list(directory.path(), VERSION).unwrap();
+        assert_eq!(entries.len(), 2);
+        assert_eq!(entries[0].file_name, "campaign-z.sqlite");
+        assert!(entries[0]
+            .result
+            .as_ref()
+            .unwrap_err()
+            .contains("Cannot load"));
+        assert_eq!(entries[1].result.as_ref().unwrap(), &good);
+        assert_eq!(load(directory.path(), NAME, VERSION).unwrap(), good);
+        assert_eq!(fs::read(directory.path().join(NAME)).unwrap(), original);
+        assert_eq!(
+            fs::read(directory.path().join("campaign-z.sqlite")).unwrap(),
+            b"corrupt"
+        );
+        directory.close().unwrap();
+    }
+
+    #[test]
+    fn world_01_t03_save_uses_current_committed_state_and_only_the_selected_file() {
+        let directory = tempfile::tempdir().unwrap();
+        let original = fixture(directory.path(), NAME, "one");
+        let other = fixture(directory.path(), "campaign-other.sqlite", "two");
+        let before_other = fs::read(directory.path().join("campaign-other.sqlite")).unwrap();
+        let connection = Connection::open(directory.path().join(NAME)).unwrap();
+        connection
+            .execute(
+                "UPDATE campaign SET name = 'Progress', game_time_minutes = game_time_minutes + 15",
+                [],
+            )
+            .unwrap();
+        drop(connection);
+        let saved = save(directory.path(), NAME, &original.id, VERSION).unwrap();
+        assert_eq!(saved.name, "Progress");
+        assert_eq!(saved.game_time_minutes, original.game_time_minutes + 15);
+        assert_eq!(saved.seed, original.seed);
+        assert_eq!(load(directory.path(), NAME, VERSION).unwrap(), saved);
+        assert_eq!(
+            load(directory.path(), "campaign-other.sqlite", VERSION).unwrap(),
+            other
+        );
+        assert_eq!(
+            fs::read(directory.path().join("campaign-other.sqlite")).unwrap(),
+            before_other
+        );
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 2);
+        directory.close().unwrap();
+    }
+
+    #[test]
+    fn world_01_t03_save_flushes_wal_data_into_the_current_file() {
+        let directory = tempfile::tempdir().unwrap();
+        fixture(directory.path(), NAME, "one");
+        let connection = Connection::open(directory.path().join(NAME)).unwrap();
+        connection.execute_batch("PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; UPDATE campaign SET name='WAL progress';").unwrap();
+        assert_eq!(
+            save(directory.path(), NAME, "one", VERSION).unwrap().name,
+            "WAL progress"
+        );
+        // Copy only the main file while the writer still owns a WAL connection.
+        fs::copy(
+            directory.path().join(NAME),
+            directory.path().join("campaign-copy.sqlite"),
+        )
+        .unwrap();
+        assert_eq!(
+            load(directory.path(), "campaign-copy.sqlite", VERSION)
+                .unwrap()
+                .name,
+            "WAL progress"
+        );
+        drop(connection);
+        directory.close().unwrap();
+    }
+
+    #[test]
+    fn world_01_t03_missing_unsafe_or_replaced_saves_are_never_created_or_overwritten() {
+        let directory = tempfile::tempdir().unwrap();
+        for name in [
+            "campaign-missing.sqlite",
+            "../campaign-escape.sqlite",
+            "campaign-/bad.sqlite",
+        ] {
+            assert!(load(directory.path(), name, VERSION).is_err());
+            assert!(save(directory.path(), name, "id", VERSION).is_err());
+        }
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 0);
+        fixture(directory.path(), NAME, "replacement");
+        let original = fs::read(directory.path().join(NAME)).unwrap();
+        assert!(save(directory.path(), NAME, "original-id", VERSION)
+            .unwrap_err()
+            .to_string()
+            .contains("different campaign"));
+        assert_eq!(fs::read(directory.path().join(NAME)).unwrap(), original);
+        fs::create_dir(directory.path().join("campaign-folder.sqlite")).unwrap();
+        assert!(load(directory.path(), "campaign-folder.sqlite", VERSION)
+            .unwrap_err()
+            .to_string()
+            .contains("regular campaign"));
+        directory.close().unwrap();
+    }
+
+    #[test]
+    fn world_01_t03_incompatible_or_invalid_saves_are_rejected_without_repair() {
+        let directory = tempfile::tempdir().unwrap();
+        for (sql, expected) in [
+            (
+                "DELETE FROM schema_migrations WHERE version=2",
+                "schema version 1",
+            ),
+            (
+                "INSERT INTO schema_migrations(version,name,sql) VALUES (3,'future','future')",
+                "newer",
+            ),
+            (
+                "UPDATE schema_migrations SET sql='edited' WHERE version=2",
+                "differs",
+            ),
+            ("DELETE FROM campaign", "incomplete"),
+            ("UPDATE campaign SET schema_version=1", "does not match"),
+            (
+                "UPDATE campaign SET simulation_version='future-v2'",
+                "simulation version",
+            ),
+            (
+                "PRAGMA ignore_check_constraints=ON; UPDATE campaign SET status='invalid'",
+                "invalid campaign",
+            ),
+            (
+                "DROP TRIGGER campaign_identity_immutable; PRAGMA ignore_check_constraints=ON; UPDATE campaign SET root_seed='01'",
+                "canonical",
+            ),
+        ] {
+            let file_name = format!(
+                "campaign-case-{}.sqlite",
+                fs::read_dir(directory.path()).unwrap().count()
+            );
+            fixture(directory.path(), &file_name, "one");
+            let connection = Connection::open(directory.path().join(&file_name)).unwrap();
+            connection.execute_batch(sql).unwrap();
+            drop(connection);
+            let before = fs::read(directory.path().join(&file_name)).unwrap();
+            let error = load(directory.path(), &file_name, VERSION)
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains(expected), "{error}");
+            assert!(save(directory.path(), &file_name, "one", VERSION).is_err());
+            assert_eq!(fs::read(directory.path().join(&file_name)).unwrap(), before);
+        }
+        directory.close().unwrap();
+    }
+
+    #[test]
+    fn world_01_t03_save_reports_busy_writer_then_allows_retry_without_losing_progress() {
+        let directory = tempfile::tempdir().unwrap();
+        fixture(directory.path(), NAME, "one");
+        let mut connection = Connection::open(directory.path().join(NAME)).unwrap();
+        let transaction = connection
+            .transaction_with_behavior(TransactionBehavior::Immediate)
+            .unwrap();
+        transaction
+            .execute("UPDATE campaign SET name='Pending progress'", [])
+            .unwrap();
+        assert!(save(directory.path(), NAME, "one", VERSION).is_err());
+        transaction.commit().unwrap();
+        assert_eq!(
+            save(directory.path(), NAME, "one", VERSION).unwrap().name,
+            "Pending progress"
+        );
+        drop(connection);
+        directory.close().unwrap();
+    }
+}
