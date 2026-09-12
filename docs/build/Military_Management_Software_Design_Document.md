@@ -896,9 +896,7 @@ policy remain future design work, not requirements for the local load screen.
 the title screen without automatically resuming a campaign. The title screen
 exposes Load and Quit; the in-campaign Home screen exposes Save. Options/settings are not
 part of this initial title-screen ticket. WORLD-01-T03 owns the application
-and persistence behavior consumed by WORLD-01-T04's UI. Clarify whether Save
-updates the current file or creates a checkpoint/copy before implementing
-that command; SQLite already persists committed mutations. Preserve the
+and persistence behavior consumed by WORLD-01-T04's UI. Save updates the current campaign file rather than creating a checkpoint/copy; SQLite already persists committed mutations. Preserve the
 required New Campaign workflow, with its entry point clarified before UI
 implementation. QA must cover create, save, quit, reopen and load, including
 state preservation and actionable errors. Do not invent a browser-only

@@ -824,8 +824,7 @@ reopening it and loading the saved campaign with its state preserved.
 
 New Campaign remains a required workflow. Before implementing the screen,
 clarify its entry point without assuming another title-screen action.
-Before implementing Save, clarify whether it updates the current save or
-creates a separate checkpoint/copy. The placement of the button does not
+Save updates the current campaign file; it does not create a checkpoint/copy. The placement of the button does not
 establish a manual-only persistence policy or imply that committed changes
 are currently unsaved.
 
