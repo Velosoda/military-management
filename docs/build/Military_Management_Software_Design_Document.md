@@ -886,6 +886,22 @@ Any change should be protected by scenario regression tests.
 
 # 24. UI Architecture
 
+Online campaign storage and shared-seed browsing are post-MVP features;
+MVP1 retains local SQLite saves and offline startup. Future remote storage
+must retain campaign state as well as its root seed and must not use the
+seed as a unique campaign identifier. Server technology, accounts and sync
+policy remain future design work, not requirements for the local load screen.
+
+**Initial campaign shell (player decision):** Every application startup opens
+the title screen without automatically resuming a campaign. The title screen
+exposes Load and Quit; the in-campaign Home screen exposes Save. Options/settings are not
+part of this initial title-screen ticket. WORLD-01-T03 owns the application
+and persistence behavior consumed by WORLD-01-T04's UI. Save updates the current campaign file rather than creating a checkpoint/copy; SQLite already persists committed mutations. Preserve the
+required New Campaign workflow, with its entry point clarified before UI
+implementation. QA must cover create, save, quit, reopen and load, including
+state preservation and actionable errors. Do not invent a browser-only
+replacement for the native save or quit behavior.
+
 Primary screens:
 
 -   Campaign start/load

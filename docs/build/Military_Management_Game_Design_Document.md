@@ -814,6 +814,27 @@ HOLD C2
 The scenario becomes richer by adding Recon against C3 and a later
 ATTACK Mission against the Airfield.
 
+**Title screen and saving (player decision):** Show the title screen first
+on every application startup, including when saves already exist; do not
+automatically resume a campaign. It provides `Load` and `Quit`. The
+in-campaign Home screen provides `Save`.
+Options/settings are outside this initial title-screen scope. The flow must
+support manual testing of creation, saving, quitting the application,
+reopening it and loading the saved campaign with its state preserved.
+
+New Campaign remains a required workflow. Before implementing the screen,
+clarify its entry point without assuming another title-screen action.
+Save updates the current campaign file; it does not create a checkpoint/copy. The placement of the button does not
+establish a manual-only persistence policy or imply that committed changes
+are currently unsaved.
+
+Online campaign storage and browsing shared seeds are deferred beyond the
+first playable version. MVP1 continues to use local save files. Seed entry
+and selection must distinguish starting a campaign from a seed from resuming
+stored progress; a seed alone is not a save, and several campaigns may share
+one seed. Refine the local seed-entry/selection workflow during the campaign
+screen ticket without introducing a hosted service.
+
 # 22. Defined vs. Tunable
 
 The following are intentionally **not blockers** for implementation:
