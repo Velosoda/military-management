@@ -8,7 +8,10 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             campaign_commands::campaign_schema_version,
-            campaign_commands::create_campaign_save
+            campaign_commands::create_campaign_save,
+            campaign_commands::list_campaign_saves,
+            campaign_commands::load_campaign_save,
+            campaign_commands::save_current_campaign
         ])
         .setup(|app| {
             use tauri::Manager;

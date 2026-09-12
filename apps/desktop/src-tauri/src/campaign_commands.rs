@@ -1,4 +1,4 @@
-use military_management_persistence::{campaign::CampaignRecord, campaign_save};
+use military_management_persistence::{campaign::CampaignRecord, campaign_files, campaign_save};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -74,9 +74,111 @@ pub async fn create_campaign_save(
     .map_err(|error| format!("Campaign creation task failed: {error}"))?
 }
 
+#[derive(Serialize)]
+#[serde(
+    tag = "status",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum SaveEntryDto {
+    Available {
+        file_name: String,
+        campaign: CampaignDto,
+    },
+    Unavailable {
+        file_name: String,
+        error: String,
+    },
+}
+
+impl From<campaign_files::SaveEntry> for SaveEntryDto {
+    fn from(entry: campaign_files::SaveEntry) -> Self {
+        match entry.result {
+            Ok(campaign) => Self::Available {
+                file_name: entry.file_name,
+                campaign: campaign.into(),
+            },
+            Err(error) => Self::Unavailable {
+                file_name: entry.file_name,
+                error,
+            },
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn list_campaign_saves(
+    directory: tauri::State<'_, CampaignSaveDirectory>,
+    simulation_version: String,
+) -> Result<Vec<SaveEntryDto>, String> {
+    let path = directory.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        campaign_files::list(&path, &simulation_version)
+            .map(|entries| entries.into_iter().map(SaveEntryDto::from).collect())
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn load_campaign_save(
+    directory: tauri::State<'_, CampaignSaveDirectory>,
+    file_name: String,
+    simulation_version: String,
+) -> Result<CampaignDto, String> {
+    let path = directory.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        campaign_files::load(&path, &file_name, &simulation_version)
+            .map(CampaignDto::from)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[tauri::command]
+pub async fn save_current_campaign(
+    directory: tauri::State<'_, CampaignSaveDirectory>,
+    file_name: String,
+    campaign_id: String,
+    simulation_version: String,
+) -> Result<CampaignDto, String> {
+    let path = directory.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        campaign_files::save(&path, &file_name, &campaign_id, &simulation_version)
+            .map(CampaignDto::from)
+            .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn world_01_t03_listing_json_distinguishes_metadata_from_per_file_errors() {
+        let available = SaveEntryDto::from(campaign_files::SaveEntry {
+            file_name: "campaign-one.sqlite".into(),
+            result: Ok(CampaignRecord::try_from(dto("18446744073709551615")).unwrap()),
+        });
+        let json = serde_json::to_value(available).unwrap();
+        assert_eq!(json["status"], "available");
+        assert_eq!(json["fileName"], "campaign-one.sqlite");
+        assert_eq!(json["campaign"]["seed"], "18446744073709551615");
+        assert!(json.get("error").is_none());
+        let unavailable = SaveEntryDto::from(campaign_files::SaveEntry {
+            file_name: "campaign-bad.sqlite".into(),
+            result: Err("Unsupported save".into()),
+        });
+        assert_eq!(
+            serde_json::to_value(unavailable).unwrap(),
+            serde_json::json!({
+                "status": "unavailable", "fileName": "campaign-bad.sqlite", "error": "Unsupported save"
+            })
+        );
+    }
     fn dto(seed: &str) -> CampaignDto {
         CampaignDto {
             id: "id".into(),

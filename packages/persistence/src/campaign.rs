@@ -13,7 +13,7 @@ pub struct CampaignRecord {
     pub status: String,
 }
 
-fn read(connection: &Connection) -> PersistenceResult<Option<CampaignRecord>> {
+pub(crate) fn read(connection: &Connection) -> PersistenceResult<Option<CampaignRecord>> {
     let row = connection.query_row(
         "SELECT id, name, root_seed, game_time_minutes, schema_version, simulation_version, status FROM campaign WHERE slot = 1",
         [],
@@ -22,10 +22,14 @@ fn read(connection: &Connection) -> PersistenceResult<Option<CampaignRecord>> {
     ).optional()?;
     row.map(
         |(id, name, seed, game_time_minutes, schema_version, simulation_version, status)| {
+            let parsed_seed: u64 = seed.parse()?;
+            if parsed_seed.to_string() != seed {
+                return Err("Campaign seed is not canonical unsigned decimal text".into());
+            }
             Ok(CampaignRecord {
                 id,
                 name,
-                seed: seed.parse()?,
+                seed: parsed_seed,
                 game_time_minutes,
                 schema_version,
                 simulation_version,

@@ -1,5 +1,6 @@
 //! Native persistence boundary. SQL and connections stay inside this crate.
 pub mod campaign;
+pub mod campaign_files;
 pub mod campaign_save;
 pub mod development;
 mod migrations;

@@ -828,6 +828,26 @@ in `saves/` beside the configured development database; packaged saves live in
 the Tauri application-local-data `saves/` directory. Creating a save does not
 select a global active campaign or replace the development database.
 
+**Loading and saving (WORLD-01-T03):** List local campaign files with metadata
+or a per-file error, so one damaged save does not hide healthy saves. Listing
+and loading never create a campaign file, change campaign data, migrate,
+repair or reset a save. Initially accept
+only the installed schema version with validated migration history and the
+application's supported simulation label; reject incompatible or incomplete
+saves with actionable errors. Older-version migration policy can expand when
+there are supported prior campaign formats, using the existing migration
+runner rather than silently upgrading during listing.
+
+The application session retains only the selected filename and stable campaign
+ID, not authoritative campaign state. Failed loads preserve that selection.
+Save targets the selected existing file and verifies its identity and versions.
+Because mutations already commit to SQLite, Save performs a durability barrier
+(checkpoint pending WAL data and sync the current file) and returns fresh
+metadata. It does not accept frontend state for overwriting the database, create
+a new file, change campaign time/seed/identity, or introduce manual-only saving.
+Load/save operations within one session cannot overlap; callers receive an
+actionable busy error. The UI and active-world loading remain later tickets.
+
 Rules:
 
 -   every schema change has a migration and migration test;
