@@ -1,7 +1,8 @@
 import { test, expect } from './fixtures';
 
 test('ENV-06-T04 EmptyWorld loads and resets with passing invariants', async ({ page }) => {
-  await page.goto('/#/simulation-lab');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Simulation Lab', exact: true }).click();
   await page.getByLabel('Scenario', { exact: true }).selectOption('empty-world');
   await page.getByLabel('Seed override').fill('18446744073709551615');
   await page.getByRole('button', { name: 'Load scenario' }).click();
@@ -23,7 +24,7 @@ test('ENV-06-T03 lab loads, advances, resets and replays with an explicit seed',
   page
 }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Simulation Lab' }).click();
+  await page.getByRole('button', { name: 'Simulation Lab', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Advance 1 day', exact: true })).toBeDisabled();
   await page.getByLabel('Seed override').fill('99');
   await page.getByRole('button', { name: 'Load scenario' }).click();

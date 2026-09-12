@@ -821,14 +821,16 @@ ATTACK Mission against the Airfield.
 
 **Title screen and saving (player decision):** Show the title screen first
 on every application startup, including when saves already exist; do not
-automatically resume a campaign. It provides `Load` and `Quit`. The
-in-campaign Home screen provides `Save`.
-Options/settings are outside this initial title-screen scope. The flow must
+automatically resume a campaign. It provides `New Campaign`, `Load Campaign` and `Quit`. The
+in-campaign Settings screen provides current campaign information and `Save`.
+Other options/settings are outside this initial title-screen scope. The flow must
 support manual testing of creation, saving, quitting the application,
 reopening it and loading the saved campaign with its state preserved.
 
-New Campaign remains a required workflow. Before implementing the screen,
-clarify its entry point without assuming another title-screen action.
+New Campaign opens optional name and seed fields; Load Campaign lists local
+saves with their names, game dates and seeds. Successful creation/loading
+opens Home. The in-campaign Settings screen provides `Quit to title screen`, which returns to the title
+without exiting the application. Only the title-screen `Quit` exits the app.
 Save updates the current campaign file; it does not create a checkpoint/copy. The placement of the button does not
 establish a manual-only persistence policy or imply that committed changes
 are currently unsaved.

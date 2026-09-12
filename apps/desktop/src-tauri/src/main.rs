@@ -4,9 +4,15 @@ mod campaign_commands;
 #[cfg(debug_assertions)]
 mod development_database;
 
+#[tauri::command]
+async fn quit_application(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            quit_application,
             campaign_commands::campaign_schema_version,
             campaign_commands::create_campaign_save,
             campaign_commands::list_campaign_saves,

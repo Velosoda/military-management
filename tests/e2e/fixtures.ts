@@ -1,6 +1,14 @@
 import { test as base, expect } from '@playwright/test';
+import { installCampaignFixture } from './campaign-fixture';
 
-export const test = base.extend<{ runtimeErrors: void }>({
+export const test = base.extend<{ runtimeErrors: void; campaignFixture: void }>({
+  campaignFixture: [
+    async ({ page }, use) => {
+      await installCampaignFixture(page);
+      await use();
+    },
+    { auto: true }
+  ],
   runtimeErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
