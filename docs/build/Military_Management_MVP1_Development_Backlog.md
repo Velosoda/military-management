@@ -161,6 +161,7 @@ the beginning so no feature requires tedious manual setup.
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| DOCS-01-T02 | Completed | Documentation | Make PR handoffs teach usage and testing | Require clear change explanations, applicable API examples and frontend manual testing instructions. | Agent contract, completion workflow and PR template agree; examples use existing APIs and QA distinguishes executed checks from suggested steps. | DOCS-01-T01 | Documentation and formatting review | P1 | Agent workflow |
 | DOCS-01-T01 | Completed | Documentation | Reconcile the revised build documents | Adopt the new GDD/SDD and detailed backlog; restore Markdown tables and merged ticket history. | Existing statuses and protected ticket content match merged main; new tickets and design detail are retained; table columns and dependency IDs validate. | ENV-06-T04 | Document structure and status audit | P0 | GDD §25; SDD §31 |
 
 ------------------------------------------------------------------------
