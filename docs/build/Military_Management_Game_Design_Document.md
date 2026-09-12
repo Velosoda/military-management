@@ -804,6 +804,19 @@ HOLD C2
 The scenario becomes richer by adding Recon against C3 and a later
 ATTACK Mission against the Airfield.
 
+**Title screen and saving (player decision):** The initial title screen
+provides `Load` and `Quit`. The in-campaign Home screen provides `Save`.
+Options/settings are outside this initial title-screen scope. The flow must
+support manual testing of creation, saving, quitting the application,
+reopening it and loading the saved campaign with its state preserved.
+
+New Campaign remains a required workflow. Before implementing the screen,
+clarify its entry point without assuming another title-screen action.
+Before implementing Save, clarify whether it updates the current save or
+creates a separate checkpoint/copy. The placement of the button does not
+establish a manual-only persistence policy or imply that committed changes
+are currently unsaved.
+
 # 22. Defined vs. Tunable
 
 The following are intentionally **not blockers** for implementation:
