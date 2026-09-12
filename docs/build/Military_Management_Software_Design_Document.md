@@ -178,6 +178,13 @@ future starting-year/era selection can support historical campaigns.
 Historical calendar conventions and era-specific gameplay are deferred;
 this decision does not add those systems to WORLD-01-T01.
 
+**Initial campaign storage contract (WORLD-01-T01):** Represent campaign time
+as signed whole minutes from 1970-01-01 00:00 on a timezone-independent
+proleptic Gregorian timeline. Negative values permit historical dates;
+restrict values to the JavaScript Date range (±144,000,000,000 minutes) for
+lossless later presentation. The default 2005-01-01 date is configuration,
+not a lower bound. Tick advancement remains WORLD-03 work.
+
 Use an authoritative campaign game timestamp with a fixed **15-minute
 tick duration**.
 
@@ -785,6 +792,20 @@ SQLite is authoritative persistent storage.
 **Save-file ownership (player decision):** Support multiple separate save
 files, with exactly one campaign per save file. Campaign persistence must
 enforce this boundary; do not store several campaigns in one save database.
+
+**Campaign record (WORLD-01-T01):** Store stable ID, display name, root seed,
+game-time minutes, positive save-schema version, simulation-version label,
+and status. Initially the only supported status is `active`; future lifecycle
+states require explicit rules and migration. Domain records live in the
+TypeScript domain package; native persistence exposes a storage record and
+transaction-scoped repository methods, not SQL or connection handles.
+Persist unsigned 64-bit seeds as canonical decimal TEXT because SQLite
+INTEGER is signed. A singleton slot enforces at most one campaign in each
+save database; an empty migrated database may contain none until creation.
+Campaign ID and root seed cannot be changed in place. Schema migrations
+preserve an existing campaign and update its saved schema version atomically.
+Simulation-version compatibility checks and save-file selection remain in
+the later campaign-loading ticket; no frontend/native transport is added here.
 
 Rules:
 

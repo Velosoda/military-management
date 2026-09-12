@@ -1,4 +1,5 @@
 import type { Invariant, InvariantIssue } from '../../shared/src/index';
+import { createCampaign } from '../../domain/src/index';
 import type { FixtureEntity, ScenarioFixture } from './factories';
 
 /** Checks only the placeholder relationships; feature tickets add gameplay rules. */
@@ -27,8 +28,14 @@ export const fixtureInvariants: readonly Invariant<ScenarioFixture>[] = [
         if (ids.has(entity.id)) report(entity.id, 'Duplicate fixture ID');
         ids.add(entity.id);
       }
-      if (state.campaign.seed < 0n || state.campaign.seed > 0xffffffffffffffffn)
-        report(state.campaign.id, 'Seed must be uint64');
+      try {
+        createCampaign(state.campaign);
+      } catch (error) {
+        report(
+          state.campaign.id,
+          error instanceof Error ? error.message : 'Invalid campaign metadata'
+        );
+      }
       for (const entity of groups.flat()) {
         if (entity.campaignId !== state.campaign.id)
           report(entity.id, 'Entity belongs to another campaign');

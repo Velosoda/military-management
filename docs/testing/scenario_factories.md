@@ -1,6 +1,6 @@
 # Scenario factories
 
-ENV-06-T02 provides FactoryBot-style fixture construction through `createScenarioFactories(seed)` in `packages/scenarios/src/index.ts`. These are **in-memory placeholder types**, not production domain entities or SQLite records. They cover the structural foundation while feature tickets define full campaign, personnel, geography, inventory and operation models.
+ENV-06-T02 provides FactoryBot-style fixture construction through `createScenarioFactories(seed)` in `packages/scenarios/src/index.ts`. Since WORLD-01-T01 the campaign factory creates the real validated, immutable Campaign entity, defaulting to schema version 2, simulation label `fixture-v1`, the agreed 2005-01-01 date and active status. Other families remain **in-memory placeholder types**. None of these builders write SQLite records.
 
 ```ts
 const factory = createScenarioFactories(42n);

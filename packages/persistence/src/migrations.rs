@@ -1,17 +1,25 @@
 use crate::PersistenceResult;
 use rusqlite::{Connection, TransactionBehavior};
 
+#[derive(Clone, Copy)]
 struct Migration {
     version: u32,
     name: &'static str,
     sql: &'static str,
 }
 
-const MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    name: "schema_migrations",
-    sql: include_str!("../migrations/0001_schema_migrations.sql"),
-}];
+const MIGRATIONS: &[Migration] = &[
+    Migration {
+        version: 1,
+        name: "schema_migrations",
+        sql: include_str!("../migrations/0001_schema_migrations.sql"),
+    },
+    Migration {
+        version: 2,
+        name: "campaign",
+        sql: include_str!("../migrations/0002_campaign.sql"),
+    },
+];
 
 pub(super) fn latest_version() -> u32 {
     MIGRATIONS.last().map_or(0, |migration| migration.version)
@@ -83,6 +91,17 @@ fn apply_pending(connection: &Connection, migrations: &[Migration]) -> Persisten
     let current = inspect(connection, migrations)?;
     for migration in migrations.iter().skip(current as usize) {
         connection.execute_batch(migration.sql)?;
+        let has_campaign: bool = connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='campaign')",
+            [],
+            |row| row.get(0),
+        )?;
+        if has_campaign {
+            connection.execute(
+                "UPDATE campaign SET schema_version = ?1",
+                [migration.version],
+            )?;
+        }
         connection.execute(
             "INSERT INTO schema_migrations (version, name, sql) VALUES (?1, ?2, ?3)",
             rusqlite::params![
@@ -124,19 +143,82 @@ mod tests {
     use super::*;
     use crate::Database;
 
+    #[test]
+    fn world_01_t01_migrates_original_schema_without_creating_or_losing_campaign_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("old-save.db")).unwrap();
+        let mut connection = db.connection.lock().unwrap();
+        assert_eq!(apply(&mut connection, &MIGRATIONS[..1]).unwrap(), 1);
+        connection
+            .execute_batch(
+                "CREATE TABLE proof(value TEXT); INSERT INTO proof VALUES ('preserved');",
+            )
+            .unwrap();
+        assert_eq!(migrate(&mut connection).unwrap(), latest_version());
+        assert_eq!(migrate(&mut connection).unwrap(), latest_version());
+        assert_eq!(
+            connection
+                .query_row("SELECT value FROM proof", [], |row| row.get::<_, String>(0))
+                .unwrap(),
+            "preserved"
+        );
+        assert_eq!(
+            connection
+                .query_row("SELECT count(*) FROM campaign", [], |row| row
+                    .get::<_, u32>(0))
+                .unwrap(),
+            0
+        );
+    }
+
+    #[test]
+    fn world_01_t01_campaign_schema_version_advances_atomically_with_migrations() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("versioned-save.db")).unwrap();
+        db.migrate().unwrap();
+        let expected = crate::campaign::CampaignRecord {
+            id: "stable".into(),
+            name: "Saved campaign".into(),
+            seed: u64::MAX,
+            game_time_minutes: -100,
+            schema_version: latest_version(),
+            simulation_version: "original-simulation".into(),
+            status: "active".into(),
+        };
+        db.transaction(|tx| tx.insert_campaign(&expected)).unwrap();
+        {
+            let mut connection = db.connection.lock().unwrap();
+            let mut failed = upgrade();
+            failed.push(Migration {
+                version: latest_version() + 2,
+                name: "fails",
+                sql: "INSERT INTO missing VALUES (1);",
+            });
+            assert!(apply(&mut connection, &failed).is_err());
+        }
+        assert_eq!(db.campaign().unwrap(), Some(expected.clone()));
+        assert_eq!(db.schema_version().unwrap(), latest_version());
+        {
+            let mut connection = db.connection.lock().unwrap();
+            apply(&mut connection, &upgrade()).unwrap();
+        }
+        assert_eq!(
+            db.campaign().unwrap(),
+            Some(crate::campaign::CampaignRecord {
+                schema_version: latest_version() + 1,
+                ..expected
+            })
+        );
+    }
+
     fn upgrade() -> Vec<Migration> {
-        vec![
-            Migration {
-                version: 1,
-                name: MIGRATIONS[0].name,
-                sql: MIGRATIONS[0].sql,
-            },
-            Migration {
-                version: 2,
-                name: "fixture",
-                sql: "CREATE TABLE fixture(value TEXT); INSERT INTO fixture VALUES ('kept');",
-            },
-        ]
+        let mut catalog = MIGRATIONS.to_vec();
+        catalog.push(Migration {
+            version: latest_version() + 1,
+            name: "fixture",
+            sql: "CREATE TABLE fixture(value TEXT); INSERT INTO fixture VALUES ('kept');",
+        });
+        catalog
     }
 
     #[test]
@@ -145,10 +227,10 @@ mod tests {
         let db = Database::open(&dir.path().join("fresh-failure.db")).unwrap();
         let mut connection = db.connection.lock().unwrap();
         let mut catalog = upgrade();
-        catalog[1].sql = "INSERT INTO missing VALUES (1);";
+        catalog.last_mut().unwrap().sql = "INSERT INTO missing VALUES (1);";
         assert!(apply(&mut connection, &catalog).is_err());
         assert_eq!(schema_version(&connection).unwrap(), 0);
-        assert_eq!(migrate(&mut connection).unwrap(), 1);
+        assert_eq!(migrate(&mut connection).unwrap(), latest_version());
     }
 
     #[test]
@@ -164,9 +246,9 @@ mod tests {
             first.migrate().unwrap()
         });
         barrier.wait();
-        assert_eq!(second.migrate().unwrap(), 1);
-        assert_eq!(worker.join().unwrap(), 1);
-        assert_eq!(second.schema_version().unwrap(), 1);
+        assert_eq!(second.migrate().unwrap(), latest_version());
+        assert_eq!(worker.join().unwrap(), latest_version());
+        assert_eq!(second.schema_version().unwrap(), latest_version());
     }
 
     #[test]
@@ -185,7 +267,7 @@ mod tests {
                     .replace('\n', "\r\n")],
             )
             .unwrap();
-        assert_eq!(db.migrate().unwrap(), 1);
+        assert_eq!(db.migrate().unwrap(), latest_version());
     }
 
     #[test]
@@ -194,12 +276,12 @@ mod tests {
         let path = dir.path().join("fresh.db");
         let db = Database::open(&path).unwrap();
         assert_eq!(db.schema_version().unwrap(), 0);
-        assert_eq!(db.migrate().unwrap(), 1);
+        assert_eq!(db.migrate().unwrap(), latest_version());
         drop(db);
         let before = std::fs::read(&path).unwrap();
         let reopened = Database::open(&path).unwrap();
-        assert_eq!(reopened.schema_version().unwrap(), 1);
-        assert_eq!(reopened.migrate().unwrap(), 1);
+        assert_eq!(reopened.schema_version().unwrap(), latest_version());
+        assert_eq!(reopened.migrate().unwrap(), latest_version());
         assert_eq!(std::fs::read(&path).unwrap(), before);
     }
 
@@ -214,8 +296,14 @@ mod tests {
                 "CREATE TABLE existing(value TEXT); INSERT INTO existing VALUES ('original');",
             )
             .unwrap();
-        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
-        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
+        assert_eq!(
+            apply(&mut connection, &upgrade()).unwrap(),
+            latest_version() + 1
+        );
+        assert_eq!(
+            apply(&mut connection, &upgrade()).unwrap(),
+            latest_version() + 1
+        );
         let value: String = connection
             .query_row("SELECT value FROM existing", [], |r| r.get(0))
             .unwrap();
@@ -234,14 +322,17 @@ mod tests {
         let mut connection = db.connection.lock().unwrap();
         let mut catalog = upgrade();
         catalog.push(Migration {
-            version: 3,
+            version: latest_version() + 2,
             name: "broken",
             sql: "INSERT INTO nonexistent VALUES (1);",
         });
         assert!(apply(&mut connection, &catalog).is_err());
-        assert_eq!(schema_version(&connection).unwrap(), 1);
+        assert_eq!(schema_version(&connection).unwrap(), latest_version());
         assert!(connection.prepare("SELECT * FROM fixture").is_err());
-        assert_eq!(apply(&mut connection, &upgrade()).unwrap(), 2);
+        assert_eq!(
+            apply(&mut connection, &upgrade()).unwrap(),
+            latest_version() + 1
+        );
     }
 
     #[test]

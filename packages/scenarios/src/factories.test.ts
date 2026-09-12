@@ -72,7 +72,7 @@ describe('ENV-06-T02 scenario factories', () => {
     expect(f.inventory(campaign.id, 'rifle').quantityAvailable).toBe(0);
     expect(f.person(campaign.id).name).toBe('Test person');
     expect(f.person(campaign.id).id).not.toBe(f.person(campaign.id).id);
-    expect(campaign).toEqual({ id: 'custom', name: 'Custom', seed: 1n });
+    expect(campaign).toMatchObject({ id: 'custom', name: 'Custom', seed: 1n });
   });
 
   it.each([
@@ -163,7 +163,7 @@ describe('ENV-06-T02 scenario factories', () => {
     [
       'invalid seed',
       (s: ScenarioFixture) => {
-        s.campaign.seed = -1n;
+        s.campaign = { ...s.campaign, seed: -1n };
       }
     ]
   ])('reports %s with an entity reference', (_, mutate) => {

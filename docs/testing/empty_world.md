@@ -1,6 +1,6 @@
 # EmptyWorld (ENV-06-T04)
 
-`packages/scenarios/src/empty-world.ts` exports the baseline `emptyWorld` definition. It uses the ENV-06-T02 factories to build one campaign fixture with a stable seeded ID and the name EmptyWorld. Countries, regions, sectors, cells, people, formations, inventory, suppliers and operations are all empty arrays.
+`packages/scenarios/src/empty-world.ts` exports the baseline `emptyWorld` definition. It uses the ENV-06-T02 factories to build one campaign fixture with a stable seeded ID and the name EmptyWorld. Since WORLD-01-T01 this is the real validated Campaign entity, including the default 2005-01-01 date, schema/simulation versions and active status. Countries, regions, sectors, cells, people, formations, inventory, suppliers and operations are all empty arrays.
 
 ```ts
 const registry = createScenarioRegistry<ScenarioFixture>();
@@ -15,6 +15,6 @@ Import these symbols from `packages/scenarios/src/index.ts` using the appropriat
 
 For manual testing, run `corepack pnpm dev`, open **Simulation Lab**, choose **EmptyWorld**, and select **Load scenario**. Inspect the effective seed, zero entity counts and passing invariants. Reset and Check invariants remain available. A seed input change takes effect only on the next Load.
 
-Time advancement is explicitly unavailable until the authoritative campaign clock is implemented. Both Lab advance buttons are disabled with an explanation, and programmatic advance attempts fail rather than report fictitious elapsed time. The separate Lab controls diagnostic remains available for testing seeded step execution. This ticket does not add persistence, a game timestamp or a save file: these fixtures will adopt real campaign entities and clock behavior in the owning WORLD tickets.
+Time advancement is explicitly unavailable until the authoritative campaign clock is implemented. Both Lab advance buttons are disabled with an explanation, and programmatic advance attempts fail rather than report fictitious elapsed time. The separate Lab controls diagnostic remains available for testing seeded step execution. The fixture now includes campaign calendar metadata, but the Lab does not write a save file or advance the game clock.
 
 Validation includes scenario construction/reset tests at seed zero, a normal seed and uint64 maximum; application-boundary checks; and a browser workflow that loads EmptyWorld, verifies invariant results, resets and checks unavailable advancement. Run `corepack pnpm check` and `corepack pnpm test:e2e`.

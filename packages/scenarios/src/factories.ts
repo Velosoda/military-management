@@ -1,6 +1,8 @@
-/** ENV-06-T02 fixture placeholders, not persistent domain entities. */
+import { createCampaign, type Campaign } from '../../domain/src/index';
+
+/** Campaign uses the real domain record; other entities remain ENV-06-T02 placeholders. */
 export type FixtureEntity = { id: string; campaignId: string; name: string };
-export type CampaignFixture = { id: string; name: string; seed: bigint };
+export type CampaignFixture = Campaign;
 export type CountryFixture = FixtureEntity;
 export type RegionFixture = FixtureEntity & { countryId: string };
 export type SectorFixture = FixtureEntity & { regionId: string };
@@ -36,7 +38,14 @@ export function createScenarioFactories(seed: bigint) {
   });
   return {
     campaign(overrides: Partial<Omit<CampaignFixture, 'seed'>> = {}): CampaignFixture {
-      return { id: id('campaign'), name: 'Test campaign', ...overrides, seed };
+      return createCampaign({
+        id: id('campaign'),
+        name: 'Test campaign',
+        schemaVersion: 2,
+        simulationVersion: 'fixture-v1',
+        ...overrides,
+        seed
+      });
     },
     country(campaignId: string, overrides: Partial<CountryFixture> = {}): CountryFixture {
       return { ...entity('country', campaignId), ...overrides };

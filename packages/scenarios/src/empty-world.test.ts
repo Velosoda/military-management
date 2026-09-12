@@ -9,6 +9,10 @@ describe('ENV-06-T04 EmptyWorld', () => {
     const snapshot = registry.build(emptyWorld.id).snapshot();
     expect(snapshot.invariants.passed).toBe(true);
     expect(snapshot.state.campaign).toMatchObject({ name: 'EmptyWorld', seed: 42n });
+    expect(snapshot.state.campaign.status).toBe('active');
+    expect(new Date(snapshot.state.campaign.gameTimeMinutes * 60_000).toISOString()).toBe(
+      '2005-01-01T00:00:00.000Z'
+    );
     const collections = Object.entries(snapshot.state).filter(([key]) => key !== 'campaign');
     expect(collections.every(([, items]) => Array.isArray(items) && items.length === 0)).toBe(true);
   });
