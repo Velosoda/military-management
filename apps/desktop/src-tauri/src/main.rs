@@ -1,15 +1,29 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod campaign_commands;
 #[cfg(debug_assertions)]
 mod development_database;
 
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![
+            campaign_commands::campaign_schema_version,
+            campaign_commands::create_campaign_save
+        ])
         .setup(|app| {
+            use tauri::Manager;
             #[cfg(debug_assertions)]
             {
-                use tauri::Manager;
                 let path = development_database::database_path()?;
+                app.manage(campaign_commands::CampaignSaveDirectory(
+                    path.parent()
+                        .ok_or_else(|| {
+                            std::io::Error::other(
+                                "Development database requires a parent directory",
+                            )
+                        })?
+                        .join("saves"),
+                ));
                 let database =
                     military_management_persistence::Database::open(&path).map_err(|error| {
                         std::io::Error::other(format!(
@@ -30,7 +44,9 @@ fn main() {
                 app.manage(database);
             }
             #[cfg(not(debug_assertions))]
-            let _ = app;
+            app.manage(campaign_commands::CampaignSaveDirectory(
+                app.path().app_local_data_dir()?.join("saves"),
+            ));
             Ok(())
         })
         .run(tauri::generate_context!())
