@@ -805,7 +805,28 @@ save database; an empty migrated database may contain none until creation.
 Campaign ID and root seed cannot be changed in place. Schema migrations
 preserve an existing campaign and update its saved schema version atomically.
 Simulation-version compatibility checks and save-file selection remain in
-the later campaign-loading ticket; no frontend/native transport is added here.
+the later campaign-loading ticket.
+
+**Campaign creation (WORLD-01-T02):** The TypeScript application command
+normalizes blank names to `New Campaign`, validates explicit seeds and builds
+the domain record. Inject ID, seed and wall-clock providers; the desktop
+adapter uses Web Crypto for IDs/generated unsigned 64-bit seeds. This entropy
+initializes a campaign only; subsequent simulation randomness remains seeded.
+The installed native migration catalog supplies the schema version; the
+initial simulation compatibility label is `simulation-v1` (loading policy
+remains WORLD-01-T03). Creation time affects the filename, not simulation time.
+
+A narrow Tauri adapter transports seeds as decimal strings. Native persistence
+reserves a new file exclusively, applies migrations and inserts root metadata
+in a transaction. Only a committed record is returned. Existing paths are
+never opened for replacement; ordinary creation failure cleans up only the
+newly reserved file. A process crash can leave an incomplete file, which must
+not be considered a usable campaign by future loading code. Filenames use
+`campaign-<UTC creation timestamp>-<UUID>.sqlite`, with Windows-safe timestamp
+separators. The display name is not a filesystem path. Development saves live
+in `saves/` beside the configured development database; packaged saves live in
+the Tauri application-local-data `saves/` directory. Creating a save does not
+select a global active campaign or replace the development database.
 
 Rules:
 

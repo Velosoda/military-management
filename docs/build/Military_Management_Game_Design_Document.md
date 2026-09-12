@@ -745,6 +745,16 @@ produced it.
 **Save-file ownership (player decision):** The player can keep multiple save
 files. Each save file contains exactly one campaign.
 
+**Campaign name (WORLD-01-T02):** A new campaign defaults to `New Campaign`.
+The player may supply a custom name. An omitted, empty or whitespace-only
+name uses the default; names do not need to be unique across save files.
+
+The root seed is generated when omitted or blank; players may supply an
+unsigned 64-bit seed to reproduce the starting setup. Save filenames include
+the real creation date/time and a unique identifier so repeated names or
+simultaneous creations never overwrite another save. The creation date is
+separate from the campaign's starting game date (2005-01-01 by default).
+
 A minimal playable scenario should prove the following loop:
 
 ``` text

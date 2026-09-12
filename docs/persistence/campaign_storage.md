@@ -8,7 +8,7 @@ Each save database can hold exactly one campaign. The application can open diffe
 
 The native `CampaignRecord` is a storage DTO in `packages/persistence/src/campaign.rs`. `Database::campaign()` reads without changing the file; inside a transaction use `TransactionContext::campaign()`. `TransactionContext::insert_campaign()` requires the existing transaction boundary and refuses to replace an existing campaign. The supplied schema version must match the validated migration ledger. Commit publishes the row; callback or SQL failure rolls it back.
 
-The domain uses camelCase field names and a bigint seed; the storage DTO uses snake_case and u64. There is no frontend/native transport or create-campaign application command yet. Those belong to WORLD-01-T02 and the UI/loading tickets. When adding transport, carry seeds as exact decimal strings instead of JSON numbers.
+The domain uses camelCase field names and a bigint seed; the storage DTO uses snake_case and u64. WORLD-01-T02 adds the [creation command and Tauri adapter](campaign_creation.md), carrying seeds as exact decimal strings instead of JSON numbers. The start/load UI and loading/version compatibility remain later tickets.
 
 ## Representation and constraints
 

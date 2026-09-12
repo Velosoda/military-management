@@ -1835,6 +1835,8 @@ name = "military-management-desktop"
 version = "0.1.0"
 dependencies = [
  "military-management-persistence",
+ "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
 ]
