@@ -21,6 +21,7 @@ This repository is implemented from the authoritative design and architecture do
 - Keep changes scoped. If a task becomes too large for one focused change, split it before continuing.
 - Reference ticket IDs in commits, PRs, tests, scenarios, and implementation notes where practical.
 - Store ticket-specific PR writeups under `docs/pull_requests/`; use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
+- Follow [the PR handoff procedure](docs/workflow/pr_handoff.md): explain the resulting behavior and why it changed, provide verified usage examples for new or changed developer APIs, and give reproducible manual steps with expected results for frontend changes. Distinguish checks actually run from instructions for the reviewer; explain when an API or UI is not available yet.
 
 ## Architecture
 
