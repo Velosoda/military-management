@@ -38,7 +38,7 @@ export function Topbar({ activeId, unreadCount }: { activeId?: string; unreadCou
             </span>
           )}
         </a>
-        <Button disabled title="Load a campaign before advancing time.">
+        <Button disabled title="Time advancement is not available yet.">
           Advance Day
         </Button>
       </nav>

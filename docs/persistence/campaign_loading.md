@@ -1,6 +1,6 @@
 # Loading and saving campaigns (WORLD-01-T03)
 
-The application can now list local saves, load valid campaign metadata and save the selected current file. This supplies the backend for the future title screen and Home Save button; no screen changes are included here.
+The application can now list local saves, load valid campaign metadata and save the selected current file. WORLD-01-T04 consumes this backend through the title screen and Settings Save button; see [the UI guide](../pull_requests/WORLD-01-T04.md) for the current workflow.
 
 ## What Save means
 

@@ -914,11 +914,10 @@ policy remain future design work, not requirements for the local load screen.
 
 **Initial campaign shell (player decision):** Every application startup opens
 the title screen without automatically resuming a campaign. The title screen
-exposes Load and Quit; the in-campaign Home screen exposes Save. Options/settings are not
+exposes New Campaign, Load Campaign and Quit; the in-campaign Settings screen exposes current campaign information and Save. Other options/settings are not
 part of this initial title-screen ticket. WORLD-01-T03 owns the application
-and persistence behavior consumed by WORLD-01-T04's UI. Save updates the current campaign file rather than creating a checkpoint/copy; SQLite already persists committed mutations. Preserve the
-required New Campaign workflow, with its entry point clarified before UI
-implementation. QA must cover create, save, quit, reopen and load, including
+and persistence behavior consumed by WORLD-01-T04's UI. Save updates the current campaign file rather than creating a checkpoint/copy; SQLite already persists committed mutations. New Campaign has its own title-screen action and optional name/seed form.
+Successful creation or loading enters Home. The in-campaign Settings screen exposes Quit to title screen as UI navigation; it must not invoke native application exit. Only title-screen Quit invokes native exit. QA must cover create, save, quit, reopen and load, including
 state preservation and actionable errors. Do not invent a browser-only
 replacement for the native save or quit behavior.
 

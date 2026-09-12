@@ -1,79 +1,116 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { GameShell } from './app/GameShell';
 import { emptyInbox, type InboxView } from './app/inbox-view';
-import { resolveRoute } from './app/routes';
-import { useRouteHash } from './app/use-route';
-import { PlayerCard } from './components/layout/PlayerCard';
-import { Sidebar } from './components/layout/Sidebar';
-import { Topbar } from './components/layout/Topbar';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from './components/ui/dialog';
-import { HomePage } from './pages/home/HomePage';
-import { InboxPage } from './pages/inbox/InboxPage';
-import { PlaceholderPage } from './pages/shared/PlaceholderPage';
+import {
+  createCampaignUiService,
+  CreatedCampaignError,
+  type CampaignUiService
+} from './app/campaign-ui-service';
+import type { SavedCampaign } from '../../../packages/application/src/create-campaign';
+import { TitlePage } from './pages/campaign/TitlePage';
+import { NewCampaignPage } from './pages/campaign/NewCampaignPage';
+import { LoadCampaignPage } from './pages/campaign/LoadCampaignPage';
 
-const SimulationLabPage = import.meta.env.DEV
-  ? lazy(() => import('./pages/simulation-lab/SimulationLabPage'))
-  : null;
-
-export default function App({ inbox = emptyInbox }: { inbox?: InboxView }) {
-  const hash = useRouteHash();
-  const route = resolveRoute(hash);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const [reportId, setReportId] = useState<string | null>(null);
-  const report = inbox.reports.find((item) => item.id === reportId);
-  useEffect(() => {
-    document.title = `${route?.title ?? 'Page not found'} — Military Management`;
-    heading.current?.focus();
-    heading.current?.scrollIntoView({ block: 'start' });
-  }, [hash, route?.title]);
+export default function App({
+  inbox = emptyInbox,
+  service: suppliedService
+}: {
+  inbox?: InboxView;
+  service?: CampaignUiService;
+}) {
+  const [service] = useState(() => suppliedService ?? createCampaignUiService());
+  const [screen, setScreen] = useState<'title' | 'new' | 'load' | 'game'>('title');
+  const [saved, setSaved] = useState<SavedCampaign>();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+  function show(next: typeof screen) {
+    setError('');
+    setMessage('');
+    setScreen(next);
+  }
+  async function act(operation: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await operation();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure));
+      if (failure instanceof CreatedCampaignError) setScreen('load');
+    } finally {
+      setBusy(false);
+    }
+  }
+  function enter(result: SavedCampaign) {
+    setSaved(result);
+    window.location.hash = '#/home';
+    show('game');
+  }
+  const back = () => show('title');
+  if (screen === 'new')
+    return (
+      <NewCampaignPage
+        onBack={back}
+        busy={busy}
+        error={error}
+        onCreate={(input) => act(async () => enter(await service.create(input)))}
+      />
+    );
+  if (screen === 'load')
+    return (
+      <LoadCampaignPage
+        service={service}
+        onBack={back}
+        busy={busy}
+        error={error}
+        onLoad={(file) => act(async () => enter(await service.load(file)))}
+      />
+    );
+  if (screen === 'game')
+    return (
+      <GameShell
+        saved={saved}
+        inbox={
+          saved && inbox === emptyInbox
+            ? { ...inbox, intervalLabel: 'No time has advanced in this campaign.' }
+            : inbox
+        }
+        busy={busy}
+        message={message}
+        error={error}
+        onTitle={() => {
+          setSaved(undefined);
+          back();
+        }}
+        onSave={
+          saved
+            ? () =>
+                void act(async () => {
+                  setSaved(await service.save());
+                  setMessage('Campaign saved.');
+                })
+            : undefined
+        }
+      />
+    );
   return (
-    <div className="app-shell">
-      <a
-        href="#main-content"
-        className="skip-link"
-        onClick={(event) => {
-          event.preventDefault();
-          heading.current?.focus();
-        }}
-      >
-        Skip to page content
-      </a>
-      <PlayerCard />
-      <Topbar activeId={route?.id} unreadCount={inbox.unreadCount} />
-      <Sidebar activeId={route?.id} />
-      <main id="main-content" className="main-panel">
-        <h1 ref={heading} tabIndex={-1} className="mb-6 text-2xl outline-none">
-          {route?.title ?? 'Page not found'}
-        </h1>
-        {route?.id === 'home' ? (
-          <HomePage inbox={inbox} onOpenReport={setReportId} />
-        ) : route?.id === 'inbox' ? (
-          <InboxPage inbox={inbox} onOpenReport={setReportId} />
-        ) : route?.id === 'simulation-lab' && SimulationLabPage ? (
-          <Suspense fallback={<p role="status">Loading Simulation Lab…</p>}>
-            <SimulationLabPage />
-          </Suspense>
-        ) : route ? (
-          <PlaceholderPage description={route.description} />
-        ) : (
-          <div>
-            <p>This destination is unavailable.</p>
-            <a className="text-primary-highlight underline" href="#/home">
-              Return Home
-            </a>
-          </div>
-        )}
-      </main>
-      <Dialog
-        open={Boolean(report)}
-        onOpenChange={(open) => {
-          if (!open) setReportId(null);
-        }}
-      >
-        <DialogContent>
-          <DialogTitle>{report?.title ?? 'Report'}</DialogTitle>
-          <DialogDescription>{report?.summary ?? ''}</DialogDescription>
-        </DialogContent>
-      </Dialog>
-    </div>
+    <TitlePage
+      onNew={() => show('new')}
+      onLoad={() => show('load')}
+      onQuit={() => void act(() => service.quit())}
+      busy={busy}
+      error={error}
+      onLab={
+        import.meta.env.DEV
+          ? () => {
+              setSaved(undefined);
+              window.location.hash = '#/simulation-lab';
+              show('game');
+            }
+          : undefined
+      }
+    />
   );
 }

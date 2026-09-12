@@ -1,4 +1,6 @@
 import type { InboxView } from '../../app/inbox-view';
+import type { SavedCampaign } from '../../../../../packages/application/src/create-campaign';
+import { campaignDate } from '../campaign/campaign-date';
 import { InboxSummary } from '../../components/game/inbox/inbox-summary';
 import {
   MilitarySummary,
@@ -11,10 +13,12 @@ const unavailableMetrics: MilitaryMetric[] = ['Personnel', 'Equipment', 'Budget'
 
 export function HomePage({
   inbox,
-  onOpenReport
+  onOpenReport,
+  saved
 }: {
   inbox: InboxView;
   onOpenReport: (id: string) => void;
+  saved?: SavedCampaign;
 }) {
   return (
     <div className="flex flex-col gap-8">
@@ -24,15 +28,28 @@ export function HomePage({
         onOpenReport={onOpenReport}
       />
       <MilitarySummary
-        metrics={unavailableMetrics}
-        asOf="Load a campaign to view military totals."
+        metrics={
+          saved
+            ? unavailableMetrics.map((metric) => ({
+                ...metric,
+                detail: 'No military records available'
+              }))
+            : unavailableMetrics
+        }
+        asOf={
+          saved
+            ? campaignDate(saved.campaign.gameTimeMinutes)
+            : 'Load a campaign to view military totals.'
+        }
       />
       <section aria-labelledby="home-work">
         <h2 id="home-work" className="text-lg">
           Ongoing work
         </h2>
         <p className="mt-2 text-muted">
-          Orders, procurement, projects, and training will appear when a campaign is loaded.
+          {saved
+            ? 'No ongoing work to display.'
+            : 'Orders, procurement, projects, and training will appear when a campaign is loaded.'}
         </p>
       </section>
       <section aria-labelledby="home-branches">
@@ -40,7 +57,9 @@ export function HomePage({
           Military branches
         </h2>
         <p className="mt-2 text-muted">
-          Branch summaries are unavailable until a campaign is loaded.
+          {saved
+            ? 'No military branches to display.'
+            : 'Branch summaries are unavailable until a campaign is loaded.'}
         </p>
         <a href="#/military" className="mt-3 inline-block text-primary-highlight underline">
           Go to Military

@@ -57,6 +57,23 @@
 }
 
 @layer components {
+  .campaign-entry {
+    min-height: 100dvh;
+    display: grid;
+    align-items: center;
+    padding: clamp(24px, 6vw, 96px);
+    background:
+      radial-gradient(ellipse at 85% 20%, var(--selected), transparent 65%),
+      linear-gradient(135deg, var(--background), var(--background-end));
+  }
+  .campaign-entry-panel {
+    width: min(100%, 720px);
+    padding: clamp(24px, 4vw, 56px);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--primary);
+    border-radius: 16px;
+    background: var(--panel);
+  }
   .app-shell {
     display: grid;
     grid-template-columns: 260px minmax(0, 1fr);

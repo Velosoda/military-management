@@ -1,6 +1,6 @@
 import { Shield } from 'lucide-react';
 
-export function PlayerCard() {
+export function PlayerCard({ campaignName }: { campaignName?: string }) {
   return (
     <section className="player-card" aria-label="Player summary">
       <Shield
@@ -12,7 +12,7 @@ export function PlayerCard() {
       <div>
         <p className="text-xs uppercase tracking-widest text-muted">Command</p>
         <p className="font-semibold">Commander not assigned</p>
-        <p className="text-xs text-muted">No campaign loaded</p>
+        <p className="break-all text-xs text-muted">{campaignName ?? 'No campaign loaded'}</p>
       </div>
     </section>
   );
