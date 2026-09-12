@@ -865,8 +865,15 @@ Any change should be protected by scenario regression tests.
 
 # 24. UI Architecture
 
-**Initial campaign shell (player decision):** The title screen exposes Load
-and Quit; the in-campaign Home screen exposes Save. Options/settings are not
+Online campaign storage and shared-seed browsing are post-MVP features;
+MVP1 retains local SQLite saves and offline startup. Future remote storage
+must retain campaign state as well as its root seed and must not use the
+seed as a unique campaign identifier. Server technology, accounts and sync
+policy remain future design work, not requirements for the local load screen.
+
+**Initial campaign shell (player decision):** Every application startup opens
+the title screen without automatically resuming a campaign. The title screen
+exposes Load and Quit; the in-campaign Home screen exposes Save. Options/settings are not
 part of this initial title-screen ticket. WORLD-01-T03 owns the application
 and persistence behavior consumed by WORLD-01-T04's UI. Clarify whether Save
 updates the current file or creates a checkpoint/copy before implementing

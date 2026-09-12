@@ -179,7 +179,7 @@ the 15-minute continuous simulation clock.
 | WORLD-01-T01 | Completed | Backend | Create Campaign entity and persistence | Persist campaign identity, root seed, authoritative game timestamp, schema/simulation version and status. Support multiple separate save files with exactly one campaign per save database. | Campaign round-trips through SQLite without identity/time/version loss; a second campaign in the same save database is rejected; separate save files remain independent. | ENV-03-T02, ENV-04-T03 | Unit + SQLite integration | P0 | SDD §5, §7, §21 |
 | WORLD-01-T02 | Not yet started | Backend | Implement create campaign command | Create root campaign metadata transactionally. | Create returns a usable campaign; duplicate/invalid creation fails cleanly. | WORLD-01-T01 | Command tests | P0 | SDD §20 |
 | WORLD-01-T03 | Not yet started | Backend | Implement campaign load/save metadata | List/load campaign metadata and validate schema/simulation versions; define and implement the application save operation consumed by Home after clarifying current-file versus checkpoint/copy behavior. | Valid saves load; unsupported saves and failed save operations report actionable errors without corrupting existing data; the agreed save operation preserves campaign state across reopen. | WORLD-01-T01 | Integration and save failure tests | P0 | SDD §21, §24 |
-| WORLD-01-T04 | Not yet started | Frontend | Build title screen and Home save controls | Provide Load and Quit on the title screen and Save on Home. Retain New Campaign workflow with its entry point clarified before implementation; Options/settings are out of this initial scope. | Create, save, quit the app, reopen and load preserves campaign state; controls call native/application behavior and surface failures; provide repeatable Tauri manual QA steps and automated workflow coverage. | WORLD-01-T02, WORLD-01-T03 | Component + E2E + Tauri manual QA | P1 | GDD §21; SDD §24 |
+| WORLD-01-T04 | Not yet started | Frontend | Build title screen and Home save controls | Always open the title screen on startup with Load and Quit; provide Save on Home. Retain New Campaign workflow with its entry point clarified before implementation; Options/settings are out of this initial scope. | Startup shows the title screen even with existing saves; create, save, quit the app, reopen and load preserves campaign state; controls call native/application behavior and surface failures; provide repeatable Tauri manual QA steps and automated workflow coverage. | WORLD-01-T02, WORLD-01-T03 | Component + E2E + Tauri manual QA | P1 | GDD §21; SDD §24 |
 
 ## WORLD-02 --- World geography
 
@@ -755,6 +755,14 @@ offline desktop application.
 ------------------------------------------------------------------------
 
 ------------------------------------------------------------------------
+
+## REL-02 --- Deferred online saves and shared seeds
+
+Post-MVP only; this story does not block the first playable offline desktop version.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| REL-02-T01 | Not yet started | Design | Define online campaign storage and shared-seed browsing | After MVP1, define hosted campaign storage and seed browsing with stored campaign state, stable IDs, access/account rules and sync behavior. | Approved design distinguishes starting from a seed from resuming progress; repeated seeds do not alias campaigns; offline behavior and future implementation tickets are explicit. No hosted service is required for MVP1. | REL-01-T02 | Design review | P3 | GDD §21; SDD §24 |
 
 ## Current Architecture Checkpoints
 
