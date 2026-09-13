@@ -165,7 +165,8 @@ Operational Cell
 
 Each country is its own team; countries do not share a side identity. The
 player controls one country. Every country has its own procurement balance
-in a single shared world currency. Balances may be negative; borrowing limits,
+in a single shared world currency. Balances may be negative to accommodate a
+future loan system well beyond MVP. Loans are not implemented in MVP; borrowing limits,
 interest and bankruptcy rules are not established by this storage ticket.
 
 Every country has a leader. The Government navigation link opens that
@@ -186,26 +187,59 @@ region to another country or a sector to another region.
 
 ## 5.1 One Cell = One Meaningful Objective
 
-For MVP1, each Operational Cell represents one militarily meaningful
-terrain or infrastructure objective. Examples include:
+For MVP1, each Operational Cell inside a sector represents one militarily
+meaningful objective. It has exactly one terrain type and may have zero or
+one infrastructure feature on that terrain.
 
--   forest;
--   open terrain;
--   road;
--   bridge;
--   factory;
--   airfield;
--   port;
--   urban area;
--   base.
+Initial terrain types are forest, open terrain and urban area. Initial
+infrastructure types are road, bridge, factory, airfield, port and base.
+For example, a port feature occupies one cell and has a terrain type beneath it;
+a forest cell may have no infrastructure or one road. Infrastructure does
+not occupy an additional cell or introduce a separately capturable target.
 
-There are no independently controllable sub-targets inside a cell in
-MVP1. This keeps movement, observation, contact, combat, and control at
-one authoritative spatial resolution.
+The whole cell is the objective and unit of movement, observation, contact,
+combat and control. MVP1 does not support multiple infrastructure features
+or independently controllable sub-targets in one cell. This metadata decision
+does not yet implement placement validation, movement costs or combat modifiers,
+and does not define the number of cells per sector.
 
-Future versions may allow multiple targets inside a cell without
-changing the MVP1 principle that cells are the authoritative maneuver
-unit.
+Future versions may revisit richer cell contents without changing the MVP1
+rule of one infrastructure feature at most and one objective per cell.
+
+## Multi-cell facilities and terrain-aware placement (planned)
+
+A named facility may span multiple edge-connected cells (up, down, left, right).
+Those cells share one explicit facility identity: four port cells can be one port,
+not four ports. Matching adjacent infrastructure does not automatically merge
+facilities; neighboring ports may have different identities. Each member cell
+still has at most one infrastructure feature and its own control state.
+
+Capturing western port cells does not capture eastern cells where resistance
+continues. Securing the entire facility requires controlling its entire footprint;
+no facility-wide capture shortcut replaces cell control. Larger facilities require
+forces to capture and hold multiple locations under the normal control rules;
+this does not yet set a minimum troop count or require a separate formation per cell.
+Continuous urban terrain can likewise span multiple cells with partial control.
+Downtown/suburb distinctions remain a later design extension.
+
+Terrain must constrain placement and usable routes. Ports need access to
+navigable water, urban terrain must be on land, and bridges must span water with
+usable land approaches. This reference crossing has land approaches above/below
+and water extending left/right beneath the bridge:
+
+``` text
+Land  Land    Land
+Water Bridge  Water
+Land  Land    Land
+```
+
+Water representation, navigability and placement validators are planned under
+GRID-02; current WORLD-02-T03 metadata deliberately does not enforce them.
+Terrain-aware movement must feed movement/contact resolution, not merely map
+appearance. Exact traversal costs, water/shore categories, bridge orientations
+and facility operation under partial control require clarification in their
+owning tickets. No additional terrain types or facility simulation are introduced
+by recording this plan.
 
 ## 5.2 Position and Movement Progress
 
