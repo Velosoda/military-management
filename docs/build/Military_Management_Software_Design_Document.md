@@ -493,6 +493,19 @@ Command.
 
 # 10. Movement System
 
+An order may name a region, sector or cell, but execution follows a validated
+cell path. The orders layer resolves broad destinations and validates proposed
+routes and player waypoints against traversal rules and available knowledge.
+Destination selection and redirection during a partially completed movement leg
+must be clarified in OPS-02 before implementation; never silently discard progress
+or teleport a group to a new route's first cell.
+
+Creation assigns an explicit authoritative cell location: an explicitly supplied
+starting cell, otherwise the country's designated Primary Base cell. Save/load
+preserves that assignment and later movement progress. Subsequent orders start
+from current authoritative position, never reapply the creation default. This
+contract applies to an orderable soldier group without fixing hierarchy levels.
+
 Responsibilities:
 
 -   validate cell adjacency/route;
@@ -1145,6 +1158,28 @@ why.
 ## 25.1 Scenario Library
 
 Named deterministic scenarios are a first-class development tool.
+
+A scenario definition supplies initial state and optional deterministic scripted
+triggers. Playable definitions instantiate complete campaigns through the normal
+application/persistence boundary and execute through the shared simulation tick
+pipeline. Focused test fixtures may supply only a subsystem; declare required
+capabilities explicitly and do not present incomplete fixtures as playable.
+There must be no parallel scenario-only implementation of combat, supply,
+government or save/load behavior.
+
+Script actions invoke the same validated application/domain commands as ordinary
+controllers, including government Directive issuance. Scripts may alter when a
+situation is introduced but cannot bypass invariants or force simulated outcomes.
+Trigger processing uses simulation time/state and explicit seeded randomness,
+never wall-clock timing. Record causal events for scripted actions. Persist the
+scenario identity/version, trigger progress and any RNG continuation state so
+save/load neither repeats a consumed trigger nor loses a pending one. Specify
+phase ordering, simultaneous-trigger ordering, retry/failure semantics and
+conflicts with natural AI or an active Directive before implementing the runner.
+
+WORLD-02-T05 supplies geography-only BorderCrisis data. Playable campaign
+instantiation, scripted triggers and a scenario picker are later SCEN-01 work;
+the existing synchronous test harness is not a second gameplay engine.
 
 Required early scenarios should include:
 
