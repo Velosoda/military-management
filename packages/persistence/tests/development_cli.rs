@@ -118,7 +118,7 @@ fn env_03_t05_health_reports_pending_invalid_history_and_foreign_keys_without_re
     let before = std::fs::read(&path).unwrap();
     let pending = command(&path, "health");
     assert!(!pending.status.success());
-    assert!(String::from_utf8_lossy(&pending.stderr).contains("expected 2"));
+    assert!(String::from_utf8_lossy(&pending.stderr).contains("expected 3"));
     assert_eq!(std::fs::read(&path).unwrap(), before);
     assert!(command(&path, "bootstrap").status.success());
     {
