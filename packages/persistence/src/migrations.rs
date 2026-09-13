@@ -24,6 +24,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "country",
         sql: include_str!("../migrations/0003_country.sql"),
     },
+    Migration {
+        version: 4,
+        name: "geography",
+        sql: include_str!("../migrations/0004_geography.sql"),
+    },
 ];
 
 pub(super) fn latest_version() -> u32 {
@@ -149,6 +154,45 @@ mod tests {
     use crate::Database;
 
     #[test]
+    fn world_02_t02_migration_preserves_existing_country_and_allows_empty_layout() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("v3.sqlite")).unwrap();
+        {
+            let mut connection = db.connection.lock().unwrap();
+            apply(&mut connection, &MIGRATIONS[..3]).unwrap();
+        }
+        let country = crate::country::CountryRecord {
+            id: "country".into(),
+            campaign_id: "campaign".into(),
+            name: "Existing".into(),
+            controller: "player".into(),
+            government_id: None,
+            procurement_balance_minor: i64::MIN,
+        };
+        db.transaction(|tx| {
+            tx.insert_campaign(&crate::campaign::CampaignRecord {
+                id: "campaign".into(),
+                name: "Existing".into(),
+                seed: u64::MAX,
+                game_time_minutes: -100,
+                schema_version: 3,
+                simulation_version: "simulation-v1".into(),
+                status: "active".into(),
+            })?;
+            tx.insert_country(&country)
+        })
+        .unwrap();
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        assert_eq!(db.countries("campaign").unwrap(), vec![country]);
+        let campaign = db.campaign().unwrap().unwrap();
+        assert_eq!(campaign.seed, u64::MAX);
+        assert_eq!(campaign.game_time_minutes, -100);
+        assert_eq!(campaign.schema_version, latest_version());
+        assert_eq!(db.country_geography("campaign", "country").unwrap(), None);
+    }
+
+    #[test]
     fn world_02_t01_upgrades_campaign_without_changing_identity_or_creating_countries() {
         let dir = tempfile::tempdir().unwrap();
         let db = Database::open(&dir.path().join("v2.sqlite")).unwrap();
@@ -166,9 +210,9 @@ mod tests {
             status: "active".into(),
         };
         db.transaction(|tx| tx.insert_campaign(&expected)).unwrap();
-        assert_eq!(db.migrate().unwrap(), 3);
-        assert_eq!(db.migrate().unwrap(), 3);
-        expected.schema_version = 3;
+        assert_eq!(db.migrate().unwrap(), latest_version());
+        assert_eq!(db.migrate().unwrap(), latest_version());
+        expected.schema_version = latest_version();
         assert_eq!(db.campaign().unwrap(), Some(expected));
         assert!(db.countries("existing").unwrap().is_empty());
     }

@@ -173,6 +173,17 @@ country's government page for interaction with its leader. Government/leader
 entities and the interactive page are implemented in their later tickets;
 country storage alone does not generate a playable government.
 
+## Initial geography layout
+
+The initial test layout is 2 columns by 2 rows of regions per country. Each
+region contains 3 columns by 3 rows of sectors: 4 regions and 36 sectors per
+country. These dimensions are configurable for future scenarios, not universal
+world-size limits. This decision does not specify operational cells per sector.
+
+Once generated, geographical parentage, boundaries and grid positions stay
+fixed. Military control changes independently; capture does not reassign a
+region to another country or a sector to another region.
+
 ## 5.1 One Cell = One Meaningful Objective
 
 For MVP1, each Operational Cell represents one militarily meaningful

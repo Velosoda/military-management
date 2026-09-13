@@ -4,6 +4,7 @@ pub mod campaign_files;
 pub mod campaign_save;
 pub mod country;
 pub mod development;
+pub mod geography;
 mod migrations;
 #[cfg(test)]
 mod test_support;
