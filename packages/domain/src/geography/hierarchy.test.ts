@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { createCountryLayout, createRegion, createSector, validateGeography } from './geography';
+import { createCountryLayout, createRegion, createSector, validateGeography } from './hierarchy';
 const layout = createCountryLayout({ campaignId: 'c', countryId: 'country' });
 const region = createRegion(
   { id: 'r', campaignId: 'c', countryId: 'country', name: 'Region', column: 0, row: 0 },

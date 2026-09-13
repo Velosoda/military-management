@@ -1,4 +1,4 @@
-import type { Campaign } from '../../domain/src/campaign';
+import type { Campaign } from '../../domain/src/campaign/campaign';
 
 export type CampaignFileEntry =
   | { status: 'available'; fileName: string; campaign: Campaign }

@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../App';
 import { renderWithUser } from '../../test/render';
-import { createCampaign } from '../../../../../packages/domain/src/campaign';
+import { createCampaign } from '../../../../../packages/domain/src/campaign/campaign';
 import { CreatedCampaignError, type CampaignUiService } from '../../app/campaign-ui-service';
 
 const saved = {

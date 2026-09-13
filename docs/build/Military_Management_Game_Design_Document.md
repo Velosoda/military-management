@@ -243,6 +243,14 @@ by recording this plan.
 
 ## 5.2 Position and Movement Progress
 
+Route planning uses only edge-sharing steps: up, down, left or right. Diagonal
+movement is not allowed. A diagonal destination requires two permitted steps
+through an intermediate cell, such as left then up. If both intermediate routes
+are blocked, touching corners does not allow passage. Ordinary connections are
+bidirectional; adjacent squares without an explicit allowed connection are not
+traversable. Terrain restrictions and movement costs remain later work.
+
+
 A formation has an authoritative cell location. While moving between
 connected cells, the simulation may store fractional progress along the
 movement leg. Fractional progress is not a hidden tactical coordinate
@@ -799,6 +807,60 @@ produced it.
 
 # 21. MVP1 Vertical Slice
 
+## Full-world save/load preservation (MVP requirement)
+
+Saving and loading must preserve the world as it exists at the last committed
+simulation point. The map and its connections, facility footprints/control,
+units and their cell positions, civilian presence, resources and ongoing actions
+must not disappear, reset or be regenerated when a campaign is reopened.
+
+Multiple fighting groups and civilians may occupy a cell. Each modeled occupant's
+identity or population representation, location and gameplay-relevant state must
+survive loading. Civilian representation (individuals, groups or population counts)
+requires clarification in its owning ticket; this requirement does not introduce
+a civilian behavior or civilian combat system.
+
+A save during movement or an ongoing engagement must retain enough state to resume
+consistently, including pending orders and the simulation's random progression.
+Full-world persistence is an MVP completion requirement, not a promise that the
+current metadata-only load implementation already handles unimplemented systems.
+
+## Playable world generation (MVP requirement, planned)
+
+New Campaign must generate a playable two-country world from the campaign seed,
+then let the player choose either country before entering play. Exactly one country
+is player-controlled; the other uses the AI controller. The map, governments and
+leaders, initial bilateral relationship, military forces/personnel, equipment,
+procurement funds and other resources required by the supported gameplay loop must
+exist and be valid at the start. Generation must provide usable routes and logical
+terrain/facility placement, not just fill the map with random cell labels.
+
+MVP uses one constrained two-country configuration with the agreed initial 2x2
+regions and 3x3 sectors per region; cells per sector remain a kickoff decision.
+Contrasting government tendencies (one more aggressive than the other) should
+exercise conflict directives early. Both countries must be playable choices;
+choosing a country does not regenerate the world or replace its government's
+personality. Equal resources or guaranteed symmetrical starts are not implied.
+
+The MVP scenario must also exercise peacetime gameplay through a bounded ceasefire
+period. The duration, trigger, initiation/expiry behavior, permitted actions and
+existing-order handling must be agreed before its implementation. A configurable
+number of days is a design direction, not a duration or automatic war/peace cycle
+already decided. Neither aggression nor a ceasefire may bypass normal commands,
+Directives, time advancement or causal reporting.
+
+Handcrafted maps remain focused test fixtures; they are not the only New Campaign
+experience at MVP completion. Generated worlds need validity, reproducibility and
+playability tests in addition to those controlled fixtures. A generated campaign
+is saved as full state, not reconstructed from its seed on every load.
+
+More than two countries, varied country sizes, historical diplomatic relationships,
+complex governments and separate markets are future expansion, not prerequisites
+for testing the core MVP loop. The existing metadata-only creation flow is an
+intermediate implementation; GEN-01 will replace it with generation and country
+selection once its dependencies exist. This does not expand WORLD-02-T03.
+
+
 **Save-file ownership (player decision):** The player can keep multiple save
 files. Each save file contains exactly one campaign.
 
@@ -885,8 +947,9 @@ support manual testing of creation, saving, quitting the application,
 reopening it and loading the saved campaign with its state preserved.
 
 New Campaign opens optional name and seed fields; Load Campaign lists local
-saves with their names, game dates and seeds. Successful creation/loading
-opens Home. The in-campaign Settings screen provides `Quit to title screen`, which returns to the title
+saves with their names, game dates and seeds. In the current foundation UI, successful creation/loading
+opens Home. The planned GEN-01 creation flow adds world generation and country
+selection before Home; loading an existing campaign retains its selected country. The in-campaign Settings screen provides `Quit to title screen`, which returns to the title
 without exiting the application. Only the title-screen `Quit` exits the app.
 Save updates the current campaign file; it does not create a checkpoint/copy. The placement of the button does not
 establish a manual-only persistence policy or imply that committed changes
