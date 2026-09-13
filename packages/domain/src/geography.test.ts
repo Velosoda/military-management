@@ -12,7 +12,7 @@ const sector = createSector(
   layout
 );
 
-describe('WORLD-02-T02 fixed geography', () => {
+describe('Fixed geography', () => {
   it('builds the agreed default grid and allows different dimensions', () => {
     const regions = [];
     const sectors = [];

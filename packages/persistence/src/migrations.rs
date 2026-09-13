@@ -154,7 +154,7 @@ mod tests {
     use crate::Database;
 
     #[test]
-    fn world_02_t02_migration_preserves_existing_country_and_allows_empty_layout() {
+    fn migration_preserves_existing_country_and_allows_empty_layout() {
         let dir = tempfile::tempdir().unwrap();
         let db = Database::open(&dir.path().join("v3.sqlite")).unwrap();
         {

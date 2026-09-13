@@ -16,6 +16,8 @@ Country geography now stores fixed regions and sectors with validated parent rel
 - Recorded the layout and fixed-geography decisions in GDD/SDD. Coordinates are graph-node metadata, not movement edges; adjacency belongs to WORLD-02-T04.
 - Added default/custom layout, invalid hierarchy, immutable geography, rollback, reopen and migration tests. Updated earlier version-dependent tests for the new schema.
 
+- Use behavior-based names for this ticket's tests and record that convention in AGENTS.md; future tickets should extend existing behavior coverage rather than duplicate it.
+
 ## How to use / API examples
 
 In a domain test or application module, using an import relative to the repository root:

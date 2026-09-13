@@ -55,7 +55,7 @@ fn sector() -> SectorRecord {
 }
 
 #[test]
-fn world_02_t02_default_grid_round_trips_and_reads_in_spatial_order() {
+fn default_grid_round_trips_and_reads_in_spatial_order() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("save.sqlite");
     let db = Database::open(&path).unwrap();
@@ -112,7 +112,7 @@ fn world_02_t02_default_grid_round_trips_and_reads_in_spatial_order() {
 }
 
 #[test]
-fn world_02_t02_custom_dimensions_and_campaigns_are_independent() {
+fn custom_dimensions_and_campaigns_are_independent() {
     let dir = tempfile::tempdir().unwrap();
     for campaign in ["campaign", "other"] {
         let db = Database::open(&dir.path().join(format!("{campaign}.sqlite"))).unwrap();
@@ -155,7 +155,7 @@ fn world_02_t02_custom_dimensions_and_campaigns_are_independent() {
 }
 
 #[test]
-fn world_02_t02_invalid_hierarchy_overlaps_and_partial_inserts_are_rejected() {
+fn invalid_hierarchy_overlaps_and_partial_inserts_are_rejected() {
     let dir = tempfile::tempdir().unwrap();
     let db = Database::open(&dir.path().join("save.sqlite")).unwrap();
     setup(&db, "campaign", "country");
@@ -265,7 +265,7 @@ fn world_02_t02_invalid_hierarchy_overlaps_and_partial_inserts_are_rejected() {
 }
 
 #[test]
-fn world_02_t02_sql_preserves_fixed_geography_and_parent_integrity() {
+fn sql_preserves_fixed_geography_and_parent_integrity() {
     let dir = tempfile::tempdir().unwrap();
     let db = Database::open(&dir.path().join("save.sqlite")).unwrap();
     setup(&db, "campaign", "country");
