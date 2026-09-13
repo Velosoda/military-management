@@ -163,6 +163,38 @@ compatibility policy; loading older saves does not silently migrate them.
 
 # 6. Geography Model
 
+## Region and sector storage (WORLD-02-T02)
+
+A country layout stores campaign/country IDs and positive integer region
+columns/rows and sector columns/rows. Defaults for test construction are 2x2
+regions and 3x3 sectors per region. Dimensions are explicit persisted data,
+not global bounds. Each dimension supports 1 through 2^32-1; callers must avoid
+materializing huge grids. This ticket stores explicitly supplied records and
+does not automatically generate a full country at campaign creation.
+
+Region stores stable id, campaignId, countryId, name and zero-based column/row
+within its country layout. Sector stores stable id, campaignId, regionId, name
+and zero-based column/row within its region. Coordinates describe geography,
+not sub-cell tactical positions. IDs and coordinates provide graph-node
+metadata; allowed movement edges remain WORLD-02-T04's responsibility and
+must not be inferred simply from adjacent squares.
+
+Composite foreign keys enforce campaign-scoped parents. Coordinate pairs are
+unique within each parent and must fit the persisted layout. Layout dimensions,
+IDs, parentage and coordinates are immutable after insertion. Names are labels;
+control is not stored in these geographical records. Sparse/partially built
+layouts are valid during construction; fixture completeness is checked by the
+owning scenario. Nonempty parents cannot be deleted while children reference them.
+
+The repository inserts through the caller's transaction and reads a whole
+country hierarchy from one SQLite snapshot, in row/column/ID order. A missing
+or differently scoped layout returns no hierarchy. Domain validation independently
+rejects invalid parents, coordinates, duplicate IDs and overlapping positions.
+Schema migration 4 adds these tables without generating geography or changing
+existing country balances; save upgrades remain explicit.
+
+
+
 `OperationalCell` is the lowest authoritative spatial unit.
 
 Minimum fields:

@@ -20,7 +20,8 @@ This repository is implemented from the authoritative design and architecture do
 - Do not silently implement unresolved TBD design decisions.
 - Keep authoritative documents current as decisions emerge during discussion and implementation. Record meaningful player-facing rules and workflows in the GDD; record meaningful architecture, state ownership, persistence, determinism and system-contract decisions in the SDD. Update both when a decision affects both. Put minor implementation details in supporting docs or ticket/PR notes instead. Capture accepted decisions in the relevant sections before dependent implementation and verify consistency before completing the ticket; do not leave critical decisions only in chat. See the kickoff workflow for the significance check.
 - Keep changes scoped. If a task becomes too large for one focused change, split it before continuing.
-- Reference ticket IDs in commits, PRs, tests, scenarios, and implementation notes where practical.
+- Reference ticket IDs in commits, PRs, backlog entries, and implementation notes where practical.
+- Name test suites, test cases, and scenario fixtures for the feature or behavior they protect, without ticket or PR IDs. Before adding coverage, inspect existing tests and extend the relevant behavior tests where appropriate rather than duplicating them for a new ticket. Apply this convention to new or modified tests; avoid unrelated bulk renaming.
 - Store ticket-specific PR writeups under `docs/pull_requests/`; use `.github/PULL_REQUEST_TEMPLATE.md` as the canonical template.
 - Follow [the PR handoff procedure](docs/workflow/pr_handoff.md): explain the resulting behavior and why it changed, provide verified usage examples for new or changed developer APIs, and give reproducible manual steps with expected results for frontend changes. Distinguish checks actually run from instructions for the reviewer; explain when an API or UI is not available yet.
 
