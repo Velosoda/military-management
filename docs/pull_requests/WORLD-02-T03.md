@@ -10,7 +10,7 @@ Operational cell metadata now represents one required terrain type plus zero or 
 
 ## What I changed
 
-- Added immutable terrain and infrastructure catalogs and a validated metadata constructor in `packages/domain/src/cell-metadata.ts`.
+- Added immutable terrain and infrastructure catalogs and a validated metadata constructor in `packages/domain/src/geography/cell-metadata.ts`.
 - Terrain values: forest, open-terrain, urban-area. Infrastructure values: road, bridge, factory, airfield, port, base, or null.
 - Omitted infrastructure becomes null. Unknown types, arrays, multiple infrastructure entries, unexpected fields and legacy classification/featureType records are rejected instead of silently losing data.
 - Updated GDD, SDD and the active backlog ticket to replace the former terrain-or-infrastructure classification with the accepted layered model.
@@ -24,7 +24,7 @@ Operational cell metadata now represents one required terrain type plus zero or 
 Use this in a domain test, scenario or application module. The import below is relative to the repository root:
 
 ```ts
-import { createCellMetadata } from './packages/domain/src/cell-metadata';
+import { createCellMetadata } from './packages/domain/src/geography/cell-metadata';
 
 const forest = createCellMetadata({ terrain: 'forest' });
 // { terrain: 'forest', infrastructure: null }
@@ -39,7 +39,7 @@ This is metadata only. GRID-01-T01 owns cell identity, sector linkage and persis
 
 ## How to test / QA
 
-1. From the repository root, run `corepack pnpm test -- packages/domain/src/cell-metadata.test.ts` for the focused metadata tests.
+1. From the repository root, run `corepack pnpm test -- packages/domain/src/geography/cell-metadata.test.ts` for the focused metadata tests.
 2. Run `corepack pnpm check` for the full required gate.
 3. No new screen needs manual testing. The existing `corepack pnpm dev` workflow is unchanged, and these types do not yet appear on the map.
 

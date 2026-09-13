@@ -4,7 +4,7 @@ Each save database can hold exactly one campaign. The application can open diffe
 
 ## Domain and native boundary
 
-`packages/domain/src/campaign.ts` defines an immutable validated Campaign with ID, display name, seed, calendar time, save-schema version, simulation-version label and status. `createCampaign` validates explicit input; it does not generate IDs, draw randomness, read the host clock or write a file. Time defaults to 2005-01-01 00:00 and status to `active`. Other lifecycle states await defined behavior.
+`packages/domain/src/campaign/campaign.ts` defines an immutable validated Campaign with ID, display name, seed, calendar time, save-schema version, simulation-version label and status. `createCampaign` validates explicit input; it does not generate IDs, draw randomness, read the host clock or write a file. Time defaults to 2005-01-01 00:00 and status to `active`. Other lifecycle states await defined behavior.
 
 The native `CampaignRecord` is a storage DTO in `packages/persistence/src/campaign.rs`. `Database::campaign()` reads without changing the file; inside a transaction use `TransactionContext::campaign()`. `TransactionContext::insert_campaign()` requires the existing transaction boundary and refuses to replace an existing campaign. The supplied schema version must match the validated migration ledger. Commit publishes the row; callback or SQL failure rolls it back.
 

@@ -1,5 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
-import { createCampaign, type Campaign } from '../../../../packages/domain/src/campaign';
+import { createCampaign, type Campaign } from '../../../../packages/domain/src/campaign/campaign';
 import { createCampaignCommand } from '../../../../packages/application/src/create-campaign';
 
 type CampaignDto = Omit<Campaign, 'seed'> & { seed: string };

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createCampaignSession, type CampaignFileEntry } from './campaign-session';
-import { createCampaign } from '../../domain/src/campaign';
+import { createCampaign } from '../../domain/src/campaign/campaign';
 
 const campaign = createCampaign({
   id: 'one',

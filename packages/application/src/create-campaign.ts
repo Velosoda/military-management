@@ -1,4 +1,4 @@
-import { createCampaign, type Campaign } from '../../domain/src/campaign';
+import { createCampaign, type Campaign } from '../../domain/src/campaign/campaign';
 
 export const DEFAULT_CAMPAIGN_NAME = 'New Campaign';
 export const SIMULATION_VERSION = 'simulation-v1';

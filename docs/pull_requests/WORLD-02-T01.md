@@ -21,7 +21,7 @@ Countries now have validated, campaign-scoped storage with their own side identi
 In a domain test or application module, supply explicit values; this does not write a save:
 
 ```ts
-import { createCountry, countrySideId } from './packages/domain/src/country';
+import { createCountry, countrySideId } from './packages/domain/src/country/country';
 
 const country = createCountry({
   id: 'country-a',
@@ -71,7 +71,7 @@ These examples were reviewed against the APIs; equivalent paths run in country t
 ## Artifacts
 
 - Generated coverage report: `coverage/index.html` (ignored).
-- Country domain tests: `packages/domain/src/country.test.ts`.
+- Country domain tests: `packages/domain/src/country/country.test.ts`.
 - Native country tests: `packages/persistence/src/country.rs`.
 
 ## Checklist

@@ -28,7 +28,7 @@ import {
   createRegion,
   createSector,
   validateGeography
-} from './packages/domain/src/geography';
+} from './packages/domain/src/geography/hierarchy';
 
 const layout = createCountryLayout({ campaignId: 'campaign', countryId: 'country' });
 const region = createRegion(
@@ -74,7 +74,7 @@ let geography = db.country_geography(&layout.campaign_id, &layout.country_id)?;
 
 Use `tx.country_geography(...)` inside an existing transaction. Reads return `None` for a missing/differently scoped layout; an existing empty layout returns empty region/sector lists. Inserts fail without valid parents. Any returned transaction error rolls back all the inserts, with no partial hierarchy.
 
-Examples were reviewed against the APIs; equivalent complete setup and execution live in `packages/domain/src/geography.test.ts` and `packages/persistence/src/geography/tests.rs`. Native tests create temporary SQLite files and clean them up after closing connections.
+Examples were reviewed against the APIs; equivalent complete setup and execution live in `packages/domain/src/geography/hierarchy.test.ts` and `packages/persistence/src/geography/tests.rs`. Native tests create temporary SQLite files and clean them up after closing connections.
 
 ## How to test / QA
 

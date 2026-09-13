@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import fc from 'fast-check';
 import { createCampaignCommand, type SavedCampaign } from './create-campaign';
-import { DEFAULT_CAMPAIGN_TIME_MINUTES } from '../../domain/src/campaign';
+import { DEFAULT_CAMPAIGN_TIME_MINUTES } from '../../domain/src/campaign/campaign';
 
 const id = 'c7b0bc80-b5f2-4fc0-a447-f4c107803510';
 function fixture() {

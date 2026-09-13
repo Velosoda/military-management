@@ -260,6 +260,33 @@ save migration is added by WORLD-02-T03.
 
 Connections are explicit graph edges between cells.
 
+### Geography connections (WORLD-02-T04)
+
+An immutable in-memory graph describes one campaign and one level (`cell` or
+`sector`). Nodes have stable IDs and campaign/level references plus integer
+row/column positions in one shared coordinate frame for that graph. These are
+geographic grid positions, not tactical sub-cell coordinates. Existing local
+region/sector coordinates must be translated by the caller before composing a
+graph across parent boundaries; this ticket does not invent a cells-per-sector
+scale or country placement algorithm. Cell identity/persistence remains GRID-01-T01.
+
+Each explicitly allowed connection links distinct existing nodes whose Manhattan
+distance is exactly one. Diagonal, distant, self, duplicate/reversed duplicate,
+missing-endpoint, overlapping-position and mixed campaign/level graphs are rejected.
+Connections are bidirectional, never implicitly created from proximity. Sector
+connectivity does not create a cell crossing automatically; each graph is queried
+independently. Explicit valid boundary connections may cross countries within the
+same campaign; movement eligibility is distinct from territorial ownership.
+
+Neighbor results are sorted by stable ID using ordinal string comparison, not
+locale. Unweighted breadth-first routing returns a minimum-hop path with this
+stable tie-break, independent of input order. Equal endpoints return one node;
+valid disconnected endpoints return null; unknown endpoints are errors. Paths
+contain every intermediate node, so diagonal targets cannot skip blocked corners.
+This is topology-only routing: terrain/capability/cost integration belongs to
+GRID-01-T04 and GRID-02-T04. There is no movement command, save migration or new UI.
+
+
 A formation has one authoritative current cell when stationary. A moving
 formation can additionally store:
 
@@ -969,6 +996,75 @@ transactionally rather than holding one 24-hour transaction open. The
 `AdvanceTime` command then orchestrates a sequence of committed ticks
 and can stop cleanly after any tick.
 
+## Full-world persistence contract (planned MVP)
+
+Persist authoritative world state behind repository boundaries, including cell
+metadata, explicit connections, facilities/membership, per-cell control, formations,
+personnel, civilian presence, inventory, orders and any ongoing simulation state.
+Cell occupants are references to campaign-scoped entities/populations, not UI-owned
+objects or duplicated copies embedded in map projections. Enforce valid cell and
+campaign references; loading cannot silently drop unrecognized or invalid occupants.
+
+GRID-01-T05 persists explicit connections and reloads the validated graph; it must
+not regenerate edges from positions or terrain. GRID-01-T03 and OPS-02-T01 already
+own military location and movement progress; preserve those responsibilities.
+GRID-03-T01 owns civilian presence persistence after its representation is agreed.
+
+Restore a consistent committed simulation boundary, including current game time,
+active commands/engagement continuation and sufficient RNG stream state or defined
+replay position to continue deterministically. A root seed alone is not enough to
+resume progressed randomness. Rebuild derived caches/read models from restored
+truth, while preserving authoritative Knowledge/history rather than revealing or
+regenerating them. Save failure follows existing transaction/recovery semantics;
+no partial mixture of simulation times may be presented as a valid restored world.
+
+SAVE-01-T04 verifies a populated-world round-trip and deterministic continuation
+against an uninterrupted control run: connections, unit/civilian presence, resource
+state, orders and applicable ongoing engagements survive. Corrupt/incompatible
+state produces an actionable error instead of a silent reset. This is future
+integration coverage; WORLD-02-T04 remains an in-memory connection model with no
+new save schema or civilian gameplay implementation.
+
+## Playable generation integration (GEN-01, planned MVP)
+
+Application-owned generation composes existing domain services and persistence
+repositories to build exactly two countries and a valid, playable starting world.
+A versioned generation configuration specifies dimensions, placement constraints,
+government profiles and starting-resource templates; it must not encode a new
+simulation engine. Required geography, government/relationship state, formations,
+people, equipment, funds and resources are validated before entering gameplay.
+
+Use explicit seeded RNG with deterministic generation-stage streams/IDs. Same
+seed, generation version and configuration produce the same gameplay world;
+real file timestamps/UUIDs are not part of that equality. Persist generation
+version/configuration provenance and the full generated state. Load restores
+stored state and does not rerun generation, even if generator algorithms change.
+
+Build and validate before publishing a playable save. Failures/cancellation must
+not leave a partial world presented as a valid campaign, overwrite an existing
+save, or consume an unbounded retry loop. Define bounded constraint-resolution
+attempts and actionable failures in GEN-01-T01; creation uses one transactional
+publication boundary. No generated world mutation occurs merely because the
+player inspects or selects a country.
+
+Generation previews must not assign two player controllers or reveal enemy world
+truth during gameplay. Country selection finalizes exactly one player controller
+and one AI controller through application commands before entering Home. Decide
+preview persistence/cancellation and allowed country-summary fields in the owning
+UI ticket. The current creation command remains metadata-only until GEN-01-T05.
+
+Government differences use existing leader tendencies and Directive services;
+initial bilateral relationship and a bounded ceasefire use campaign-scoped
+GOV-03 state and normal time/events/command eligibility. Define ceasefire duration,
+triggers, expiry and order handling before implementation; no hard-coded forced
+combat or fabricated ceasefire duration is authorized by this plan.
+
+GEN-01 tests retain handcrafted fixtures alongside generated-world seed sweeps,
+invariants, failure/rollback checks and both player choices. Validate conflict and
+peacetime loops, route viability, inventory conservation and no knowledge leaks.
+Generation is an MVP completion dependency, not a replacement for existing
+focused simulation regression scenarios or performance-only synthetic generators.
+
 # 22. Deterministic RNG
 
 All simulation randomness must come from an explicit RNG service derived
@@ -1024,7 +1120,7 @@ the title screen without automatically resuming a campaign. The title screen
 exposes New Campaign, Load Campaign and Quit; the in-campaign Settings screen exposes current campaign information and Save. Other options/settings are not
 part of this initial title-screen ticket. WORLD-01-T03 owns the application
 and persistence behavior consumed by WORLD-01-T04's UI. Save updates the current campaign file rather than creating a checkpoint/copy; SQLite already persists committed mutations. New Campaign has its own title-screen action and optional name/seed form.
-Successful creation or loading enters Home. The in-campaign Settings screen exposes Quit to title screen as UI navigation; it must not invoke native application exit. Only title-screen Quit invokes native exit. QA must cover create, save, quit, reopen and load, including
+The current foundation flow enters Home after creation or loading. GEN-01-T05 will add generation and country selection before Home for new campaigns; loads restore the stored selected country. The in-campaign Settings screen exposes Quit to title screen as UI navigation; it must not invoke native application exit. Only title-screen Quit invokes native exit. QA must cover create, save, quit, reopen and load, including
 state preservation and actionable errors. Do not invent a browser-only
 replacement for the native save or quit behavior.
 
