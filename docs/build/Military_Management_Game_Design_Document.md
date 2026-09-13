@@ -243,6 +243,21 @@ by recording this plan.
 
 ## 5.2 Position and Movement Progress
 
+Players may order a group to a region, sector or specific cell. Broad destinations
+must resolve to a reachable destination cell; the exact destination-selection
+policy remains for the orders ticket. For MVP, a commander/system proposes a
+route that the player can review and adjust with waypoints. A moving group may
+be redirected from its actual position when the path appears unsafe. Multiple
+commander-proposed alternatives are a later enhancement. Proposals must respect
+available knowledge rather than reveal hidden threats.
+
+A newly created group without another explicitly assigned starting location starts
+at its country's Primary Base. Once placed, orders use its current location;
+issuing another order never returns it to the base. Here, a unit means an orderable
+group of soldiers, without prescribing its eventual squad/battalion hierarchy.
+Primary Base designation and placement belong to the location/creation tickets;
+route editing and redirection belong to the orders tickets.
+
 Route planning uses only edge-sharing steps: up, down, left or right. Diagonal
 movement is not allowed. A diagonal destination requires two permitted steps
 through an intermediate cell, such as left then up. If both intermediate routes
@@ -878,6 +893,22 @@ separate from the campaign's starting game date (2005-01-01 by default).
 campaign file, not a new checkpoint or copy. Committed game changes already
 persist; Save confirms that the current file has been saved successfully.
 Failed saves must report an error without replacing another campaign.
+
+### Playable scenarios and scripted situations
+
+A playable scenario supplies a complete starting campaign and optional scripted
+situations; the normal game simulation runs that campaign. BorderCrisis should
+become playable through the same government, supply, escalation, military and
+save/load systems as a generated world when those systems are available. Focused
+geography or subsystem fixtures remain useful without claiming to be playable.
+
+A script may cause an enemy government to issue an aggressive Directive sooner
+than its natural decision process would. The Directive enters the normal system:
+commanders, resources, movement and combat determine the consequences. Scripts
+force situations, not victory, capture or other predetermined outcomes. Ordinary
+systems keep operating and the player can respond freely. Exact triggers, pacing
+and interaction with an already active Directive require scenario-authoring
+clarification; the example does not establish a universal day or deadline.
 
 A minimal playable scenario should prove the following loop:
 
