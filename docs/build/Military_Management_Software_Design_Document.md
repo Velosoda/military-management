@@ -144,7 +144,9 @@ exactly one. Empty campaign construction may temporarily have none.
 
 The common world currency uses 100 minor units per unit. Balances are signed
 64-bit minor-unit integers: TypeScript bigint and SQLite INTEGER/Rust i64.
-Negative balances are valid. No floating-point money or currency conversion is
+Negative balances are valid and preserve room for a post-MVP loan system.
+Loan contracts, interest and repayment scheduling are not part of MVP.
+No floating-point money or currency conversion is
 introduced. Future transport must encode these integers as decimal strings.
 
 The government link is a data relationship, separate from the UI navigation
@@ -204,11 +206,57 @@ OperationalCell
 - id
 - campaignId
 - sectorId
-- classification: TERRAIN | INFRASTRUCTURE
-- featureType (forest, road, bridge, factory, airfield, ...)
+- terrain: forest | open-terrain | urban-area
+- infrastructure: road | bridge | factory | airfield | port | base | null
 - movementCost / terrain metadata
 - defensivePreparation state
 ```
+
+Cell metadata is layered, not an exclusive TERRAIN/INFRASTRUCTURE union.
+`createCellMetadata` validates one required terrain and an optional single
+infrastructure value, normalizing omitted infrastructure to null and returning
+an immutable record. Stable lower-case IDs are configuration values, not display
+labels. Unknown values, extra fields, arrays/multiple infrastructure entries,
+and legacy classification/featureType input are rejected rather than discarded.
+
+All declared terrain/infrastructure combinations are representable at this stage;
+no undocumented compatibility or simulation modifiers are inferred. The metadata
+contains no independently controllable children, IDs, state or sub-targets.
+WORLD-02-T03 owns the catalog and validation only; GRID-01-T01 owns cell identity,
+sector linkage and persistence. No save migration is needed for this metadata-only
+ticket. Future consumers must validate metadata at their application/storage boundary.
+
+### Planned facility footprints and geographical validation
+
+GRID-02 extends the initial catalog with water/shore and navigability metadata
+and adds a campaign-scoped Facility identity with explicit member-cell references.
+A facility footprint consists of edge-connected cells with the same infrastructure
+type; cells cannot belong to multiple infrastructure facilities. Membership is
+explicit and validated, never inferred solely from matching neighboring types.
+Facilities and members must share campaign scope. Cross-sector footprint geometry
+requires a common adjacency representation; settle that contract before implementation.
+
+Facility-level control is a derived summary of authoritative member-cell control,
+not another independently mutable capture state. Loss/capture of one member never
+flips other members. Knowledge-filtered presentation must preserve the distinction
+between known partial control and actual full-footprint control. Urban terrain can
+remain continuous without inventing multiple infrastructure slots or city sub-targets.
+
+Placement validation belongs at scenario-generation/import and future mutation
+boundaries. It must reject landlocked ports, urban areas on water, and bridges
+without water spans and usable land approaches. The current structural metadata
+constructor remains separate: accepting a terrain/feature pair does not certify
+its geographical placement. Deterministic traversal eligibility and costs consume
+terrain, infrastructure and explicit connections; visual adjacency alone never
+creates a traversable route. These rules feed the existing movement/contact
+pipeline without inventing combat formulas in a catalog ticket.
+
+GRID-02 owns the future representation, validation and route restrictions;
+CTRL-01-T04 owns partial-control summaries and regression scenarios;
+MAP-01-T04 owns footprint presentation. Before implementation clarify navigable
+water, detailed placement/orientation rules, force traversal capabilities and
+facility functionality under partial control. No facility table, water enum or
+save migration is added by WORLD-02-T03.
 
 Connections are explicit graph edges between cells.
 

@@ -122,3 +122,17 @@ Outstanding documentation decisions before dependent work:
 The user approved strong behavior coverage for game/business rules, frontend interactions and core end-to-end workflows, with critical infrastructure paths covered from the foundation stage. Coverage reporting includes unimported source files and uses no arbitrary global percentage gate. See [testing standards](../testing/testing_standards.md).
 
 This ticket completes the Vitest runner/coverage acceptance criteria only. Earlier audit notes grouped coverage, React Testing Library, invariants and CI together; those other layers remain in their own unfinished tickets. Native persistence tests remain part of the aggregate check but are not measured by V8.
+
+## Cell metadata follow-up coherence review
+
+During WORLD-02-T03 planning, the user confirmed explicit multi-cell facilities,
+per-cell partial control, and terrain-aware placement/movement as later work.
+GDD section 5 and SDD section 6 now distinguish these intended systems from the
+currently implemented metadata catalog. GRID-02, CTRL-01-T04 and MAP-01-T04
+capture the follow-ups without expanding current implementation scope.
+
+The backlog's PROC-02-T01 still required nonnegative balances, contradicting the
+accepted signed-balance rule recorded with WORLD-02-T01. Its acceptance criterion
+was aligned with that existing decision; its status was not changed. Water/shore
+details, placement orientations, traversal capabilities and partial-control
+facility functionality remain explicit kickoff questions for the future tickets.
