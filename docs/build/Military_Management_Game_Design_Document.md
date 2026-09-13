@@ -161,6 +161,18 @@ Sector
 Operational Cell
 ```
 
+## Countries, sides and currency
+
+Each country is its own team; countries do not share a side identity. The
+player controls one country. Every country has its own procurement balance
+in a single shared world currency. Balances may be negative; borrowing limits,
+interest and bankruptcy rules are not established by this storage ticket.
+
+Every country has a leader. The Government navigation link opens that
+country's government page for interaction with its leader. Government/leader
+entities and the interactive page are implemented in their later tickets;
+country storage alone does not generate a playable government.
+
 ## 5.1 One Cell = One Meaningful Objective
 
 For MVP1, each Operational Cell represents one militarily meaningful

@@ -134,6 +134,33 @@ Report
 Stable IDs are required for all persistent identities. Every entity is
 campaign-scoped unless explicitly configuration/catalog data.
 
+## Country persistence contract (WORLD-02-T01)
+
+Country has stable `id`, `campaignId`, `name`, `controller` (player or AI),
+optional `governmentId` and `procurementBalanceMinor`. Its side ID is its own
+country ID, derived rather than independently mutable. A campaign may have at
+most one player-controlled country in storage; a playable scenario must assign
+exactly one. Empty campaign construction may temporarily have none.
+
+The common world currency uses 100 minor units per unit. Balances are signed
+64-bit minor-unit integers: TypeScript bigint and SQLite INTEGER/Rust i64.
+Negative balances are valid. No floating-point money or currency conversion is
+introduced. Future transport must encode these integers as decimal strings.
+
+The government link is a data relationship, separate from the UI navigation
+link to the Government page. Every playable country has a leader, implemented
+with Government/Leader in GOV-01-T01. Until those entities exist, country records
+reserve a nullable government ID; no dangling non-null reference is accepted.
+The later government migration must establish campaign-scoped referential
+integrity before enabling that relationship. This is staged construction, not
+a gameplay rule allowing leaderless countries.
+
+Country insertion requires a caller-owned transaction. Identity and campaign
+ownership cannot change. Reads require campaign scope and deterministic ID
+ordering. WORLD-02-T01 adds storage, not balance-changing gameplay commands or
+a new frontend bridge. Save-file upgrades remain explicit under the existing
+compatibility policy; loading older saves does not silently migrate them.
+
 # 6. Geography Model
 
 `OperationalCell` is the lowest authoritative spatial unit.

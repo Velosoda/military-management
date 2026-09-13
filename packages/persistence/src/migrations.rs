@@ -19,6 +19,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "campaign",
         sql: include_str!("../migrations/0002_campaign.sql"),
     },
+    Migration {
+        version: 3,
+        name: "country",
+        sql: include_str!("../migrations/0003_country.sql"),
+    },
 ];
 
 pub(super) fn latest_version() -> u32 {
@@ -142,6 +147,31 @@ pub(super) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 mod tests {
     use super::*;
     use crate::Database;
+
+    #[test]
+    fn world_02_t01_upgrades_campaign_without_changing_identity_or_creating_countries() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("v2.sqlite")).unwrap();
+        {
+            let mut connection = db.connection.lock().unwrap();
+            apply(&mut connection, &MIGRATIONS[..2]).unwrap();
+        }
+        let mut expected = crate::campaign::CampaignRecord {
+            id: "existing".into(),
+            name: "Existing".into(),
+            seed: u64::MAX,
+            game_time_minutes: -100,
+            schema_version: 2,
+            simulation_version: "simulation-v1".into(),
+            status: "active".into(),
+        };
+        db.transaction(|tx| tx.insert_campaign(&expected)).unwrap();
+        assert_eq!(db.migrate().unwrap(), 3);
+        assert_eq!(db.migrate().unwrap(), 3);
+        expected.schema_version = 3;
+        assert_eq!(db.campaign().unwrap(), Some(expected));
+        assert!(db.countries("existing").unwrap().is_empty());
+    }
 
     #[test]
     fn world_01_t01_migrates_original_schema_without_creating_or_losing_campaign_data() {

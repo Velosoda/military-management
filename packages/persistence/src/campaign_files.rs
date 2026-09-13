@@ -279,11 +279,11 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         for (sql, expected) in [
             (
-                "DELETE FROM schema_migrations WHERE version=2",
+                "DELETE FROM schema_migrations WHERE version>1",
                 "schema version 1",
             ),
             (
-                "INSERT INTO schema_migrations(version,name,sql) VALUES (3,'future','future')",
+                "INSERT INTO schema_migrations(version,name,sql) SELECT max(version)+1,'future','future' FROM schema_migrations",
                 "newer",
             ),
             (
