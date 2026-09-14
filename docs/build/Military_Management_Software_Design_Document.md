@@ -242,6 +242,21 @@ flips other members. Knowledge-filtered presentation must preserve the distincti
 between known partial control and actual full-footprint control. Urban terrain can
 remain continuous without inventing multiple infrastructure slots or city sub-targets.
 
+Planned City identity groups explicitly associated connected urban cells;
+country capital designation references that city. City membership is separate
+from infrastructure Facility membership, allowing an urban cell to belong to a
+city and contain one port/base feature. Persist campaign-scoped memberships and
+country landmark references; validate capital/city and Primary Base/facility
+references without deriving identities from touching terrain alone. City control
+remains derived from member cells. GRID-02-T05 owns these geographic identities
+and designations; detailed ownership/capture behavior requires clarification there.
+
+Water/shore representation must distinguish the agreed beach and cliff coastal
+situations without imposing beach as a universal port substrate. Ports on urban
+waterfront cells are valid candidates when navigable-water access and the other
+placement requirements pass. Decide whether coastal properties use terrain values
+or additional edge metadata in GRID-02-T01 before changing the schema.
+
 Placement validation belongs at scenario-generation/import and future mutation
 boundaries. It must reject landlocked ports, urban areas on water, and bridges
 without water spans and usable land approaches. The current structural metadata
@@ -317,7 +332,8 @@ as signed whole minutes from 1970-01-01 00:00 on a timezone-independent
 proleptic Gregorian timeline. Negative values permit historical dates;
 restrict values to the JavaScript Date range (±144,000,000,000 minutes) for
 lossless later presentation. The default 2005-01-01 date is configuration,
-not a lower bound. Tick advancement remains WORLD-03 work.
+not a lower bound. WORLD-03-T01 provides pure single-tick clock advancement;
+transactional advancement remains WORLD-03-T02.
 
 Use an authoritative campaign game timestamp with a fixed **15-minute
 tick duration**.
@@ -327,6 +343,15 @@ SIMULATION_TICK_MINUTES = 15
 ```
 
 A 24-hour horizon is 96 ticks.
+
+The single-tick domain clock consumes an explicit valid Campaign and returns a
+new immutable Campaign with gameTimeMinutes increased by exactly 15. It preserves
+all other campaign fields, does not mutate the input, and neither reads the host
+clock nor draws randomness. Existing whole-minute timestamps need not be aligned
+to a quarter hour; advancement adds 15 without rounding. Missing/invalid current
+time or overflow beyond the supported calendar range fails before a result is
+published. The application orchestrator owns transaction boundaries, events and
+persistence; this pure clock does not write SQLite or expose a UI command.
 
 ## 7.2 AdvanceTime Application Command
 
@@ -1039,6 +1064,16 @@ integration coverage; WORLD-02-T04 remains an in-memory connection model with no
 new save schema or civilian gameplay implementation.
 
 ## Playable generation integration (GEN-01, planned MVP)
+
+The agreed generator configuration describes one island split into two countries,
+each with coastline and a shared land border. Validation requires each country
+to have a capital city reference, Primary Base reference, an airfield, an
+ocean-accessible port and usable land connections among starting facilities.
+Reuse GRID-02 city/facility identities and placement rules, preserving all
+references in the published campaign save. GEN-01-T01 must settle minimum footprint
+sizes and the land traversal capability used to validate initial reachability.
+Reject unsatisfied minima through the existing bounded generation failure path;
+never publish a partially valid playable world or silently remove a requirement.
 
 Application-owned generation composes existing domain services and persistence
 repositories to build exactly two countries and a valid, playable starting world.

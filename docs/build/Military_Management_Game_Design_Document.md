@@ -220,7 +220,18 @@ no facility-wide capture shortcut replaces cell control. Larger facilities requi
 forces to capture and hold multiple locations under the normal control rules;
 this does not yet set a minimum troop count or require a separate formation per cell.
 Continuous urban terrain can likewise span multiple cells with partial control.
-Downtown/suburb distinctions remain a later design extension.
+A city is an explicitly identified area of connected urban cells; a country's
+capital designation points to a city rather than introducing another terrain or
+infrastructure type. City membership does not consume the infrastructure slot:
+an urban cell may also contain a base or port. Downtown/suburb distinctions remain
+a later design extension.
+
+Water is required terrain in the planned geography expansion. Beach and cliff
+represent distinct coastal situations, such as water next to beach next to inland
+terrain, or water next to a cliff with land beyond. Their exact representation
+and traversability must be agreed in GRID-02; adjacency does not by itself grant
+passage. A port requires suitable access to navigable water, not beach terrain:
+an urban waterfront can host connected cells of one port.
 
 Terrain must constrain placement and usable routes. Ports need access to
 navigable water, urban terrain must be on land, and bridges must span water with
@@ -849,6 +860,16 @@ leaders, initial bilateral relationship, military forces/personnel, equipment,
 procurement funds and other resources required by the supported gameplay loop must
 exist and be valid at the start. Generation must provide usable routes and logical
 terrain/facility placement, not just fill the map with random cell labels.
+
+The MVP configuration is one island shared by two countries with a common land
+border and ocean access for each. Each country must start with at least one city
+and a designated capital city, a designated Primary Base, an airfield and a port
+with access to the surrounding navigable ocean. Starting facilities need usable
+land connections. Multi-cell cities, ports and airfields retain the per-cell
+terrain/infrastructure and control rules. Shape, coastline and border may vary
+by seed; minimum footprint sizes and exact placement constraints remain generation
+configuration decisions. These requirements apply to playable generation, not
+focused geography fixtures such as the current BorderCrisis.
 
 MVP uses one constrained two-country configuration with the agreed initial 2x2
 regions and 3x3 sectors per region; cells per sector remain a kickoff decision.
