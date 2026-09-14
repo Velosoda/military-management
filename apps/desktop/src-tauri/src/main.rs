@@ -17,7 +17,8 @@ fn main() {
             campaign_commands::create_campaign_save,
             campaign_commands::list_campaign_saves,
             campaign_commands::load_campaign_save,
-            campaign_commands::save_current_campaign
+            campaign_commands::save_current_campaign,
+            campaign_commands::commit_campaign_clock_tick
         ])
         .setup(|app| {
             use tauri::Manager;
