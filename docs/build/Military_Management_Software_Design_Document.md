@@ -1202,9 +1202,20 @@ Primary screens:
 -   History / In Memoriam
 -   Simulation Lab (dev-only)
 
-Time controls should support at least a useful default advance horizon
-(e.g. 24 hours) and visibly indicate when advancement stopped early and
-why.
+The primary Advance Time action opens a live advancement screen without a
+required duration picker. Display committed clock progress and knowledge-filtered
+events on the left, with current-state overview on the right. Pause/Resume and
+Stop stay responsive; requests take effect at an atomic tick boundary. Internal
+horizons/batches do not make the player workflow a blind 24-hour jump. Preserve
+the section 31 lifecycle and review/auto-continue semantics.
+
+Publish committed progress incrementally through the application boundary. Do not
+wait for the final multi-tick result to populate the screen, or display tentative
+writes from a tick that may roll back. Presentation must neither drive simulation
+time nor fabricate event precision; source event/report timestamps and knowledge
+control what can be displayed. WORLD-03-T02 currently returns a final diagnostic
+trace only; incremental progress and the full lifecycle remain future UI/runtime
+integration, not capabilities already supplied by that shell.
 
 # 25. Testing Strategy
 
