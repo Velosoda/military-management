@@ -72,6 +72,42 @@ pub fn load(
     })
 }
 
+/// Commit one clock transition in an existing compatible save, rejecting stale callers.
+pub fn commit_clock_tick(
+    directory: &Path,
+    file_name: &str,
+    campaign_id: &str,
+    simulation_version: &str,
+    expected_time: i64,
+    next_time: i64,
+) -> PersistenceResult<CampaignRecord> {
+    if expected_time.checked_add(15) != Some(next_time)
+        || next_time.unsigned_abs() > 144_000_000_000
+    {
+        return Err("Invalid clock tick transition".into());
+    }
+    let path = path(directory, file_name)?;
+    let mut connection = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+    connection.busy_timeout(Duration::from_secs(5))?;
+    connection.pragma_update(None, "foreign_keys", true)?;
+    connection.pragma_update(None, "synchronous", "FULL")?;
+    let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let mut campaign = compatible(&transaction, simulation_version)?;
+    if campaign.id != campaign_id || campaign.game_time_minutes != expected_time {
+        return Err("Campaign changed since loading; reload before advancing".into());
+    }
+    let changed = transaction.execute(
+        "UPDATE campaign SET game_time_minutes = ?1 WHERE slot = 1 AND id = ?2 AND game_time_minutes = ?3",
+        rusqlite::params![next_time, campaign_id, expected_time],
+    )?;
+    if changed != 1 {
+        return Err("Clock update did not affect exactly one campaign".into());
+    }
+    transaction.commit()?;
+    campaign.game_time_minutes = next_time;
+    Ok(campaign)
+}
+
 /// Newest generated filenames first; damaged entries remain visible with individual errors.
 pub fn list(directory: &Path, simulation_version: &str) -> PersistenceResult<Vec<SaveEntry>> {
     let entries = match fs::read_dir(directory) {
@@ -160,6 +196,51 @@ mod tests {
         };
         campaign_save::create(directory, file_name, &campaign).unwrap();
         campaign
+    }
+
+    #[test]
+    fn clock_ticks_persist_a_day_and_reject_stale_or_invalid_writes() {
+        let directory = tempfile::tempdir().unwrap();
+        let initial = fixture(directory.path(), NAME, "one");
+        let start = initial.game_time_minutes;
+        for tick in 0..96 {
+            let expected = start + tick * 15;
+            let saved = commit_clock_tick(
+                directory.path(),
+                NAME,
+                "one",
+                VERSION,
+                expected,
+                expected + 15,
+            )
+            .unwrap();
+            assert_eq!(saved.game_time_minutes, expected + 15);
+            assert_eq!(saved.seed, initial.seed);
+        }
+        let saved = load(directory.path(), NAME, VERSION).unwrap();
+        assert_eq!(saved.game_time_minutes, start + 1440);
+        for (id, version, expected, next) in [
+            ("one", VERSION, start, start + 15),
+            ("other", VERSION, start + 1440, start + 1455),
+            ("one", "wrong-version", start + 1440, start + 1455),
+            ("one", VERSION, start + 1440, start + 1441),
+            ("one", VERSION, i64::MAX, i64::MIN),
+        ] {
+            assert!(
+                commit_clock_tick(directory.path(), NAME, id, version, expected, next).is_err()
+            );
+            assert_eq!(load(directory.path(), NAME, VERSION).unwrap(), saved);
+        }
+        assert!(commit_clock_tick(
+            directory.path(),
+            "campaign-missing.sqlite",
+            "one",
+            VERSION,
+            0,
+            15
+        )
+        .is_err());
+        assert!(!directory.path().join("campaign-missing.sqlite").exists());
     }
 
     #[test]

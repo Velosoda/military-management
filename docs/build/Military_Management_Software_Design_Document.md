@@ -370,7 +370,25 @@ OR interruptRequested == true
 OR unrecoverable invariant/error
 ```
 
-The horizon may be represented as duration or target game timestamp.
+WORLD-03-T02 accepts a duration in whole 15-minute ticks (zero is an inspection-only
+request). It computes a fixed target from the initially loaded campaign. The
+TypeScript application shell uses the domain clock and submits each transition
+to a native repository operation that validates the expected campaign identity,
+version and prior timestamp inside an immediate SQLite transaction. A stale
+request fails rather than overwriting another advancement. The current shell
+commits only campaign time; adding gameplay state requires extending the atomic
+tick write set before those phases are enabled, not separate per-system commits.
+
+Interruption is checked before each tick and after each successful commit. A
+post-commit interrupt takes precedence over horizon completion. Failure returns
+an explicit failed result with the last acknowledged committed campaign and
+per-tick trace; it never reports a rejected transition as committed. Transport
+failures can leave commit acknowledgement uncertain: reload the save before
+retrying. The trace is an in-memory diagnostic, not persisted causal history;
+durable events and RNG checkpoints arrive with their owning systems. A shared
+command instance rejects overlapping requests; SQLite expected-time validation
+also protects against separate instances. No open transaction crosses the Tauri
+bridge and no database transaction remains open between ticks.
 
 ## 7.3 Tick Result
 

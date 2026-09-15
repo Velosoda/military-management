@@ -226,3 +226,29 @@ mod tests {
         }
     }
 }
+
+#[tauri::command]
+pub async fn commit_campaign_clock_tick(
+    directory: tauri::State<'_, CampaignSaveDirectory>,
+    file_name: String,
+    campaign_id: String,
+    simulation_version: String,
+    expected_time: i64,
+    next_time: i64,
+) -> Result<CampaignDto, String> {
+    let directory = directory.0.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        campaign_files::commit_clock_tick(
+            &directory,
+            &file_name,
+            &campaign_id,
+            &simulation_version,
+            expected_time,
+            next_time,
+        )
+        .map(CampaignDto::from)
+        .map_err(|error| error.to_string())
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
