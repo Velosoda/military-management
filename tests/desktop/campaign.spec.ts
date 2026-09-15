@@ -4,7 +4,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { resolve, join } from 'node:path';
 
-test('WORLD-01-T04 real Tauri create/save/quit/reopen/load keeps one campaign file', async ({}, info) => {
+test('real Tauri campaign advancement survives save, quit, reopen and load', async ({}, info) => {
   test.skip(process.platform !== 'win32', 'Native WebView2 automation runs on Windows.');
   const runtime = info.outputPath('runtime');
   await mkdir(runtime, { recursive: true });
@@ -55,7 +55,12 @@ test('WORLD-01-T04 real Tauri create/save/quit/reopen/load keeps one campaign fi
       )
       .toBe(true);
     browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
-    await expect.poll(() => browser!.contexts()[0]?.pages().length ?? 0).toBeGreaterThan(0);
+    await expect
+      .poll(() => browser!.contexts()[0]?.pages().length ?? 0, {
+        timeout: 30000,
+        message: 'WebView2 page becomes available after its debugging endpoint starts'
+      })
+      .toBeGreaterThan(0);
     const page = browser.contexts()[0].pages()[0];
     page.on('pageerror', (error) => logs.push(error.message));
     page.on('console', (message) => logs.push(message.text()));
@@ -84,6 +89,12 @@ test('WORLD-01-T04 real Tauri create/save/quit/reopen/load keeps one campaign fi
     await page.getByLabel('Campaign name (optional)').fill('Desktop campaign');
     await page.getByLabel('Seed (optional)').fill('18446744073709551615');
     await page.getByRole('button', { name: 'Create campaign', exact: true }).click();
+    await page.getByRole('button', { name: 'Advance Time', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Advance Time', exact: true })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('Advancement complete.', { timeout: 60000 });
+    await expect(page.getByTestId('campaign-time')).toContainText('2 January 2005');
+    await page.screenshot({ path: info.outputPath('advance-time.png') });
+    await page.getByRole('button', { name: 'Return Home' }).click();
     await page.getByRole('link', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Current campaign' })).toContainText(
       'Desktop campaign'
@@ -110,7 +121,7 @@ test('WORLD-01-T04 real Tauri create/save/quit/reopen/load keeps one campaign fi
     await page.getByRole('button', { name: 'Load Desktop campaign', exact: true }).click();
     await page.getByRole('link', { name: 'Settings', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Current campaign' })).toContainText(
-      '1 January 2005'
+      '2 January 2005'
     );
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText('Campaign saved.');

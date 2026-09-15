@@ -30,4 +30,4 @@ Run `corepack pnpm dev:ui`, then open `http://127.0.0.1:5173/?preview=ui`. This 
 3. Open the dialog. Check its title and description, focus inside it, Tab/Shift+Tab containment, Escape dismissal, focus return to the trigger, and the Close button.
 4. Hover and keyboard-focus Tooltip example; its text appears. Escape dismisses it.
 5. Check visible focus rings, token colors, and the layout at desktop and narrow widths.
-6. Run `corepack pnpm check` and `corepack pnpm build:ui`. The normal shell still renders with a disabled Advance Day button.
+6. Run `corepack pnpm check` and `corepack pnpm build:ui`. The normal shell exposes Advance Time when a campaign is loaded.

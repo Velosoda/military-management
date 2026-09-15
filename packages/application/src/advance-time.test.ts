@@ -23,6 +23,29 @@ function fixture() {
 }
 
 describe('Time advancement', () => {
+  it('publishes committed state before continuing and never publishes a rejected tick', async () => {
+    const { advance, repository } = fixture();
+    const observed: number[] = [];
+    let stop = false;
+    const result = await advance(
+      'save',
+      1440,
+      () => stop,
+      (progress) => {
+        expect(repository.commitTick).toHaveBeenCalledTimes(1);
+        expect(progress.campaign.gameTimeMinutes).toBe(initial.gameTimeMinutes + 15);
+        observed.push(progress.ticksCompleted);
+        stop = true;
+      }
+    );
+    expect(observed).toEqual([1]);
+    expect(result.reason).toBe('interrupted');
+    const failed = fixture();
+    failed.repository.commitTick.mockRejectedValue(new Error('Rejected'));
+    const observer = vi.fn();
+    expect((await failed.advance('save', 15, () => false, observer)).reason).toBe('failed');
+    expect(observer).not.toHaveBeenCalled();
+  });
   it('commits 96 contiguous ticks for a day and produces a reproducible trace', async () => {
     const { advance, repository } = fixture();
     const result = await advance('save', 1440);

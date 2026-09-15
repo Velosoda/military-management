@@ -20,6 +20,7 @@ export function GameShell({
   inbox = emptyInbox,
   saved,
   onSave,
+  onAdvance,
   onTitle,
   busy,
   message,
@@ -28,6 +29,7 @@ export function GameShell({
   inbox?: InboxView;
   saved?: SavedCampaign;
   onSave?: () => void;
+  onAdvance?: () => void;
   onTitle: () => void;
   busy: boolean;
   message: string;
@@ -56,7 +58,12 @@ export function GameShell({
         Skip to page content
       </a>
       <PlayerCard campaignName={saved?.campaign.name} />
-      <Topbar activeId={route?.id} unreadCount={inbox.unreadCount} />
+      <Topbar
+        activeId={route?.id}
+        unreadCount={inbox.unreadCount}
+        onAdvance={onAdvance}
+        busy={busy}
+      />
       <Sidebar activeId={route?.id} />
       <main id="main-content" className="main-panel">
         <h1 ref={heading} tabIndex={-1} className="mb-6 text-2xl outline-none">

@@ -839,6 +839,20 @@ produced it.
 
 # 21. MVP1 Vertical Slice
 
+## Save upgrades after game updates (MVP and release requirement)
+
+When a player selects a supported older save after updating the game, the game
+backs up the original, upgrades the save and loads the existing campaign. The
+player keeps their campaign identity and progress; upgrading must not generate a
+replacement world. Show upgrade progress and a clear recovery message if it fails.
+The original must remain recoverable, and a failed upgrade must not load partially
+converted state. Unsupported saves, including saves from newer game versions,
+remain untouched and receive an actionable compatibility message.
+
+This workflow is required for MVP1 and release under SAVE-01-T05. Individual
+migrations define how newly added systems and data apply to existing campaigns;
+the upgrade framework alone does not make every historical format compatible.
+
 ## Full-world save/load preservation (MVP requirement)
 
 Saving and loading must preserve the world as it exists at the last committed
@@ -1185,3 +1199,13 @@ capture while neither side meets the threshold. **NEUTRAL** means no
 established controller/no active challenge to prior control. SECURE need
 not eliminate every concealed enemy; it must establish sufficient
 effective dominance. SECURE and HOLD use the same capture system.
+
+
+## Shared world time and advancement pacing
+
+All countries and systems share one world clock. A tick may be quiet or contain
+many events. The live advancement screen stays close to committed world time;
+batched report presentation must not conceal substantial already-resolved
+simulation progress. Players can pause to read, or stop to change orders. Both
+settle at a completed tick, and new orders affect future ticks without rewinding
+past outcomes. Time zones, if added later, are local displays of the same instant.

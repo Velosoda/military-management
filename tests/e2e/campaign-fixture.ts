@@ -27,6 +27,18 @@ export async function installCampaignFixture(page: Page) {
             localStorage.setItem('e2e-campaigns', JSON.stringify(stored));
             return stored[file];
           }
+          if (command === 'commit_campaign_clock_tick') {
+            await new Promise((resolve) => setTimeout(resolve, 20));
+            if (
+              !stored[file] ||
+              stored[file].id !== args.campaignId ||
+              stored[file].gameTimeMinutes !== args.expectedTime
+            )
+              throw new Error('Stale campaign');
+            stored[file].gameTimeMinutes = Number(args.nextTime);
+            localStorage.setItem('e2e-campaigns', JSON.stringify(stored));
+            return stored[file];
+          }
           if (command === 'list_campaign_saves')
             return Object.entries(stored).map(([fileName, campaign]) => ({
               status: 'available',
