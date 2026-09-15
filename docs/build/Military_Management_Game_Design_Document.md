@@ -701,6 +701,60 @@ Replacement policy should fill valid open billets from an available
 personnel pool using role/qualification rules. Recovered soldiers use
 the same assignment path.
 
+## Civilian population and recruitment
+
+Civilian population groups are counts located in world cells, not individually
+simulated Person records. Recruitment removes people from the eligible anonymous
+population and creates the same number of persistent recruits with seeded attributes.
+Once materialized, a Person remains individually recorded and searchable after
+retirement, discharge or death; they never become an anonymous count again.
+Population accounting must not count these individuals twice. Eligibility, civilian
+movement and how former personnel contribute to displayed population totals are
+later design decisions. This does not add civilian simulation to PERS-01-T01.
+
+## 14.1 Recruit attributes and training
+
+All personnel share six attributes on a 0-100 scale: Marksmanship, Fieldcraft,
+Fitness, Discipline, Technical and Leadership. Use Discipline consistently, not
+Composure. Enlisted recruits, officer recruits, qualified soldiers and officers
+share one person model. Career track and training/qualification stage are separate
+from availability: an injured recruit remains a recruit while recovering.
+
+Generated recruits start predominantly with very low attributes, with occasional
+higher individual strengths rather than uniformly capable recruits. For example,
+4/3/20/2/0/10 illustrates a recruit with relative Fitness and Leadership strengths;
+these are illustrative values, not fixed generation or balance requirements.
+Generation is seeded and reproducible. The same starting principle applies to
+both recruit tracks; officer training provides leadership preparation and takes
+longer than enlisted training.
+
+Training develops attributes. Configurable graduation standards set the required
+levels in relevant attributes, separately from training quality and gains. Raising
+a standard does not grant that score. With equivalent training, stricter standards
+produce fewer or equal graduates meeting higher requirements; lower standards
+allow more graduates with lower readiness who may need further training. This
+structure should support later specialist courses without implementing them now.
+Exact distributions, gains, durations and handling of unsuccessful trainees remain
+tuning/design decisions for their owning implementation tickets.
+
+Recruits are assigned to training formations, such as recruit companies, which
+participate only in training activities. Graduation qualifies them for transfer
+to suitable operational vacancies through normal assignment rules. Officer recruits
+follow the corresponding officer-training path. Transfers retain identity and
+career history; completing training does not guarantee an immediate vacant billet.
+
+### Interrupted training and certificates
+
+Injury removes a trainee from their lower-level training formation and makes them
+unavailable/recovering. Recovery may end service or clear the trainee to continue.
+Cleared trainees enter a waiting queue for a suitable class with capacity. Matching
+the previous training stage is optional for MVP; restarting the course is acceptable.
+All earned attributes/experience remain. A persistent course record tracks attempts,
+interruptions and furthest credited progress; graduation earns a certificate.
+Replaying already credited course progress gives zero duplicate gains. Once the
+trainee passes the previous credited point, normal gains resume. These are future
+TRAIN-01 requirements, not training behavior in the Person foundation.
+
 # 15. Equipment and Military-Wide Inventory
 
 MVP1 deliberately uses a **military-wide persistent inventory** rather
@@ -809,6 +863,45 @@ Events feed:
 The event log makes the 15-minute simulation useful without requiring
 the player to watch every tick. The game can advance through quiet
 intervals and stop with a compact account of meaningful changes.
+
+## 18.1 Personnel career records and archive
+
+Every soldier or officer who served remains searchable by identity regardless of
+current status: available, wounded, recovering, retired, discharged or killed.
+Leaving service never deletes the person or their career. This applies to records
+the player is entitled to inspect; it does not reveal hidden enemy personnel.
+
+The personnel detail/history section shows:
+
+- Persistent name/ID, citizenship, military country, birth date and age derived
+  from the current campaign date, career track, rank and current status.
+- A chronological service record: joining service, formation/role assignments
+  and departures, promotions, and retirement/discharge with recorded reasons.
+- Recorded combat participation with links to relevant engagements, missions,
+  operations and reports when those records exist and are visible to the player.
+- Every recorded wound, including its date, severity (Minor, Major or Severe),
+  recorded cause/context, recovery and final outcome. Previous wounds remain
+  inspectable after recovery, reassignment, discharge or death.
+- Current wound/recovery situation separately from historical wounds, and death
+  date/circumstances where recorded. In Memoriam links to the same career record.
+
+Entries use game time and link to their related people/formations/events where
+available. Present only recorded detail; do not invent precise injury locations,
+causes or timestamps that the simulation did not resolve. Grouping reports for
+readability must not remove individual career or wound records. Save/load must
+preserve both the current person and their accumulated history.
+
+For MVP, a wounding hit removes the soldier from combat into recovery; a killing
+hit records death. Recovery can return the person to the available replacement
+pool, result in death, or medical discharge, using seeded outcome rolls. A returned
+soldier is assigned through normal rules to a suitable vacant billet. Severity
+informs recovery duration/outcome; exact probabilities and timing remain for the
+casualty/recovery tickets. Configurable doctrine that discharges people based on
+wound severity is beyond MVP. Retirement remains distinct from medical discharge.
+
+PERS-01 establishes person records; HIST-01/HIST-02 implement persistent career
+events, history queries and archive presentation. This requirement does not pull
+combat, recovery processing or the full history UI into the person-schema ticket.
 
 # 19. Enemy Military Controller
 

@@ -134,6 +134,58 @@ Report
 Stable IDs are required for all persistent identities. Every entity is
 campaign-scoped unless explicitly configuration/catalog data.
 
+## Population-to-person persistence boundary
+
+GRID-03 stores anonymous civilian counts by campaign/cell. The later recruitment
+command atomically decrements eligible population and inserts the corresponding
+Person records using explicit seeded generation; reject insufficient population
+and roll back both sides on failure. Retries must not duplicate recruits or debit
+population twice. Individually recorded former personnel remain persistent and
+must not also be included in anonymous counts. Current Person fields remain the
+military-entry model; no civilian Person/MilitaryService split is required now.
+The standalone recruit factory does not debit population and must be wrapped by
+the future recruitment command for live gameplay.
+
+## Person and recruit foundation (PERS-01-T01)
+
+Use one campaign-scoped Person model for enlisted/officer recruits and qualified
+personnel. Persist citizenship separately from serving-country ownership, birth
+date (derive age from campaign date), rank reference, career track, training stage,
+availability, active wound severity, experience and game-time timestamps. The six
+attributes are Marksmanship, Fieldcraft, Fitness, Discipline, Technical and
+Leadership, each constrained to 0-100. Health is status/wound data, not hit points.
+Use Minor/Major/Severe wound severity; retain historical wounds through HIST events.
+
+A reusable explicit-seeded recruit factory generates low-biased attributes with
+occasional relative strengths. Validate bounds, reproducibility and distribution
+behavior with deterministic tests; no uncontrolled randomness. Keep generation
+parameters centralized for tuning. Training progression remains TRAIN-01.
+
+Initial recruit-v1 tuning independently samples each attribute: 90% uniformly
+0-10, 10% uniformly 11-30. Streams are keyed by root seed, generation version,
+campaign ID, person ID and attribute, making batch ordering irrelevant. Identity,
+birth date and rank are caller-supplied; this is not world population generation.
+Birth dates are whole days since 1970-01-01; person timestamps use whole campaign
+minutes. Feb 29 birthdays age on March 1 in non-leap years. Experience is a
+nonnegative safe integer; its gain formula remains future work. Citizenship and
+serving-country references must both exist in the same campaign. Rank IDs remain
+opaque configuration references until PERS-03. Status and active wound severity
+must agree; former-person records cannot be deleted through normal SQL mutations.
+Migration 5 adds Person without generating personnel in existing campaigns.
+
+TRAIN-01 persists course identity, attempts/interruption state and furthest credited
+progress separately from current enrollment progress. Repeating a credited segment
+awards zero duplicate gains. Completion produces a certificate, and recovery queues
+cleared trainees for eligible class capacity without losing previous attributes.
+Restarting the schedule is MVP-safe; matching a class's progress is optional.
+
+Formation purpose (training/operational) and assignment eligibility belong to
+PERS-02; do not embed a placeholder formation in Person. TRAIN-01 separates program
+attribute development from graduation thresholds, tracks enlisted/officer training,
+and uses normal assignment boundaries for graduation/transfers. Availability never
+implicitly graduates or de-qualifies a person. Exact rank catalogs, qualification
+rules and recovery probabilities remain in their later owning tickets.
+
 ## Country persistence contract (WORLD-02-T01)
 
 Country has stable `id`, `campaignId`, `name`, `controller` (player or AI),
@@ -915,6 +967,21 @@ Events support:
 
 Do not use UI prose as the source of truth. Reports are derived from
 structured events and knowledge.
+
+## Personnel history persistence contract
+
+Retain the stable campaign-scoped Person record after retirement, discharge or
+death. Citizenship is distinct from the country whose military the person serves.
+Birth date is authoritative; derive age from campaign time, never the system clock.
+Career and wound history use structured, persistent events linked to Person ID;
+current status/active wound data must not replace or erase past wound records.
+Joining, assignment changes, promotion, casualties, recovery and leaving service
+record game time, relevant references and reasons/outcomes when known. Append
+material history atomically with the corresponding state mutation through HIST-01;
+HIST-02 projects the chronological career and accumulated wound record. Save/load
+preserves these records. Archive/detail queries respect visibility and include
+former personnel rather than filtering them out as inactive. Do not introduce a
+second prose-only history store or require full event-sourced state reconstruction.
 
 # 19. Decision Points
 

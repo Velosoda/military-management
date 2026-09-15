@@ -6,6 +6,7 @@ pub mod country;
 pub mod development;
 pub mod geography;
 mod migrations;
+pub mod person;
 #[cfg(test)]
 mod test_support;
 mod transactions;
