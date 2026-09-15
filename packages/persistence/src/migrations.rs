@@ -29,6 +29,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "geography",
         sql: include_str!("../migrations/0004_geography.sql"),
     },
+    Migration {
+        version: 5,
+        name: "person",
+        sql: include_str!("../migrations/0005_person.sql"),
+    },
 ];
 
 pub(super) fn latest_version() -> u32 {
@@ -152,6 +157,35 @@ pub(super) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 mod tests {
     use super::*;
     use crate::Database;
+
+    #[test]
+    fn person_migration_preserves_prior_save_and_creates_no_people() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = Database::open(&dir.path().join("prior.sqlite")).unwrap();
+        {
+            let mut connection = db.connection.lock().unwrap();
+            apply(&mut connection, &MIGRATIONS[..4]).unwrap();
+        }
+        db.transaction(|tx| {
+            tx.insert_campaign(&crate::campaign::CampaignRecord {
+                id: "campaign".into(),
+                name: "Existing".into(),
+                seed: 42,
+                game_time_minutes: 18408975,
+                schema_version: 4,
+                simulation_version: "simulation-v1".into(),
+                status: "active".into(),
+            })
+        })
+        .unwrap();
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        let campaign = db.campaign().unwrap().unwrap();
+        assert_eq!(campaign.game_time_minutes, 18408975);
+        assert_eq!(campaign.seed, 42);
+        assert_eq!(campaign.schema_version, latest_version());
+        assert!(db.person("campaign", "any").unwrap().is_none());
+    }
 
     #[test]
     fn migration_preserves_existing_country_and_allows_empty_layout() {
