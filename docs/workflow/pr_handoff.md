@@ -31,3 +31,12 @@ Use the labels actually displayed in the UI. Explain browser-only limitations if
 Separate checks actually executed and their results from suggested reviewer steps. Record failures or checks not run honestly; automated coverage does not imply a manual Tauri check was performed. For documentation-only changes, applicable formatting and content/link review are enough.
 
 Before marking the ticket Completed, check its acceptance criteria and confirm that its usage and QA instructions match the final code. In the final response, link the PR or writeup, summarize the outcome and validation, and point to the examples/manual procedure so the user can learn from and test the work. This handoff is part of the ticket, not a reason to start another implementation ticket.
+
+## Concise learning handoff
+
+At ticket completion, also give a short conversational summary: what we built,
+what it enables, and what the user critically needs to know (including current
+limits and manual testing availability). Identify the main code entry point when
+it helps the user understand or extend the application. Keep detailed API and QA
+examples in the ticket Markdown; the conversational summary should explain the
+system rather than only report filenames and test counts.

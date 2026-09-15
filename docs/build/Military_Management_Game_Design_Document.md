@@ -128,24 +128,30 @@ appropriate.
 
 ## 4.2 Continuous Advancement and Interrupts
 
-The player chooses or accepts an advancement horizon, such as several
-hours or 24 hours. The simulation runs tick after tick until one of the
-following occurs:
+The player clicks **Advance Time** to open the Advance Time screen directly;
+choosing a duration is not a required step. The screen shows the game clock
+progressing as committed ticks resolve, a live chronological event feed on the
+left and a current-state overview on the right. The player follows what is
+happening rather than waiting for an invisible jump followed only by a report.
 
--   the requested horizon is reached;
--   a Decision Point requires player authority;
--   a materially significant event or concentration of action crosses
-    the interruption threshold;
--   a hard simulation error/invariant failure prevents safe
-    continuation.
+**Pause** stops further advancement while keeping this screen open; **Resume**
+continues. **Stop** ends the advancement session and returns Home/HQ. Controls
+remain available while work proceeds; an in-flight tick finishes atomically before
+pausing/stopping. Ordinary events, including casualty reports, populate the feed
+without automatically halting time. Unresolved Decision Points or simulation
+failure can force a stop. Sections 25.1-25.2 define the detailed interaction.
 
-Routine low-value events accumulate without stopping time. When the
-simulation stops, the player receives a useful timeline/report derived
-from the events generated during the elapsed ticks.
+A backend horizon remains an internal processing/review boundary, not a required
+player-selected jump. At such a boundary, the existing compact review and
+interruptible auto-continue countdown may be used. Simulation execution speed
+and presentation speed remain separate; no per-tick acknowledgement is required.
 
-The exact interruption thresholds are tuning values. The architecture
-only requires that events can be classified by significance and that
-Decision Points always have the ability to interrupt advancement.
+The feed can include a named soldier, unit and casualty outcome when those facts
+are available to the player. Display actual recorded event/report times at their
+supported precision; the example of a minute-specific casualty does not require
+invented within-tick timestamps, hit locations or causes. Overview summarizes
+current known state; the timeline describes changes. Reports and links remain
+available after advancement stops.
 
 # 5. World and Geography
 
@@ -1104,7 +1110,7 @@ Normal Events do not automatically stop time. **PAUSE** freezes time but
 stays on the Advance Time screen; **RESUME** continues; **STOP** freezes
 time and returns Home/HQ. Clicking a Timeline/Overview item stops time
 and navigates to the relevant screen. Only unresolved Decision Points or
-simulation failure force an automatic stop. At the requested horizon,
+simulation failure force an automatic stop. At an internal horizon boundary,
 show a compact review and short auto-continue countdown. Simulation
 speed and presentation speed are separate.
 

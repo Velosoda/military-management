@@ -136,3 +136,13 @@ accepted signed-balance rule recorded with WORLD-02-T01. Its acceptance criterio
 was aligned with that existing decision; its status was not changed. Water/shore
 details, placement orientations, traversal capabilities and partial-control
 facility functionality remain explicit kickoff questions for the future tickets.
+
+## Advance Time interaction reconciliation (WORLD-03-T03 discussion)
+
+GDD section 4.2 and SDD section 24 emphasized a player-selected horizon, while
+GDD section 25 and the TIME-01 backlog already specified a live timeline/overview
+with Pause/Resume/Stop. The user confirmed one-click entry to that live screen,
+not a required duration choice followed by an invisible jump. Updated the earlier
+sections and planned UI scope to match. Routine events populate the feed;
+Decision Points/errors force interruption as section 25 specifies. Backend
+horizons remain internal boundaries. No UI or runtime behavior was changed here.

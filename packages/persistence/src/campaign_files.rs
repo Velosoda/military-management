@@ -198,6 +198,131 @@ mod tests {
         campaign
     }
 
+    // SQL-only fixture effects stand in for future tick write sets, not game rules.
+    fn assert_failed_tick_is_atomic(deferred_failure: bool) {
+        let directory = tempfile::tempdir().unwrap();
+        let initial = fixture(directory.path(), NAME, "one");
+        let start = initial.game_time_minutes;
+        let save_path = directory.path().join(NAME);
+        let connection = Connection::open(&save_path).unwrap();
+        connection.execute_batch(
+            "CREATE TABLE test_tick_counter (value INTEGER NOT NULL);
+             INSERT INTO test_tick_counter VALUES (0);
+             CREATE TABLE test_tick_history (time INTEGER PRIMARY KEY);
+             CREATE TABLE test_tick_parent (id INTEGER PRIMARY KEY);
+             CREATE TABLE test_tick_child (parent_id INTEGER REFERENCES test_tick_parent(id) DEFERRABLE INITIALLY DEFERRED);"
+        ).unwrap();
+        let failure = if deferred_failure {
+            format!(
+                "INSERT INTO test_tick_child SELECT 999 WHERE NEW.game_time_minutes = {};",
+                start + 45
+            )
+        } else {
+            format!("SELECT RAISE(FAIL, 'injected tick failure after writes') WHERE NEW.game_time_minutes = {};", start + 45)
+        };
+        let trigger = |failure: &str| {
+            format!(
+            "CREATE TRIGGER test_tick_effects AFTER UPDATE OF game_time_minutes ON campaign BEGIN
+             UPDATE test_tick_counter SET value = value + 1;
+             INSERT INTO test_tick_history VALUES (NEW.game_time_minutes);
+             {failure}
+             END;"
+        )
+        };
+        connection.execute_batch(&trigger(&failure)).unwrap();
+        drop(connection);
+        for tick in 0..2 {
+            commit_clock_tick(
+                directory.path(),
+                NAME,
+                "one",
+                VERSION,
+                start + tick * 15,
+                start + (tick + 1) * 15,
+            )
+            .unwrap();
+        }
+        let before = load(directory.path(), NAME, VERSION).unwrap();
+        let error = commit_clock_tick(
+            directory.path(),
+            NAME,
+            "one",
+            VERSION,
+            start + 30,
+            start + 45,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains(if deferred_failure {
+                "FOREIGN KEY"
+            } else {
+                "injected tick failure"
+            }),
+            "{error}"
+        );
+        assert_eq!(load(directory.path(), NAME, VERSION).unwrap(), before);
+        assert_eq!(before.game_time_minutes, start + 30);
+        let connection = Connection::open(&save_path).unwrap();
+        let counter: i64 = connection
+            .query_row("SELECT value FROM test_tick_counter", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(counter, 2);
+        let times: Vec<i64> = connection
+            .prepare("SELECT time FROM test_tick_history ORDER BY time")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(times, vec![start + 15, start + 30]);
+        let invalid_children: i64 = connection
+            .query_row("SELECT count(*) FROM test_tick_child", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(invalid_children, 0);
+        connection
+            .execute_batch("DROP TRIGGER test_tick_effects;")
+            .unwrap();
+        connection.execute_batch(&trigger("")).unwrap();
+        drop(connection);
+        let recovered = commit_clock_tick(
+            directory.path(),
+            NAME,
+            "one",
+            VERSION,
+            start + 30,
+            start + 45,
+        )
+        .unwrap();
+        assert_eq!(recovered.game_time_minutes, start + 45);
+        assert_eq!(load(directory.path(), NAME, VERSION).unwrap(), recovered);
+        let connection = Connection::open(&save_path).unwrap();
+        assert_eq!(
+            connection
+                .query_row("SELECT value FROM test_tick_counter", [], |row| row
+                    .get::<_, i64>(0))
+                .unwrap(),
+            3
+        );
+        assert_eq!(
+            connection
+                .query_row("SELECT count(*) FROM test_tick_history", [], |row| row
+                    .get::<_, i64>(0))
+                .unwrap(),
+            3
+        );
+    }
+
+    #[test]
+    fn failed_tick_statement_rolls_back_all_effects_and_preserves_prior_ticks() {
+        assert_failed_tick_is_atomic(false);
+    }
+
+    #[test]
+    fn failed_tick_commit_rolls_back_all_effects_and_allows_retry() {
+        assert_failed_tick_is_atomic(true);
+    }
+
     #[test]
     fn clock_ticks_persist_a_day_and_reject_stale_or_invalid_writes() {
         let directory = tempfile::tempdir().unwrap();
