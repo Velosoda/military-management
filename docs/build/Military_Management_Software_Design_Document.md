@@ -1019,14 +1019,30 @@ the Tauri application-local-data `saves/` directory. Creating a save does not
 select a global active campaign or replace the development database.
 
 **Loading and saving (WORLD-01-T03):** List local campaign files with metadata
-or a per-file error, so one damaged save does not hide healthy saves. Listing
-and loading never create a campaign file, change campaign data, migrate,
-repair or reset a save. Initially accept
+or a per-file error, so one damaged save does not hide healthy saves. Listing is always read-only. The initial loading implementation never creates
+a campaign file, changes campaign data, migrates, repairs or resets a save. Initially accept
 only the installed schema version with validated migration history and the
 application's supported simulation label; reject incompatible or incomplete
-saves with actionable errors. Older-version migration policy can expand when
-there are supported prior campaign formats, using the existing migration
-runner rather than silently upgrading during listing.
+saves with actionable errors. SAVE-01-T05 must extend the application load workflow before MVP1/release:
+
+- Declare supported source schema and simulation versions explicitly. Listing
+  remains read-only; selection initiates upgrade for supported older saves.
+- Use the existing ordered migration runner behind the persistence boundary.
+  Preserve a consistent, recoverable original backup before changing the save.
+- Apply upgrades atomically and validate migration history, schema/simulation
+  metadata and domain invariants before exposing the campaign to the session.
+  Failure or interruption must not publish partially upgraded playable state;
+  preserve the original or provide a verified recovery path from its backup.
+- Preserve campaign identity, seed and existing world/progress data. Each
+  migration owns required transformations, defaults and semantic compatibility;
+  adding tables is not sufficient evidence that an old campaign can resume.
+- Reject unsupported and future formats without mutation. Surface progress and
+  actionable recovery errors through the application/UI; never reset a save.
+- Test supported prior fixtures, successful continuation, injected failures and
+  recovery, and verify the workflow in the offline packaged release smoke suite.
+
+This extends initial exact-version loading; it does not require upgrades during
+listing or route player saves through development database commands.
 
 The application session retains only the selected filename and stable campaign
 ID, not authoritative campaign state. Failed loads preserve that selection.
@@ -1213,9 +1229,15 @@ Publish committed progress incrementally through the application boundary. Do no
 wait for the final multi-tick result to populate the screen, or display tentative
 writes from a tick that may roll back. Presentation must neither drive simulation
 time nor fabricate event precision; source event/report timestamps and knowledge
-control what can be displayed. WORLD-03-T02 currently returns a final diagnostic
-trace only; incremental progress and the full lifecycle remain future UI/runtime
-integration, not capabilities already supplied by that shell.
+control what can be displayed. WORLD-03-T04 adds an optional committed-progress observer to the application
+shell and connects a clock-only advancement screen. One click starts an internal
+24-hour batch without a duration picker. Stop waits for an in-flight tick, then
+returns Home with acknowledged progress. At batch completion the foundation screen
+shows a review and explicit Continue action; automatic countdown, Pause/Resume,
+Decision Point producers and the full timeline/overview remain TIME-01/CMD work.
+No fictional gameplay events are presented. Save/load/create/quit cannot overlap
+advancement through the shared desktop service; unmount requests a stop. The UI
+shows last confirmed time on failure and reloads before subsequent advancement.
 
 # 25. Testing Strategy
 
@@ -1530,3 +1552,24 @@ MilitaryOverviewView
 Timeline is Event/Incident-derived history. Overview is current-state
 projection. Clicking either issues Stop then navigation. Simulation
 execution speed is independent of UI presentation pacing.
+
+
+## Advancement ownership and presentation pacing (TIME-01 implementation contract)
+
+The world has one authoritative clock shared by every country and subsystem;
+future local time zones may affect presentation, not independent simulation time.
+TIME-01-T02 moves the advancement loop into the native backend: start once,
+process countries and systems in a defined deterministic order, validate and
+commit each world tick atomically, then publish committed progress. Simulation
+working state stays in memory; state changes and persistent reports for a tick
+are saved together, not in a transaction per event. A quiet tick may only advance
+time; a busy tick may produce many reports.
+
+TIME-01-T03 consumes batched updates with bounded buffering/backpressure so the
+backend cannot progress significantly beyond displayed world time. UI readiness
+means an update was incorporated, not that the player read every report. Exact
+transport, pacing and buffering limits require measurement during implementation.
+Pause/Stop finish the in-flight tick and synchronize the displayed state before
+allowing new orders; resumed advancement applies those orders to subsequent ticks.
+Do not introduce speculative advancement or rollback to the displayed timestamp.
+The current WORLD-03-T04 frontend-orchestrated clock shell remains transitional.

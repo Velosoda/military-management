@@ -18,6 +18,7 @@ const saved = {
 };
 function fixture() {
   return {
+    advance: vi.fn<CampaignUiService['advance']>(),
     list: vi.fn<CampaignUiService['list']>().mockResolvedValue([{ status: 'available', ...saved }]),
     create: vi.fn<CampaignUiService['create']>().mockResolvedValue(saved),
     load: vi.fn<CampaignUiService['load']>().mockResolvedValue(saved),
@@ -30,7 +31,7 @@ beforeEach(() => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
 });
 
-describe('WORLD-01-T04 campaign screens', () => {
+describe('Campaign screens', () => {
   it('always starts at the title and supports keyboard creation, saving and returning to title', async () => {
     window.location.hash = '#/home';
     const service = fixture();

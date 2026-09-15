@@ -1,11 +1,11 @@
 import { test, expect } from './fixtures';
 import { enterCampaign } from './campaign-fixture';
 
-test('ENV-04-T04 core navigation, global inbox and browser history', async ({ page }) => {
+test('core navigation, global inbox and browser history', async ({ page }) => {
   await page.goto('/');
   await enterCampaign(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Home', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Advance Day' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Advance Time' })).toBeEnabled();
   const navigation = page.getByRole('navigation', { name: 'Core game screens' });
   for (const name of [
     'Strategic Map',

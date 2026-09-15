@@ -1,7 +1,17 @@
 import { CircleHelp, Inbox, Settings } from 'lucide-react';
 import { Button, buttonVariants } from '../ui/button';
 
-export function Topbar({ activeId, unreadCount }: { activeId?: string; unreadCount: number }) {
+export function Topbar({
+  activeId,
+  unreadCount,
+  onAdvance,
+  busy = false
+}: {
+  activeId?: string;
+  unreadCount: number;
+  onAdvance?: () => void;
+  busy?: boolean;
+}) {
   return (
     <header className="topbar">
       <nav aria-label="Global controls" className="flex flex-wrap items-center justify-end gap-2">
@@ -38,8 +48,8 @@ export function Topbar({ activeId, unreadCount }: { activeId?: string; unreadCou
             </span>
           )}
         </a>
-        <Button disabled title="Time advancement is not available yet.">
-          Advance Day
+        <Button disabled={busy || !onAdvance} onClick={onAdvance}>
+          Advance Time
         </Button>
       </nav>
     </header>

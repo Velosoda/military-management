@@ -6,6 +6,11 @@ import {
   type Campaign
 } from '../../domain/src/index';
 
+export type AdvanceProgress = Readonly<{
+  campaign: Campaign;
+  ticksCompleted: number;
+  targetTime: number;
+}>;
 export type TickTrace = Readonly<{ startTime: number; endTime: number }>;
 export type AdvanceTimeResult = {
   campaign: Campaign;
@@ -25,7 +30,8 @@ export function createAdvanceTime(repository: ClockRepository) {
   return async (
     fileName: string,
     durationMinutes: number,
-    interruptRequested = () => false
+    interruptRequested = () => false,
+    onProgress?: (progress: AdvanceProgress) => void | Promise<void>
   ): Promise<AdvanceTimeResult> => {
     if (busy) throw new Error('Time advancement is already running.');
     if (
@@ -58,6 +64,7 @@ export function createAdvanceTime(repository: ClockRepository) {
             Object.freeze({ startTime: campaign.gameTimeMinutes, endTime: saved.gameTimeMinutes })
           );
           campaign = saved;
+          await onProgress?.({ campaign, ticksCompleted: ticks.length, targetTime });
           if (interruptRequested()) return { campaign, targetTime, ticks, reason: 'interrupted' };
         }
         return { campaign, targetTime, ticks, reason: 'completed' };
