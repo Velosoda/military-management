@@ -1,0 +1,88 @@
+// Teaching example only; not imported by the app.
+// If used later at apps/desktop/src/pages/personnel/PersonnelTableExample.tsx,
+// this relative import targets the existing shared table.
+import { useState, type FormEvent } from 'react';
+import { DataTable, type GameColumnDef } from '../../components/game/shared/data-table';
+
+type PersonnelRow = {
+  id: string;
+  name: string;
+  status: string;
+  leadership: number;
+};
+
+type SearchInput = { name: string; minimumLeadership: number };
+type SearchPage = { people: PersonnelRow[]; nextAfterId: string | null };
+
+// Proposed UI service contract, NOT an implemented Tauri command.
+// The caller supplies a service scoped to the selected campaign.
+// It will validate/map input to native PersonFilter values and map returned DTOs.
+type SearchPeople = (input: SearchInput) => Promise<SearchPage>;
+
+const columns: GameColumnDef<PersonnelRow>[] = [
+  { accessorKey: 'name', header: 'Name', enableSorting: false },
+  { accessorKey: 'status', header: 'Status', enableSorting: false },
+  { accessorKey: 'leadership', header: 'Leadership', enableSorting: false }
+];
+
+export function PersonnelTableExample({ searchPeople }: { searchPeople: SearchPeople }) {
+  const [name, setName] = useState('');
+  const [minimumLeadership, setMinimumLeadership] = useState(0);
+  const [people, setPeople] = useState<PersonnelRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [searched, setSearched] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
+
+  async function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError('');
+    setPeople([]);
+    setHasMore(false);
+    try {
+      const result = await searchPeople({ name: name.trim(), minimumLeadership });
+      setPeople(result.people);
+      setHasMore(result.nextAfterId !== null);
+      setSearched(true);
+    } catch {
+      setError('Could not load personnel. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <section aria-label="Personnel example">
+      <form onSubmit={search}>
+        <fieldset disabled={loading}>
+          <legend>Find personnel</legend>
+          <label>
+            Name
+            <input value={name} onChange={event => setName(event.target.value)} />
+          </label>
+          <label>
+            Minimum leadership
+            <input type="number" min={0} max={100} step={1} required
+              value={minimumLeadership}
+              onChange={event => setMinimumLeadership(event.target.valueAsNumber)} />
+          </label>
+          <button type="submit">Search</button>
+        </fieldset>
+      </form>
+      {loading && <p role="status">Loading personnel...</p>}
+      {error && <p role="alert">{error}</p>}
+      {!loading && !error && searched && <>
+        <DataTable
+          caption="Personnel - first page"
+          rows={people}
+          columns={columns}
+          getRowId={person => person.id}
+          emptyMessage="No personnel match these filters."
+        />
+        {hasMore && <p>More matches exist. This teaching example displays only the first page.</p>}
+      </>}
+    </section>
+  );
+}

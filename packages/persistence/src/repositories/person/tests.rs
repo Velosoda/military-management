@@ -52,6 +52,7 @@ pub(super) fn person() -> PersonRecord {
         joined_at: 18408960,
         created_at: 18408960,
         updated_at: 18408960,
+        death_at: None,
     }
 }
 #[test]
@@ -129,6 +130,40 @@ fn retired_discharged_and_killed_people_remain_readable_without_active_wounds() 
             fixture.database().person("campaign", status).unwrap(),
             Some(record)
         );
+    }
+    fixture.close().unwrap();
+}
+
+#[test]
+fn recorded_death_survives_reopen_and_rejects_inconsistent_dates() {
+    let fixture = setup();
+    let mut expected = person();
+    expected.status = "killed".into();
+    expected.wound_severity = None;
+    expected.death_at = Some(expected.joined_at);
+    fixture
+        .database()
+        .transaction(|tx| tx.insert_person(&expected))
+        .unwrap();
+    let reopened = Database::open_read_only(fixture.path()).unwrap();
+    assert_eq!(
+        reopened.person("campaign", "person").unwrap(),
+        Some(expected)
+    );
+    drop(reopened);
+    for mutation in [
+        "UPDATE person SET death_at = joined_at - 1",
+        "UPDATE person SET death_at = updated_at + 1",
+        "UPDATE person SET death_at = 1.5",
+        "UPDATE person SET status = 'available'",
+    ] {
+        assert!(fixture
+            .database()
+            .transaction(|tx| {
+                tx.connection().execute_batch(mutation)?;
+                Ok(())
+            })
+            .is_err());
     }
     fixture.close().unwrap();
 }

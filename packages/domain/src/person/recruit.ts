@@ -40,6 +40,7 @@ export function generateRecruit(identity: RecruitIdentity, seed: bigint): Person
     trainingStage: 'recruit',
     status: 'available',
     woundSeverity: null,
+    deathAt: null,
     experience: 0,
     createdAt: identity.joinedAt,
     updatedAt: identity.joinedAt

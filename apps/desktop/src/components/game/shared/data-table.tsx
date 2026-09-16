@@ -23,6 +23,12 @@ type DataTableProps<T extends RowData> = {
   columns: GameColumnDef<T>[];
   getRowId: (row: T) => string;
   emptyMessage: string;
+  onRowClick?: (row: T) => void;
+  remoteSort?: {
+    column: string;
+    descending: boolean;
+    onChange: (column: string, descending: boolean) => void;
+  };
 };
 
 // A small headless-table adapter. Filtering/actions belong to its consumers.
@@ -31,9 +37,11 @@ export function DataTable<T extends RowData>({
   rows,
   columns,
   getRowId,
-  emptyMessage
+  emptyMessage,
+  onRowClick,
+  remoteSort
 }: DataTableProps<T>) {
-  const table = useTable({ features, data: rows, columns, getRowId });
+  const table = useTable({ features, data: rows, columns, getRowId, manualSorting: !!remoteSort });
   return (
     <div className="max-w-full overflow-x-auto rounded-lg border border-border">
       <table className="w-full text-left text-sm">
@@ -42,7 +50,16 @@ export function DataTable<T extends RowData>({
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
               {group.headers.map((header) => {
-                const sorted = header.column.getIsSorted();
+                const canSort = remoteSort
+                  ? header.column.columnDef.enableSorting !== false
+                  : header.column.getCanSort();
+                const sorted = remoteSort
+                  ? remoteSort.column === header.column.id
+                    ? remoteSort.descending
+                      ? 'desc'
+                      : 'asc'
+                    : false
+                  : header.column.getIsSorted();
                 const SortIcon =
                   sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown;
                 return (
@@ -51,7 +68,7 @@ export function DataTable<T extends RowData>({
                     scope="col"
                     className="px-3 py-2"
                     aria-sort={
-                      header.column.getCanSort()
+                      canSort
                         ? sorted === 'asc'
                           ? 'ascending'
                           : sorted === 'desc'
@@ -60,11 +77,15 @@ export function DataTable<T extends RowData>({
                         : undefined
                     }
                   >
-                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                    {header.isPlaceholder ? null : canSort ? (
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={header.column.getToggleSortingHandler()}
+                        onClick={
+                          remoteSort
+                            ? () => remoteSort.onChange(header.column.id, sorted === 'asc')
+                            : header.column.getToggleSortingHandler()
+                        }
                       >
                         <table.FlexRender header={header} />
                         <SortIcon size={16} aria-hidden="true" focusable="false" />
@@ -80,7 +101,17 @@ export function DataTable<T extends RowData>({
         </thead>
         <tbody>
           {table.getRowModel().rows.map((row) => (
-            <tr key={row.id} className="border-t border-border">
+            <tr
+              key={row.id}
+              className={`border-t border-border ${onRowClick ? 'cursor-pointer hover:bg-panel-raised' : ''}`}
+              onClick={(event) => {
+                if (
+                  !(event.target instanceof Element) ||
+                  !event.target.closest('a, button, input, select')
+                )
+                  onRowClick?.(row.original);
+              }}
+            >
               {row.getAllCells().map((cell) => (
                 <td key={cell.id} className="px-3 py-3 align-top">
                   <table.FlexRender cell={cell} />

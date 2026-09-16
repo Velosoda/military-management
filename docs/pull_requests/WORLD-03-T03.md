@@ -12,7 +12,7 @@ Both statement failure and transaction-commit failure are tested, including retr
 
 ## What I changed
 
-- Added two tests in [campaign_files.rs](../../packages/persistence/src/campaign_files.rs)
+- Added two tests in [campaign_files.rs](../../packages/persistence/src/saves/campaign_files.rs)
   using disposable save databases and the production `commit_clock_tick` function.
 - A test-only SQLite trigger updates a counter and writes a history row with each
   clock transition. The third tick either raises a statement failure after those

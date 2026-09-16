@@ -20,6 +20,91 @@ export async function installCampaignFixture(page: Page) {
         invoke: async (command: string, args: Record<string, unknown> = {}) => {
           const stored = records();
           const file = String(args.fileName);
+          if (command === 'search_personnel') {
+            const request = args.request as {
+              fileName: string;
+              campaignId: string;
+              filters: Array<{
+                kind: string;
+                field?: string;
+                values?: string[];
+                value?: string;
+                min?: number | null;
+                max?: number | null;
+              }>;
+              sort: string;
+              descending: boolean;
+              page: number;
+            };
+            const campaign = stored[request.fileName];
+            if (!campaign || campaign.id !== request.campaignId) throw new Error('Wrong campaign');
+            let people = Array.from({ length: 60 }, (_, i) => ({
+              id: `person-${String(i).padStart(3, '0')}`,
+              campaignId: campaign.id,
+              countryId: 'home',
+              citizenshipCountryId: 'home',
+              name: `Alex Morgan ${String(i).padStart(2, '0')}`,
+              birthDay: 5000,
+              careerTrack: 'enlisted',
+              rankId: 'private',
+              trainingStage: 'qualified',
+              status: 'available',
+              woundSeverity: null,
+              deathAt: null,
+              experience: i * 10,
+              joinedAt: 18400000,
+              createdAt: 18400000,
+              updatedAt: 18408960,
+              attributes: {
+                marksmanship: i,
+                fieldcraft: i,
+                fitness: i,
+                discipline: i,
+                technical: i,
+                leadership: i
+              }
+            }));
+            for (const filter of request.filters)
+              people = people.filter((p) => {
+                if (filter.kind === 'nameContains')
+                  return p.name.toLowerCase().includes(String(filter.value).toLowerCase());
+                const field = String(filter.field).replace(/_([a-z])/g, (_, c: string) =>
+                  c.toUpperCase()
+                );
+                const value =
+                  (p as unknown as Record<string, unknown>)[field] ??
+                  (p.attributes as Record<string, number>)[field];
+                if (filter.kind === 'in') return filter.values?.includes(String(value));
+                if (filter.kind === 'range')
+                  return (
+                    (filter.min === null ||
+                      filter.min === undefined ||
+                      Number(value) >= filter.min) &&
+                    (filter.max === null || filter.max === undefined || Number(value) <= filter.max)
+                  );
+                return p.woundSeverity === null;
+              });
+            people.sort((a, b) => {
+              const value = (p: typeof a) =>
+                request.sort === 'leadership'
+                  ? p.attributes.leadership
+                  : request.sort === 'id'
+                    ? p.id
+                    : p.name;
+              const av = value(a),
+                bv = value(b);
+              return (
+                (av < bv ? -1 : av > bv ? 1 : 0) * (request.descending ? -1 : 1) ||
+                a.id.localeCompare(b.id)
+              );
+            });
+            return {
+              people: people.slice(request.page * 25, request.page * 25 + 25),
+              hasMore: people.length > (request.page + 1) * 25,
+              gameTimeMinutes: campaign.gameTimeMinutes,
+              countryNames: { home: 'Home country' }
+            };
+          }
           if (command === 'campaign_schema_version') return 2;
           if (command === 'create_campaign_save') {
             if (stored[file]) throw new Error('Save already exists');

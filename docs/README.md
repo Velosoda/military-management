@@ -15,8 +15,11 @@ Start with the authoritative [game design](build/Military_Management_Game_Design
 
 Common starting points:
 
+- [Full-stack walkthrough and personnel-table example](development/full_stack_walkthrough.md)
+
 - [Desktop development](development/desktop_development.md)
 - [React standards](frontend/react_standards.md)
+- [Persistence source layout](persistence/source_layout.md)
 - [Database bootstrap and doctor](persistence/database_bootstrap.md)
 - [Testing standards](testing/testing_standards.md)
 - [Ticket workflow](workflow/ticket_kickoff.md)

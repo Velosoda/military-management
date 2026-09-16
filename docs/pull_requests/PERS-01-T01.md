@@ -14,7 +14,7 @@ independently of training stage. There is no roster UI or automatic population y
 
 - Colocated the Person model, age calculation, recruit factory and domain tests
   under `packages/domain/src/person/`.
-- Added typed Person storage and native tests under `packages/persistence/src/person/`.
+- Added typed Person storage and native tests under `packages/persistence/src/repositories/person/`.
   Migration 5 enforces country scope, attribute ranges, wound/status consistency,
   timestamp ordering and retention. The insert operation joins the caller's transaction.
 - Citizenship and serving country are separate references. Birthdays are stored as
@@ -60,7 +60,7 @@ For native persistence, construct `person::PersonRecord` with the equivalent
 snake_case fields and insert through `db.transaction(|tx| tx.insert_person(&record))`.
 Both countries must already exist in that campaign. Read the saved record with
 `db.person(campaign_id, person_id)`; absent or wrong-campaign IDs return `None`.
-See `packages/persistence/src/person/tests.rs` for executable setup, insertion,
+See `packages/persistence/src/repositories/person/tests.rs` for executable setup, insertion,
 reopen and rollback examples. No Tauri Person command exists yet, so React must
 not directly call SQLite or treat the in-memory factory as saved state.
 

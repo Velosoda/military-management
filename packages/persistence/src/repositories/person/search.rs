@@ -49,7 +49,7 @@ impl Database {
             .try_lock()
             .map_err(|_| "Database unavailable during transaction")?;
         let snapshot = connection.unchecked_transaction()?;
-        search(&snapshot, campaign_id, query)
+        search_ordered(&snapshot, campaign_id, query, None)
     }
 }
 impl TransactionContext<'_> {
@@ -58,7 +58,7 @@ impl TransactionContext<'_> {
         campaign_id: &str,
         query: &PersonSearch,
     ) -> PersistenceResult<PersonPage> {
-        search(self.connection(), campaign_id, query)
+        search_ordered(self.connection(), campaign_id, query, None)
     }
 }
 fn text(value: &str) -> PersistenceResult<()> {
@@ -97,10 +97,11 @@ fn bounds(field: &str) -> Option<(i64, i64)> {
         _ => None,
     }
 }
-fn search(
+pub(crate) fn search_ordered(
     connection: &Connection,
     campaign_id: &str,
     query: &PersonSearch,
+    order: Option<(&str, bool, u32)>,
 ) -> PersistenceResult<PersonPage> {
     text(campaign_id)?;
     if query.limit == 0 || query.limit > 200 || query.filters.len() > 32 {
@@ -189,7 +190,24 @@ fn search(
         sql.push_str(" AND id COLLATE BINARY > ?");
         values.push(Value::Text(after.clone()));
     }
-    sql.push_str(" ORDER BY id COLLATE BINARY LIMIT ?");
+    if let Some((field, descending, offset)) = order {
+        if offset > 1_000_000 || query.after_id.is_some() {
+            return Err("Invalid sorted pagination".into());
+        }
+        let column = match field {
+            "id" | "name" | "rank_id" | "status" | "career_track" | "training_stage" => field,
+            "age" => "birth_day",
+            other if bounds(other).is_some() => other,
+            _ => return Err("Unsupported sort field".into()),
+        };
+        let desc = descending ^ (field == "age");
+        sql.push_str(&format!(
+            " ORDER BY {column} {} , id COLLATE BINARY ASC LIMIT ? OFFSET {offset}",
+            if desc { "DESC" } else { "ASC" }
+        ));
+    } else {
+        sql.push_str(" ORDER BY id COLLATE BINARY LIMIT ?");
+    }
     values.push(Value::Integer(i64::from(query.limit) + 1));
     let mut statement = connection.prepare(&sql)?;
     let mut people = statement

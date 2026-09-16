@@ -12,7 +12,7 @@ pub struct SaveEntry {
     pub result: Result<CampaignRecord, String>,
 }
 
-fn path(directory: &Path, file_name: &str) -> PersistenceResult<PathBuf> {
+pub(crate) fn path(directory: &Path, file_name: &str) -> PersistenceResult<PathBuf> {
     campaign_save::validate_file_name(file_name)?;
     let path = directory.join(file_name);
     if !fs::symlink_metadata(&path)?.file_type().is_file() {
@@ -21,7 +21,7 @@ fn path(directory: &Path, file_name: &str) -> PersistenceResult<PathBuf> {
     Ok(path)
 }
 
-fn compatible(
+pub(crate) fn compatible(
     connection: &Connection,
     simulation_version: &str,
 ) -> PersistenceResult<CampaignRecord> {

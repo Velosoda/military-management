@@ -1,4 +1,5 @@
 //! Development tooling only; no gameplay commands or frontend SQL surface.
+pub mod personnel;
 use crate::{Database, PersistenceResult};
 use std::{
     env,
@@ -68,6 +69,23 @@ fn reset_path(root: &Path, path: &Path) -> PersistenceResult<PathBuf> {
 }
 
 pub fn run(root: &Path, command: &str) -> PersistenceResult<String> {
+    if command == "personnel-fixture" {
+        let path = database_path(root)?;
+        let directory = path
+            .parent()
+            .ok_or("Missing development database directory")?
+            .join("saves");
+        let suffix = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)?
+            .as_nanos();
+        let file = format!("campaign-personnel-fixture-{suffix}.sqlite");
+        crate::development_personnel::create(&directory, &file)?;
+        return Ok(format!(
+            "Created Personnel development fixture: {}",
+            directory.join(file).display()
+        ));
+    }
+
     if !["status", "health", "migrate", "seed", "bootstrap", "reset"].contains(&command) {
         return Err("Supported commands: status, health, migrate, seed, bootstrap, reset.".into());
     }
@@ -154,7 +172,7 @@ fn run_at(root: &Path, path: &Path, command: &str) -> PersistenceResult<String> 
 mod tests {
     #[test]
     fn env_03_t06_shipped_environment_template_parses_completely() {
-        let template = include_str!("../../../.env.example");
+        let template = include_str!("../../../../.env.example");
         let settings = dotenvy::from_read_iter(template.as_bytes())
             .collect::<Result<std::collections::HashMap<_, _>, _>>()
             .expect("The shipped template must parse with the native dotenv reader");

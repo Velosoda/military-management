@@ -12,7 +12,10 @@ pub struct CountryRecord {
     pub procurement_balance_minor: i64,
 }
 
-fn read(connection: &Connection, campaign_id: &str) -> PersistenceResult<Vec<CountryRecord>> {
+pub(crate) fn read(
+    connection: &Connection,
+    campaign_id: &str,
+) -> PersistenceResult<Vec<CountryRecord>> {
     let mut statement = connection.prepare(
         "SELECT id, campaign_id, name, controller, government_id, procurement_balance_minor FROM country WHERE campaign_id = ?1 ORDER BY id COLLATE BINARY",
     )?;
