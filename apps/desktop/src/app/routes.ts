@@ -75,6 +75,11 @@ export const routes: AppRoute[] = [
 ];
 
 export function resolveRoute(hash: string, available: AppRoute[] = routes): AppRoute | undefined {
+  if (hash.startsWith('#/personnel?') || hash.startsWith('#/personnel/')) {
+    const personnel = available.find((route) => route.id === 'personnel');
+    if (personnel)
+      return hash.startsWith('#/personnel/') ? { ...personnel, title: 'Person record' } : personnel;
+  }
   const id =
     hash === '' || hash === '#' || hash === '#/'
       ? 'home'

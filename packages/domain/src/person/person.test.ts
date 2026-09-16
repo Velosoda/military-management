@@ -91,3 +91,14 @@ describe('person foundation', () => {
     );
   });
 });
+
+it('validates recorded death without inventing dates for unknown deaths', () => {
+  const person = generateRecruit(identity, 1n);
+  expect(createPerson({ ...person, status: 'killed' }).deathAt).toBeNull();
+  expect(createPerson({ ...person, status: 'killed', deathAt: person.joinedAt }).deathAt).toBe(
+    person.joinedAt
+  );
+  expect(() => createPerson({ ...person, deathAt: person.joinedAt })).toThrow();
+  for (const deathAt of [person.joinedAt - 1, person.updatedAt + 1, NaN, Infinity, 1.5])
+    expect(() => createPerson({ ...person, status: 'killed', deathAt })).toThrow();
+});

@@ -1,10 +1,12 @@
 import { test, expect, chromium, type Browser } from '@playwright/test';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { spawn, execFile, type ChildProcess } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { resolve, join } from 'node:path';
 
 test('real Tauri campaign advancement survives save, quit, reopen and load', async ({}, info) => {
+  test.setTimeout(240000);
   test.skip(process.platform !== 'win32', 'Native WebView2 automation runs on Windows.');
   const runtime = info.outputPath('runtime');
   await mkdir(runtime, { recursive: true });
@@ -62,6 +64,7 @@ test('real Tauri campaign advancement survives save, quit, reopen and load', asy
       })
       .toBeGreaterThan(0);
     const page = browser.contexts()[0].pages()[0];
+    page.setDefaultTimeout(15000);
     page.on('pageerror', (error) => logs.push(error.message));
     page.on('console', (message) => logs.push(message.text()));
     page.on('requestfailed', (request) =>
@@ -109,7 +112,7 @@ test('real Tauri campaign advancement survives save, quit, reopen and load', asy
     await page.getByRole('button', { name: 'Quit to title screen' }).click();
     await page.getByRole('button', { name: 'Quit', exact: true }).click();
     expect(await exited!).toBe(0);
-    await browser?.close();
+    await page.context().browser()?.close();
     browser = undefined;
     page = await launch();
     await expect(
@@ -127,6 +130,54 @@ test('real Tauri campaign advancement survives save, quit, reopen and load', asy
     await expect(page.getByRole('status')).toHaveText('Campaign saved.');
     expect((await readdir(saves)).filter((file) => file.endsWith('.sqlite'))).toEqual(files);
     expect(await readFile(join(saves, files[0]))).toEqual(before);
+    await page.getByRole('button', { name: 'Quit to title screen' }).click();
+    await page.getByRole('button', { name: 'Quit', exact: true }).click();
+    expect(await exited!).toBe(0);
+    // Explicit fixture command creates a separate save in this test's isolated directory.
+    await promisify(execFile)(
+      resolve('apps/desktop/src-tauri/target/debug/mm-db.exe'),
+      ['personnel-fixture'],
+      {
+        windowsHide: true,
+        env: { ...process.env, MILITARY_MANAGEMENT_DB_PATH: join(runtime, 'development.db') }
+      }
+    );
+    await page.context().browser()?.close();
+    page = await launch();
+    await page.getByRole('button', { name: 'Load Campaign', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Load Personnel development fixture', exact: true })
+      .click();
+    await page.getByRole('link', { name: 'Personnel', exact: true }).click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expect(page.getByText('Hidden foreign person')).toHaveCount(0);
+    await page.getByLabel('Name contains').fill('Alex');
+    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await page.getByRole('button', { name: 'Leadership', exact: true }).click();
+    await page.getByRole('button', { name: 'Leadership', exact: true }).click();
+    await page.getByRole('button', { name: 'Next page' }).click();
+    const personLink = page.getByRole('link', { name: 'Alex Morgan 34', exact: true });
+    await personLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: 'Health Report' })).toBeVisible();
+    await page.screenshot({ path: info.outputPath('personnel-detail.png') });
+    await page.getByRole('link', { name: 'Back to personnel' }).click();
+    await expect(page.getByLabel('Name contains')).toHaveValue('Alex');
+    await expect(page.getByText('Page 2', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Alex Morgan 34', exact: true })).toBeVisible();
+    await page.screenshot({ path: info.outputPath('personnel-roster.png') });
+    await page.getByRole('button', { name: 'Add filter' }).click();
+    await page.getByRole('combobox', { name: 'Field', exact: true }).selectOption('status');
+    await page.getByRole('checkbox', { name: 'killed', exact: true }).check();
+    await page.getByRole('button', { name: 'Apply filters' }).click();
+    await page.getByRole('link', { name: 'Alex Morgan 05', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Identity' })).toContainText('31 December 2004');
+    await page.getByRole('link', { name: 'Back to personnel' }).click();
+    await expect(page.getByRole('checkbox', { name: 'killed', exact: true })).toBeChecked();
+    await page.getByRole('link', { name: 'Alex Morgan 11', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'Identity' })).toContainText('Not recorded');
+
+    await page.getByRole('link', { name: 'Settings', exact: true }).click();
     await page.getByRole('button', { name: 'Quit to title screen' }).click();
     await page.getByRole('button', { name: 'Quit', exact: true }).click();
     expect(await exited!).toBe(0);

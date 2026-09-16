@@ -147,6 +147,33 @@ consistent read snapshot, while later pages reflect later committed changes.
 No arbitrary SQL fields/operators cross the boundary. Assignment filters arrive
 with PERS-02-T03; no placeholder assignment state is introduced here.
 
+Person records include nullable `deathAt` (`death_at` in SQLite), in authoritative
+campaign minutes. A recorded death requires killed status and lies between service
+entry and the last record update. Null means unknown, including preexisting killed
+records; migration 0006 does not invent dates. Presentation formats the recorded
+date using the campaign calendar. Saved campaign upgrades remain the separate
+SAVE migration workflow; ordinary load never silently rewrites an older save.
+
+## Personnel roster bridge and route state (PERS-01-T03)
+
+The search_personnel Tauri command reads an existing compatible selected save
+through the native persistence boundary, checks campaign identity and adds mandatory
+player-country ownership filtering for both list and detail reads. Caller filters
+cannot widen that scope. Without a player country the roster is empty. Reads never
+migrate, seed or reset saves. Native work runs on the blocking worker pool.
+
+Roster transport uses validated filter DTOs, a sort field/direction and zero-based
+page; pages contain 25 rows. SQL sorts the entire filtered result before pagination,
+with stable ID tie-breaking. Unlike the generic ID-keyset search API, the roster
+uses bounded offset pages for direct Back restoration; concurrent changes can alter
+later pages. React stores applied filters/sort/page in the personnel hash route,
+with an encoded optional Person ID for detail. It ignores stale asynchronous results
+on navigation/campaign changes and never treats displayed rows as authoritative state.
+The shared table delegates column-header sorting to the backend for this roster.
+Initial entry loads the view; query refreshes retain the last displayed rows until
+the latest result arrives. Refresh errors retain rows with an explicit error/retry.
+Campaign or person-detail navigation resets that presentation snapshot.
+
 ## Population-to-person persistence boundary
 
 GRID-03 stores anonymous civilian counts by campaign/cell. The later recruitment

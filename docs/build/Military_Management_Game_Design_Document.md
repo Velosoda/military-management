@@ -907,6 +907,18 @@ implementation; named records alone do not decide who is killed.
 
 ## 18.1 Personnel career records and archive
 
+The Personnel roster is a dedicated page with one row per person and basic
+information. Clicking a name or row opens a separate person page. Its Back control
+restores applied filters, sorting and roster page; browser Back behaves consistently.
+Column headings toggle ascending/descending sorting across the full filtered roster.
+Filters offer valid choices for categorical fields and bounded whole-number ranges
+for attributes (0-100), age and experience. Killed personnel biographies show their
+recorded date of death; missing dates display "Not recorded" and are never inferred
+from the last record update.
+The roster presents the player country's current and former personnel, not hidden
+foreign records. Detail shows identity, attributes, Career and Health Report;
+unimplemented assignments, certificates and history are explicitly unavailable.
+
 Personnel search can combine criteria across existing person stats, such as
 available officers with Leadership at least 60 and age between 20 and 30.
 Categories allow multiple selections; numeric stats and dates allow ranges.

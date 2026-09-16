@@ -3,6 +3,7 @@
 mod campaign_commands;
 #[cfg(debug_assertions)]
 mod development_database;
+mod personnel_commands;
 
 #[tauri::command]
 async fn quit_application(app: tauri::AppHandle) {
@@ -18,7 +19,8 @@ fn main() {
             campaign_commands::list_campaign_saves,
             campaign_commands::load_campaign_save,
             campaign_commands::save_current_campaign,
-            campaign_commands::commit_campaign_clock_tick
+            campaign_commands::commit_campaign_clock_tick,
+            personnel_commands::search_personnel
         ])
         .setup(|app| {
             use tauri::Manager;

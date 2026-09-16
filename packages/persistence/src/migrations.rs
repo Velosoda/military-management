@@ -34,6 +34,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "person",
         sql: include_str!("../migrations/0005_person.sql"),
     },
+    Migration {
+        version: 6,
+        name: "person_death",
+        sql: include_str!("../migrations/0006_person_death.sql"),
+    },
 ];
 
 pub(super) fn latest_version() -> u32 {
@@ -157,6 +162,29 @@ pub(super) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 mod tests {
     use super::*;
     use crate::Database;
+
+    #[test]
+    fn death_date_migration_preserves_people_and_leaves_historical_dates_unknown() {
+        let mut connection = Connection::open_in_memory().unwrap();
+        apply(&mut connection, &MIGRATIONS[..5]).unwrap();
+        connection.execute_batch("INSERT INTO campaign VALUES (1, 'campaign', 'Existing', '42', 18408960, 5, 'simulation-v1', 'active');
+            INSERT INTO country VALUES ('home', 'campaign', 'Home', 'player', NULL, 0);
+            INSERT INTO person VALUES ('person', 'campaign', 'home', 'home', 'Alex', 'private', 5000, 'enlisted', 'qualified', 'killed', NULL, 4, 3, 20, 2, 0, 10, 0, 18400000, 18400000, 18408960);").unwrap();
+        migrate(&mut connection).unwrap();
+        migrate(&mut connection).unwrap();
+        let (name, status, death): (String, String, Option<i64>) = connection
+            .query_row(
+                "SELECT name, status, death_at FROM person WHERE id = 'person'",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(
+            (name.as_str(), status.as_str(), death),
+            ("Alex", "killed", None)
+        );
+        assert_eq!(schema_version(&connection).unwrap(), latest_version());
+    }
 
     #[test]
     fn person_migration_preserves_prior_save_and_creates_no_people() {

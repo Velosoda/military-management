@@ -1,3 +1,4 @@
+import { PersonnelPage } from '../pages/personnel/PersonnelPage';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { emptyInbox, type InboxView } from './inbox-view';
 import { resolveRoute } from './routes';
@@ -37,6 +38,7 @@ export function GameShell({
 }) {
   const hash = useRouteHash();
   const route = resolveRoute(hash);
+  const routePath = hash.split('?')[0];
   const heading = useRef<HTMLHeadingElement>(null);
   const [reportId, setReportId] = useState<string | null>(null);
   const report = inbox.reports.find((item) => item.id === reportId);
@@ -44,7 +46,7 @@ export function GameShell({
     document.title = `${route?.title ?? 'Page not found'} — Military Management`;
     heading.current?.focus();
     heading.current?.scrollIntoView({ block: 'start' });
-  }, [hash, route?.title]);
+  }, [routePath, route?.title]);
   return (
     <div className="app-shell">
       <a
@@ -80,6 +82,12 @@ export function GameShell({
             message={message}
             error={error}
           />
+        ) : route?.id === 'personnel' ? (
+          saved ? (
+            <PersonnelPage saved={saved} hash={hash} />
+          ) : (
+            <p>Load a campaign to view personnel.</p>
+          )
         ) : route?.id === 'inbox' ? (
           <InboxPage inbox={inbox} onOpenReport={setReportId} />
         ) : route?.id === 'simulation-lab' && SimulationLabPage ? (

@@ -23,6 +23,7 @@ export type Person = Readonly<{
   woundSeverity: 'minor' | 'major' | 'severe' | null;
   attributes: Attributes;
   experience: number;
+  deathAt: number | null;
   joinedAt: number;
   createdAt: number;
   updatedAt: number;
@@ -64,6 +65,14 @@ export function createPerson(input: Person): Person {
     )
   )
     throw new Error('Invalid person status');
+  if (
+    input.deathAt !== null &&
+    (!Number.isInteger(input.deathAt) ||
+      input.status !== 'killed' ||
+      input.deathAt < input.joinedAt ||
+      input.deathAt > input.updatedAt)
+  )
+    throw new Error('Recorded death requires killed status and a supported service timestamp');
   const injured = input.status === 'wounded' || input.status === 'recovering';
   if (
     injured

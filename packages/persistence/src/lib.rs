@@ -4,9 +4,11 @@ pub mod campaign_files;
 pub mod campaign_save;
 pub mod country;
 pub mod development;
+pub mod development_personnel;
 pub mod geography;
 mod migrations;
 pub mod person;
+pub mod personnel;
 #[cfg(test)]
 mod test_support;
 mod transactions;
