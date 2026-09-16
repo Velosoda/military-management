@@ -1,6 +1,8 @@
-//! Person storage only. Search, assignments and career events belong to later tickets.
+//! Person persistence and validated search. Assignments and career events remain later work.
+mod search;
 use crate::{Database, PersistenceResult, TransactionContext};
 use rusqlite::{params, OptionalExtension};
+pub use search::{PersonFilter, PersonPage, PersonSearch};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PersonRecord {
@@ -34,29 +36,7 @@ impl Database {
             .map_err(|_| "Database unavailable during transaction")?;
         Ok(connection.query_row(
             "SELECT id, campaign_id, country_id, citizenship_country_id, name, rank_id, birth_day, career_track, training_stage, status, wound_severity, marksmanship, fieldcraft, fitness, discipline, technical, leadership, experience, joined_at, created_at, updated_at FROM person WHERE campaign_id = ?1 AND id = ?2",
-            params![campaign_id, id], |row| Ok(PersonRecord {
-                id: row.get(0)?,
-                campaign_id: row.get(1)?,
-                country_id: row.get(2)?,
-                citizenship_country_id: row.get(3)?,
-                name: row.get(4)?,
-                rank_id: row.get(5)?,
-                birth_day: row.get(6)?,
-                career_track: row.get(7)?,
-                training_stage: row.get(8)?,
-                status: row.get(9)?,
-                wound_severity: row.get(10)?,
-                marksmanship: row.get(11)?,
-                fieldcraft: row.get(12)?,
-                fitness: row.get(13)?,
-                discipline: row.get(14)?,
-                technical: row.get(15)?,
-                leadership: row.get(16)?,
-                experience: row.get(17)?,
-                joined_at: row.get(18)?,
-                created_at: row.get(19)?,
-                updated_at: row.get(20)?,
-            })
+            params![campaign_id, id], read_row
         ).optional()?)
     }
 }
@@ -89,3 +69,30 @@ impl TransactionContext<'_> {
 }
 #[cfg(test)]
 mod tests;
+
+const COLUMNS: &str = "id, campaign_id, country_id, citizenship_country_id, name, rank_id, birth_day, career_track, training_stage, status, wound_severity, marksmanship, fieldcraft, fitness, discipline, technical, leadership, experience, joined_at, created_at, updated_at";
+fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<PersonRecord> {
+    Ok(PersonRecord {
+        id: row.get(0)?,
+        campaign_id: row.get(1)?,
+        country_id: row.get(2)?,
+        citizenship_country_id: row.get(3)?,
+        name: row.get(4)?,
+        rank_id: row.get(5)?,
+        birth_day: row.get(6)?,
+        career_track: row.get(7)?,
+        training_stage: row.get(8)?,
+        status: row.get(9)?,
+        wound_severity: row.get(10)?,
+        marksmanship: row.get(11)?,
+        fieldcraft: row.get(12)?,
+        fitness: row.get(13)?,
+        discipline: row.get(14)?,
+        technical: row.get(15)?,
+        leadership: row.get(16)?,
+        experience: row.get(17)?,
+        joined_at: row.get(18)?,
+        created_at: row.get(19)?,
+        updated_at: row.get(20)?,
+    })
+}

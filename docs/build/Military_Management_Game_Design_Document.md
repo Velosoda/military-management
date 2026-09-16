@@ -712,13 +712,38 @@ Population accounting must not count these individuals twice. Eligibility, civil
 movement and how former personnel contribute to displayed population totals are
 later design decisions. This does not add civilian simulation to PERS-01-T01.
 
+## Career and qualification records (MVP)
+
+Person is the common identity for individually recorded military members and
+civilians. Military service is an optional linked career record, not a separate
+identity. The MVP person detail includes a Career section with military track,
+rank, assignments, service history and Training & Certificates. Civilian careers,
+contractor work, intelligence roles and specialty catalogs are later expansions;
+unknown civilian career information remains unknown rather than fabricated.
+
+Training status belongs to each course record. For example: Basic Training -
+Complete; Recon School - Day 20 / 120; Ranger School - Enrolled, not started.
+These specialist course names illustrate the interface, not additional MVP courses.
+Each record retains progress, interruptions, attempts and credited progress;
+only completion earns a certificate. Advanced-course participation does not undo
+existing qualifications. Qualified status derives from required completed courses,
+rather than a single manually maintained training-stage flag.
+
+A completed Basic Training certificate is required for assignment to a deployable
+unit. Partial progress or enrollment is insufficient. Certificate search returns
+all holders, including wounded, retired or discharged people. Deployable search
+additionally applies current service, health and applicable assignment rules.
+Backend assignment commands enforce those same rules even when the UI already
+filtered candidates. Additional role prerequisites are later configuration.
+
 ## 14.1 Recruit attributes and training
 
 All personnel share six attributes on a 0-100 scale: Marksmanship, Fieldcraft,
 Fitness, Discipline, Technical and Leadership. Use Discipline consistently, not
 Composure. Enlisted recruits, officer recruits, qualified soldiers and officers
-share one person model. Career track and training/qualification stage are separate
-from availability: an injured recruit remains a recruit while recovering.
+share one person identity. Career track and course-based qualification are separate
+from availability: an injured recruit remains a recruit while recovering. The
+current foundation training-stage field is transitional until course records exist.
 
 Generated recruits start predominantly with very low attributes, with occasional
 higher individual strengths rather than uniformly capable recruits. For example,
@@ -864,12 +889,38 @@ The event log makes the 15-minute simulation useful without requiring
 the player to watch every tick. The game can advance through quiet
 intervals and stop with a compact account of meaningful changes.
 
+## Named civilian casualties (MVP)
+
+When a resolved incident kills anonymous civilians, subtract that count from the
+affected population and materialize the same number of permanent named Person
+records using seeded generation. A previously identified civilian keeps their
+existing identity; never generate a duplicate or debit an anonymous count for them.
+
+Present a casualty summary with an expandable list and individual records: name,
+birth date, citizenship and recorded incident/date/location. Save/load preserves
+those identities and links. Civilian casualties have no invented military service,
+occupation or full biography. Respect player knowledge: world-truth losses are not
+automatically exact known reports. This conveys the human cost of war without
+requiring a full life simulation or one notification per death. Civilian casualty
+resolution rules and report visibility must be agreed in the owning ticket before
+implementation; named records alone do not decide who is killed.
+
 ## 18.1 Personnel career records and archive
+
+Personnel search can combine criteria across existing person stats, such as
+available officers with Leadership at least 60 and age between 20 and 30.
+Categories allow multiple selections; numeric stats and dates allow ranges.
+Former personnel remain searchable rather than disappearing from default records.
+
 
 Every soldier or officer who served remains searchable by identity regardless of
 current status: available, wounded, recovering, retired, discharged or killed.
 Leaving service never deletes the person or their career. This applies to records
 the player is entitled to inspect; it does not reveal hidden enemy personnel.
+
+The player-facing **Health Report** presents current health/recovery and accumulated
+wound history, including severity and recorded outcomes. This names the existing
+health information; it does not add diagnoses or a new medical simulation.
 
 The personnel detail/history section shows:
 
