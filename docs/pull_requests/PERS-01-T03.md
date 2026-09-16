@@ -134,3 +134,16 @@ lint/format checks and the Personnel browser journey (including sort-button focu
 The first browser attempt timed out at the title screen before Personnel; the retry
 passed. Native tests were not repeated for this UI-only lifecycle change; the native
 results above precede this follow-up.
+
+### Persistence organization follow-up
+
+Grouped native sources into database infrastructure, entity repositories, save-file
+operations and development tooling. `lib.rs` now contains exports and the shared
+result type; connection tests sit beside connection implementation. Root module
+re-exports preserve existing Rust callers. Migration SQL and save formats are
+unchanged. Updated embedded-file paths and documentation links after the moves.
+See [source layout](../persistence/source_layout.md) for where to add future work.
+Validation: `corepack pnpm test:native` passed all 70 persistence tests, five CLI
+tests, three desktop transport tests and one doctest. Rust formatting and updated
+documentation links passed; 14 moved modules were compared with the prior commit
+and retain identical implementations. No schema migration or UI behavior changed.

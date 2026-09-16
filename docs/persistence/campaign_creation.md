@@ -44,7 +44,7 @@ The adapter reads the installed native schema version, sends the validated recor
 
 ## Native repository example and failure behavior
 
-`campaign_save::create(directory, file_name, &record)` in [campaign_save.rs](../../packages/persistence/src/campaign_save.rs) includes a runnable Rust documentation example using a temporary directory. It creates a save, reopens it, checks its metadata, and proves that duplicate creation fails. It runs with the native test suite and cleans up the temporary directory.
+`campaign_save::create(directory, file_name, &record)` in [campaign_save.rs](../../packages/persistence/src/saves/campaign_save.rs) includes a runnable Rust documentation example using a temporary directory. It creates a save, reopens it, checks its metadata, and proves that duplicate creation fails. It runs with the native test suite and cleans up the temporary directory.
 
 Creation exclusively reserves the filename before opening SQLite. It applies migrations, inserts metadata inside the existing transaction boundary, reads back that metadata, and returns only after commit. Existing files, including non-database files, are never opened for replacement. Unsafe filenames and existing SQLite sidecars are rejected.
 

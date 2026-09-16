@@ -12,7 +12,7 @@ Native development startup calls the runner before publishing the database as ma
 
 ## Adding a migration
 
-1. Add the next numbered SQL file under `packages/persistence/migrations/` and append it to the embedded catalog in `src/migrations.rs`. Versions must be contiguous from 1.
+1. Add the next numbered SQL file under `packages/persistence/migrations/` and append it to the embedded catalog in `src/database/migrations.rs`. Versions must be contiguous from 1.
 2. Never edit an applied migration. Add a new migration to evolve the schema.
 3. Use only transactional SQL. Do not include transaction control (`BEGIN`, `COMMIT`, `ROLLBACK`), `VACUUM`, connection PRAGMAs, external database attachment, or writes to migration history. The runner owns the transaction and ledger. Files are trusted, reviewed repository source, not SQL loaded from users or save files.
 4. Preserve data and add a real-SQLite upgrade test. Before introducing a destructive development migration, implement/verify the backup or checkpoint required by SDD §18. Version 1 is additive and has no destructive operation; this ticket does not introduce a backup subsystem.

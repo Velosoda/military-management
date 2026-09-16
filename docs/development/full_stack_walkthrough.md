@@ -27,6 +27,8 @@ Tauri connects the web interface to Rust in the same desktop app; this is not a
 hosted server. SQLite is a local database file. React never runs SQL directly,
 and its displayed rows are a snapshot, not the authoritative campaign state.
 
+For the native folder structure, see [persistence source layout](../persistence/source_layout.md).
+
 ## Actual files to read, in order
 
 | File                                                                             | Responsibility                                                       |
@@ -36,8 +38,8 @@ and its displayed rows are a snapshot, not the authoritative campaign state.
 | [PersonnelFilters](../../apps/desktop/src/pages/personnel/PersonnelFilters.tsx)  | React Hook Form inputs become composable filters                     |
 | [personnel-service](../../apps/desktop/src/pages/personnel/personnel-service.ts) | Tauri call, response validation and route serialization              |
 | [personnel_commands](../../apps/desktop/src-tauri/src/personnel_commands.rs)     | Typed transport requests/responses and blocking work                 |
-| [personnel](../../packages/persistence/src/personnel.rs)                         | Existing-save compatibility, ownership enforcement and read snapshot |
-| [person/search](../../packages/persistence/src/person/search.rs)                 | Validated SQL filters and backend sorting/pagination                 |
+| [personnel](../../packages/persistence/src/saves/personnel.rs)                   | Existing-save compatibility, ownership enforcement and read snapshot |
+| [person/search](../../packages/persistence/src/repositories/person/search.rs)    | Validated SQL filters and backend sorting/pagination                 |
 | [person schema](../../packages/persistence/migrations/0005_person.sql)           | SQLite constraints and initial persistent columns                    |
 | [DataTable](../../apps/desktop/src/components/game/shared/data-table.tsx)        | TanStack table renders rows/columns                                  |
 | [PersonDetail](../../apps/desktop/src/pages/personnel/PersonDetail.tsx)          | Identity, attributes, Career and Health Report                       |

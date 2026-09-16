@@ -1,6 +1,6 @@
 # SQLite repository test harness (ENV-04-T03)
 
-`packages/persistence/src/test_support.rs` provides `TestDatabase` to tests inside the persistence crate. It is compiled only under `cfg(test)` and uses the existing tempfile dev dependency. Production builds and frontend code gain no test API or dependency.
+`packages/persistence/src/database/test_support.rs` provides `TestDatabase` to tests inside the persistence crate. It is compiled only under `cfg(test)` and uses the existing tempfile dev dependency. Production builds and frontend code gain no test API or dependency.
 
 Each fixture creates a unique OS temporary directory and file-backed SQLite database, using `Database::open` and the real embedded migration runner. Tests begin at the current schema with foreign keys enabled. The harness does not read `.env.local`, consult `MILITARY_MANAGEMENT_DB_PATH`, invoke reset, or seed a campaign. The fixture owns its connection and temporary directory, closing the connection before directory cleanup.
 

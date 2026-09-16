@@ -59,7 +59,7 @@ if let Some(cursor) = first.next_after_id {
 ```
 
 This snippet is reviewed against the API; equivalent filtering/paging is executed
-in `packages/persistence/src/person/search/tests.rs`. Setup with temporary saves
+in `packages/persistence/src/repositories/person/search/tests.rs`. Setup with temporary saves
 is demonstrated by the existing person repository tests. Database calls take a
 read snapshot; inside a write transaction use `tx.search_people(...)` instead.
 Search never edits records. `db.person(campaign_id, id)` remains available for

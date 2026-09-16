@@ -1,4 +1,5 @@
 //! Development tooling only; no gameplay commands or frontend SQL surface.
+pub mod personnel;
 use crate::{Database, PersistenceResult};
 use std::{
     env,
@@ -171,7 +172,7 @@ fn run_at(root: &Path, path: &Path, command: &str) -> PersistenceResult<String> 
 mod tests {
     #[test]
     fn env_03_t06_shipped_environment_template_parses_completely() {
-        let template = include_str!("../../../.env.example");
+        let template = include_str!("../../../../.env.example");
         let settings = dotenvy::from_read_iter(template.as_bytes())
             .collect::<Result<std::collections::HashMap<_, _>, _>>()
             .expect("The shipped template must parse with the native dotenv reader");

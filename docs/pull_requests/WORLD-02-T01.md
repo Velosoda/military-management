@@ -72,7 +72,7 @@ These examples were reviewed against the APIs; equivalent paths run in country t
 
 - Generated coverage report: `coverage/index.html` (ignored).
 - Country domain tests: `packages/domain/src/country/country.test.ts`.
-- Native country tests: `packages/persistence/src/country.rs`.
+- Native country tests: `packages/persistence/src/repositories/country.rs`.
 
 ## Checklist
 
