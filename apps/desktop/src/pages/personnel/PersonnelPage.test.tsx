@@ -5,6 +5,7 @@ import { renderWithUser } from '../../test/render';
 import { createCampaign, generateRecruit } from '../../../../../packages/domain/src/index';
 import { useRouteHash } from '../../app/use-route';
 import { PersonnelPage } from './PersonnelPage';
+import { PersonDetail } from './PersonDetail';
 import {
   defaultRosterQuery,
   rosterHash,
@@ -176,7 +177,7 @@ it.each([18400000, null])(
   async (deathAt) => {
     const service = vi
       .fn<PersonnelService>()
-      .mockResolvedValue({ ...data, people: [{ ...person, status: 'killed', deathAt }] });
+      .mockResolvedValue({ ...data, people: [{ ...person, healthStatus: 'dead', deathAt }] });
     renderWithUser(
       <PersonnelPage
         saved={saved}
@@ -250,4 +251,41 @@ it('does not retain previous rows when opening another campaign', async () => {
   );
   expect(screen.getByRole('status')).toHaveTextContent('Loading personnel');
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
+});
+
+it('shows health independently of retained former service', () => {
+  renderWithUser(
+    <PersonDetail
+      person={{
+        ...person,
+        militaryService: { ...person.militaryService!, separationReason: 'retired' },
+        healthStatus: 'wounded',
+        woundSeverity: 'major'
+      }}
+      gameTime={data.gameTimeMinutes}
+      countries={data.countryNames}
+    />
+  );
+  expect(screen.getByRole('region', { name: 'Career' })).toHaveTextContent('retired');
+  expect(screen.getByRole('region', { name: 'Health Report' })).toHaveTextContent(
+    'Current health: wounded'
+  );
+  expect(screen.getByRole('region', { name: 'Health Report' })).toHaveTextContent(
+    'Active wound: major'
+  );
+});
+it('does not invent military fields for a person without service', () => {
+  renderWithUser(
+    <PersonDetail
+      person={{ ...person, militaryService: null, healthStatus: 'unknown' }}
+      gameTime={data.gameTimeMinutes}
+      countries={data.countryNames}
+    />
+  );
+  expect(screen.getByText('No military service recorded.')).toBeVisible();
+  expect(screen.queryByText('Rank')).not.toBeInTheDocument();
+  expect(screen.queryByText('Joined service')).not.toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Health Report' })).toHaveTextContent(
+    'Current health: unknown'
+  );
 });

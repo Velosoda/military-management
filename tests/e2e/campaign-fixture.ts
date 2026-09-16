@@ -41,18 +41,21 @@ export async function installCampaignFixture(page: Page) {
             let people = Array.from({ length: 60 }, (_, i) => ({
               id: `person-${String(i).padStart(3, '0')}`,
               campaignId: campaign.id,
-              countryId: 'home',
               citizenshipCountryId: 'home',
               name: `Alex Morgan ${String(i).padStart(2, '0')}`,
               birthDay: 5000,
-              careerTrack: 'enlisted',
-              rankId: 'private',
-              trainingStage: 'qualified',
-              status: 'available',
+              healthStatus: 'healthy',
+              militaryService: {
+                countryId: 'home',
+                careerTrack: 'enlisted',
+                rankId: 'private',
+                trainingStage: 'qualified',
+                joinedAt: 18400000,
+                separationReason: null
+              },
               woundSeverity: null,
               deathAt: null,
               experience: i * 10,
-              joinedAt: 18400000,
               createdAt: 18400000,
               updatedAt: 18408960,
               attributes: {
@@ -73,7 +76,13 @@ export async function installCampaignFixture(page: Page) {
                 );
                 const value =
                   (p as unknown as Record<string, unknown>)[field] ??
-                  (p.attributes as Record<string, number>)[field];
+                  (p.militaryService as Record<string, unknown>)[field] ??
+                  (
+                    { status: 'available', serviceState: 'current', ...p.attributes } as Record<
+                      string,
+                      unknown
+                    >
+                  )[field];
                 if (filter.kind === 'in') return filter.values?.includes(String(value));
                 if (filter.kind === 'range')
                   return (
@@ -126,7 +135,15 @@ export async function installCampaignFixture(page: Page) {
           }
           if (command === 'list_campaign_saves')
             return Object.entries(stored).map(([fileName, campaign]) => ({
-              status: 'available',
+              healthStatus: 'healthy',
+              militaryService: {
+                countryId: 'home',
+                careerTrack: 'enlisted',
+                rankId: 'private',
+                trainingStage: 'qualified',
+                joinedAt: 18400000,
+                separationReason: null
+              },
               fileName,
               campaign
             }));

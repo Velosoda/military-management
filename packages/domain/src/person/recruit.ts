@@ -1,5 +1,11 @@
 import { createRng } from '../../../shared/src/rng';
-import { ATTRIBUTE_NAMES, createPerson, type Attributes, type Person } from './person';
+import {
+  ATTRIBUTE_NAMES,
+  createPerson,
+  type Attributes,
+  type Person,
+  type MilitaryService
+} from './person';
 
 /** Initial tuning, versioned to keep generation changes deliberate. */
 export const RECRUIT_GENERATION = Object.freeze({
@@ -11,16 +17,9 @@ export const RECRUIT_GENERATION = Object.freeze({
 });
 export type RecruitIdentity = Pick<
   Person,
-  | 'id'
-  | 'campaignId'
-  | 'countryId'
-  | 'citizenshipCountryId'
-  | 'name'
-  | 'birthDay'
-  | 'careerTrack'
-  | 'rankId'
-  | 'joinedAt'
->;
+  'id' | 'campaignId' | 'citizenshipCountryId' | 'name' | 'birthDay'
+> &
+  Pick<MilitaryService, 'countryId' | 'careerTrack' | 'rankId' | 'joinedAt'>;
 
 /** Caller owns identity/demographics; per-person streams make batch order irrelevant. */
 export function generateRecruit(identity: RecruitIdentity, seed: bigint): Person {
@@ -35,10 +34,21 @@ export function generateRecruit(identity: RecruitIdentity, seed: bigint): Person
         : stream.integer(policy.ordinaryMax + 1);
   }
   return createPerson({
-    ...identity,
+    id: identity.id,
+    campaignId: identity.campaignId,
+    citizenshipCountryId: identity.citizenshipCountryId,
+    name: identity.name,
+    birthDay: identity.birthDay,
+    militaryService: {
+      countryId: identity.countryId,
+      careerTrack: identity.careerTrack,
+      rankId: identity.rankId,
+      joinedAt: identity.joinedAt,
+      trainingStage: 'recruit',
+      separationReason: null
+    },
     attributes: attributes as Attributes,
-    trainingStage: 'recruit',
-    status: 'available',
+    healthStatus: 'healthy',
     woundSeverity: null,
     deathAt: null,
     experience: 0,

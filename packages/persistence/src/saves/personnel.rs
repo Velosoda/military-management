@@ -74,6 +74,15 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let file = "campaign-personnel.sqlite";
         development_personnel::create(directory.path(), file).unwrap();
+        let db = Database::open(&directory.path().join(file)).unwrap();
+        let mut civilian = db
+            .person("personnel-fixture", "person-000")
+            .unwrap()
+            .unwrap();
+        civilian.id = "civilian".into();
+        civilian.military_service = None;
+        db.transaction(|tx| tx.insert_person(&civilian)).unwrap();
+        drop(db);
         let before = std::fs::read(directory.path().join(file)).unwrap();
         let read_page = |q, sort, desc, page| {
             read(
@@ -107,7 +116,7 @@ mod tests {
             values: vec!["person-059".into()],
         });
         let killed = read_page(q, "name", false, 0);
-        assert_eq!(killed.people[0].status, "killed");
+        assert_eq!(killed.people[0].health_status, "dead");
         assert_eq!(killed.people[0].death_at, Some(18407520));
         let mut q = query();
         q.filters.push(PersonFilter::In {
@@ -119,6 +128,12 @@ mod tests {
         q.filters.push(PersonFilter::In {
             field: "country_id".into(),
             values: vec!["foreign".into()],
+        });
+        assert!(read_page(q, "name", false, 0).people.is_empty());
+        let mut q = query();
+        q.filters.push(PersonFilter::In {
+            field: "id".into(),
+            values: vec!["civilian".into()],
         });
         assert!(read_page(q, "name", false, 0).people.is_empty());
         assert_eq!(std::fs::read(directory.path().join(file)).unwrap(), before);

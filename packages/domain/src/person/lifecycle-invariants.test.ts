@@ -7,7 +7,7 @@ import {
 } from '../../../shared/src/invariants';
 import { createScenarioRegistry } from '../../../scenarios/src/scenario';
 import { generateRecruit } from './recruit';
-import type { Person } from './person';
+import { type Person, type MilitaryService } from './person';
 import {
   personnelLifecycleInvariants,
   type PersonnelLifecycleSnapshot,
@@ -15,25 +15,44 @@ import {
 } from './lifecycle-invariants';
 
 const registry = createInvariantRegistry(personnelLifecycleInvariants);
-function person(status: Person['status'] = 'available'): Person {
+function person(
+  status: 'available' | 'wounded' | 'recovering' | 'retired' | 'discharged' | 'killed' = 'available'
+): Person {
+  const recruit = generateRecruit(
+    {
+      id: 'alex',
+      campaignId: 'campaign',
+      countryId: 'home',
+      citizenshipCountryId: 'home',
+      name: 'Alex',
+      birthDay: 5000,
+      careerTrack: 'enlisted',
+      rankId: 'recruit',
+      joinedAt: 18400000
+    },
+    42n
+  );
   return {
-    ...generateRecruit(
-      {
-        id: 'alex',
-        campaignId: 'campaign',
-        countryId: 'home',
-        citizenshipCountryId: 'home',
-        name: 'Alex',
-        birthDay: 5000,
-        careerTrack: 'enlisted',
-        rankId: 'recruit',
-        joinedAt: 18400000
-      },
-      42n
-    ),
-    status,
+    ...recruit,
+    healthStatus: fixtureHealth(status),
+    militaryService: {
+      ...recruit.militaryService!,
+      separationReason: status === 'retired' || status === 'discharged' ? status : null
+    },
     woundSeverity: status === 'wounded' || status === 'recovering' ? 'minor' : null
   };
+}
+function fixtureHealth(status: string): Person['healthStatus'] {
+  switch (status) {
+    case 'killed':
+      return 'dead';
+    case 'wounded':
+      return 'wounded';
+    case 'recovering':
+      return 'recovering';
+    default:
+      return 'healthy';
+  }
 }
 function assignment(
   id = 'primary',
@@ -56,7 +75,15 @@ describe('personnel lifecycle invariants', () => {
     const states = [
       snapshot([], []),
       snapshot(),
-      snapshot([{ ...person(), careerTrack: 'officer' }]),
+      snapshot([
+        {
+          ...person(),
+          militaryService: {
+            ...(person().militaryService as MilitaryService),
+            careerTrack: 'officer'
+          }
+        }
+      ]),
       snapshot([person('killed')], [assignment('past', { active: false })]),
       snapshot(
         [person()],
@@ -233,4 +260,15 @@ describe('personnel lifecycle invariants', () => {
       'personnel-active-availability: retired person cannot occupy active assignment primary'
     );
   });
+});
+
+it('excludes people without service or known healthy status from active assignments', () => {
+  for (const p of [
+    { ...person(), militaryService: null },
+    { ...person(), healthStatus: 'unknown' as const },
+    { ...person('retired'), healthStatus: 'wounded' as const, woundSeverity: 'minor' as const }
+  ]) {
+    expect(failed(snapshot([p]))[0].id).toBe('personnel-active-availability');
+    expect(registry.run(snapshot([p], [])).passed).toBe(true);
+  }
 });

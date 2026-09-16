@@ -39,6 +39,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "person_death",
         sql: include_str!("../../migrations/0006_person_death.sql"),
     },
+    Migration {
+        version: 7,
+        name: "person_service",
+        sql: include_str!("../../migrations/0007_person_service.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {
@@ -164,6 +169,84 @@ mod tests {
     use crate::Database;
 
     #[test]
+    fn service_migration_preserves_every_person_field_and_survives_reopen() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v6.sqlite");
+        let db = Database::open(&path).unwrap();
+        {
+            let mut connection = db.connection.lock().unwrap();
+            apply(&mut connection, &MIGRATIONS[..6]).unwrap();
+            connection.execute_batch("INSERT INTO campaign VALUES (1, 'campaign', 'Existing', '42', 18408960, 6, 'simulation-v1', 'active');
+                INSERT INTO country VALUES ('home', 'campaign', 'Home', 'player', NULL, 0);
+                INSERT INTO country VALUES ('citizen', 'campaign', 'Citizen', 'ai', NULL, 0);").unwrap();
+            for status in [
+                "available",
+                "wounded",
+                "recovering",
+                "retired",
+                "discharged",
+                "killed",
+            ] {
+                connection.execute("INSERT INTO person VALUES (?1, 'campaign', 'home', 'citizen', 'Alex', 'private', 5000, 'officer', 'qualified', ?1, ?2, 4, 3, 20, 2, 0, 10, 125, 18400000, 18400000, 18408960, ?3)",
+                    rusqlite::params![status, matches!(status, "wounded" | "recovering").then_some("major"), (status == "killed").then_some(18407520)]).unwrap();
+            }
+        }
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        drop(db);
+        let reopened = Database::open_read_only(&path).unwrap();
+        for (status, health) in [
+            ("available", "healthy"),
+            ("wounded", "wounded"),
+            ("recovering", "recovering"),
+            ("retired", "unknown"),
+            ("discharged", "unknown"),
+            ("killed", "dead"),
+        ] {
+            let expected = crate::person::PersonRecord {
+                id: status.into(),
+                campaign_id: "campaign".into(),
+                citizenship_country_id: "citizen".into(),
+                name: "Alex".into(),
+                birth_day: 5000,
+                health_status: health.into(),
+                wound_severity: matches!(status, "wounded" | "recovering").then(|| "major".into()),
+                marksmanship: 4,
+                fieldcraft: 3,
+                fitness: 20,
+                discipline: 2,
+                technical: 0,
+                leadership: 10,
+                experience: 125,
+                created_at: 18400000,
+                updated_at: 18408960,
+                death_at: (status == "killed").then_some(18407520),
+                military_service: Some(crate::person::MilitaryServiceRecord {
+                    country_id: "home".into(),
+                    rank_id: "private".into(),
+                    career_track: "officer".into(),
+                    training_stage: "qualified".into(),
+                    joined_at: 18400000,
+                    separation_reason: matches!(status, "retired" | "discharged")
+                        .then(|| status.into()),
+                }),
+            };
+            assert_eq!(reopened.person("campaign", status).unwrap(), Some(expected));
+        }
+        assert_eq!(
+            reopened.campaign().unwrap().unwrap().schema_version,
+            latest_version()
+        );
+        let connection = reopened.connection.lock().unwrap();
+        let violations: i64 = connection
+            .query_row("SELECT count(*) FROM pragma_foreign_key_check", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(violations, 0);
+    }
+
+    #[test]
     fn death_date_migration_preserves_people_and_leaves_historical_dates_unknown() {
         let mut connection = Connection::open_in_memory().unwrap();
         apply(&mut connection, &MIGRATIONS[..5]).unwrap();
@@ -174,7 +257,7 @@ mod tests {
         migrate(&mut connection).unwrap();
         let (name, status, death): (String, String, Option<i64>) = connection
             .query_row(
-                "SELECT name, status, death_at FROM person WHERE id = 'person'",
+                "SELECT name, status, death_at FROM person_search WHERE id = 'person'",
                 [],
                 |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
