@@ -134,6 +134,19 @@ Report
 Stable IDs are required for all persistent identities. Every entity is
 campaign-scoped unless explicitly configuration/catalog data.
 
+## Person search contract (PERS-01-T02)
+
+The native person repository accepts composable filters with whitelisted fields
+and operators. Combine filters with AND; category selections within a filter use
+OR. Numeric/date bounds are inclusive. Support literal name substring search,
+category membership, numeric/date/derived-age ranges and absence of active wounds.
+Campaign scope is mandatory; all statuses are included unless explicitly filtered.
+Age uses the campaign clock, including the Person birthday convention. Results
+use stable binary Person ID ordering with bounded keyset pagination; a page has a
+consistent read snapshot, while later pages reflect later committed changes.
+No arbitrary SQL fields/operators cross the boundary. Assignment filters arrive
+with PERS-02-T03; no placeholder assignment state is introduced here.
+
 ## Population-to-person persistence boundary
 
 GRID-03 stores anonymous civilian counts by campaign/cell. The later recruitment
@@ -141,14 +154,43 @@ command atomically decrements eligible population and inserts the corresponding
 Person records using explicit seeded generation; reject insufficient population
 and roll back both sides on failure. Retries must not duplicate recruits or debit
 population twice. Individually recorded former personnel remain persistent and
-must not also be included in anonymous counts. Current Person fields remain the
-military-entry model; no civilian Person/MilitaryService split is required now.
+must not also be included in anonymous counts. Current Person fields remain the transitional military-entry model. Before named
+civilian casualties, PERS-01-T05 separates shared identity from optional military
+service through composition, preserving existing IDs and search behavior.
 The standalone recruit factory does not debit population and must be wrapped by
 the future recruitment command for live gameplay.
 
+## Shared Person, careers and qualification transition (planned MVP)
+
+PERS-01-T05 migrates the current Person record into shared identity/life data and
+an optional linked MilitaryService record, preserving stable IDs, citizenship,
+birth dates, attributes and existing military data. Do not add a speculative class
+hierarchy or implement civilian professions. Search/read models must distinguish
+people with no service from former service members and retain campaign/visibility
+boundaries. Civilian casualties must not need placeholder ranks or career tracks.
+
+TRAIN-01 owns per-person, per-course enrollment, progress, credited progress,
+interruptions and completed certificates. Required certificates become the source
+of qualification; migrate/remove or derive the foundation training_stage field to
+avoid competing writable truths. Legacy qualified records must not silently invent
+completed courses: define supported migration/fixture mapping before conversion.
+
+A shared backend eligibility policy combines completed Basic Training certification
+with current service, health and assignment requirements. Both deployable search
+and assignment commands use it; certificate-only search intentionally does not imply
+availability. Enrollment/partial progress cannot satisfy certification. Define
+additional command-role requirements in the owning rank/assignment configuration.
+
+HIST-02-T05 atomically records civilian losses, debits anonymous population and
+creates seeded permanent casualty identities linked to the causal incident. Existing
+named people reuse their IDs; retries must not duplicate deaths/people or population
+debits. The later read model groups visible casualties without discarding individual
+records. Career records may be absent; do not manufacture biographies or service.
+Casualty determination and visibility rules require explicit kickoff decisions.
+
 ## Person and recruit foundation (PERS-01-T01)
 
-Use one campaign-scoped Person model for enlisted/officer recruits and qualified
+The implemented foundation uses one campaign-scoped Person model for enlisted/officer recruits and qualified
 personnel. Persist citizenship separately from serving-country ownership, birth
 date (derive age from campaign date), rank reference, career track, training stage,
 availability, active wound severity, experience and game-time timestamps. The six
@@ -969,6 +1011,10 @@ Do not use UI prose as the source of truth. Reports are derived from
 structured events and knowledge.
 
 ## Personnel history persistence contract
+
+The player-facing Health Report projects current health/recovery and retained wound
+events. The display name does not change event ownership or add another source of truth.
+
 
 Retain the stable campaign-scoped Person record after retirement, discharge or
 death. Citizenship is distinct from the country whose military the person serves.

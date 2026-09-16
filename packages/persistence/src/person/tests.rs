@@ -1,6 +1,6 @@
 use super::*;
 use crate::{campaign::CampaignRecord, country::CountryRecord, test_support::TestDatabase};
-fn setup() -> TestDatabase {
+pub(super) fn setup() -> TestDatabase {
     let fixture = TestDatabase::new().unwrap();
     fixture
         .database()
@@ -29,7 +29,7 @@ fn setup() -> TestDatabase {
         .unwrap();
     fixture
 }
-fn person() -> PersonRecord {
+pub(super) fn person() -> PersonRecord {
     PersonRecord {
         id: "person".into(),
         campaign_id: "campaign".into(),
