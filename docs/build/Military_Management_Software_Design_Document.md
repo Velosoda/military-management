@@ -1464,6 +1464,18 @@ At minimum:
 12. Same seed + same initial state + same commands reproduces the same
     result.
 
+Personnel lifecycle checks (PERS-01-T04) consume a campaign-scoped snapshot of
+real Person records and assignment references. Every active assignment requires
+available status; wounded, recovering, retired, discharged and killed personnel
+cannot occupy active positions. Historical/inactive assignments remain valid.
+A person may have at most one active primary assignment. References must resolve
+uniquely within the campaign; invalid snapshots report invariant ID, entity and
+field path without mutating state. The assignment snapshot is a validation input,
+not a persistent formation/assignment schema. PERS-02-T03 integrates these checks
+with assignment commands; DAY-01-T03 integrates committed-tick checks. This QA
+ticket does not enforce rank, certificate or formation compatibility ahead of those
+systems.
+
 # 27. Implementation Sequence
 
 Recommended first playable path:
