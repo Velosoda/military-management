@@ -79,8 +79,12 @@ fn category(field: &str, value: &str) -> bool {
             "retired",
             "discharged",
             "killed",
+            "unknown",
         ]
         .contains(&value),
+        "health_status" => ["healthy", "wounded", "recovering", "dead", "unknown"].contains(&value),
+        "service_state" => ["none", "current", "former"].contains(&value),
+        "separation_reason" => ["retired", "discharged"].contains(&value),
         "wound_severity" => ["minor", "major", "severe"].contains(&value),
         _ => false,
     }
@@ -107,7 +111,7 @@ pub(crate) fn search_ordered(
     if query.limit == 0 || query.limit > 200 || query.filters.len() > 32 {
         return Err("Search accepts 1-200 rows and at most 32 filters".into());
     }
-    let mut sql = format!("SELECT {COLUMNS} FROM person WHERE campaign_id = ?");
+    let mut sql = format!("SELECT {COLUMNS} FROM person_search WHERE campaign_id = ?");
     let mut values = vec![Value::Text(campaign_id.into())];
     for filter in &query.filters {
         match filter {

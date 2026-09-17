@@ -37,6 +37,13 @@ This repository is implemented from the authoritative design and architecture do
 - SQLite is persistent state, not the combat inner loop; simulate relevant working state in memory and commit changes transactionally.
 - Preserve Truth → Knowledge → Presentation separation even when MVP1 uses perfect knowledge.
 
+## Code readability
+
+- Prefer guard clauses and early returns over deeply nested conditionals. Simple `if` statements and short, single-level ternaries are fine when they read clearly; avoid nested ternaries.
+- Give complex business predicates and distinct validation steps descriptive helper names. Keep helpers near their feature and extract meaningful responsibilities, not one-line wrappers solely to hide every conditional.
+- In React, separate loading, empty, error and populated views with focused components or clear early returns rather than nested JSX ternaries. Preserve existing state ownership and behavior when refactoring.
+- Apply these conventions to new and touched code, including tests; avoid unrelated repository-wide rewrites.
+
 ## Approved Stack
 
 - Tauri

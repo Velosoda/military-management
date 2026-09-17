@@ -1,6 +1,6 @@
 # Full-stack walkthrough: populating a personnel table
 
-This guide follows the implemented PERS-01-T03 Personnel screen. The
+This guide follows the implemented PERS-01-T03 Personnel screen and PERS-01-T05 shared identity/service model. The
 [SDD](../build/Military_Management_Software_Design_Document.md) remains authoritative.
 
 ## The request and response
@@ -45,6 +45,23 @@ For the native folder structure, see [persistence source layout](../persistence/
 | [PersonDetail](../../apps/desktop/src/pages/personnel/PersonDetail.tsx)          | Identity, attributes, Career and Health Report                       |
 
 The [death-date migration](../../packages/persistence/migrations/0006_person_death.sql) adds the nullable campaign timestamp used in killed biographies.
+
+## Identity and military service
+
+A returned `Person` holds shared identity, attributes and health. Its
+`militaryService` is either `null` or an object containing rank, serving country,
+career track, training stage, entry date and optional separation reason.
+`person.militaryService?.rankId` replaces the old `person.rankId`.
+
+[Migration 7](../../packages/persistence/migrations/0007_person_service.sql) stores
+these in `person` and `military_service`, joined by stable person/campaign IDs.
+The repository joins them for reads; React receives one composed object. The
+Personnel roster still includes only current/former service in the player's country.
+Use `personStatus(person)` for its existing Status column, and `healthStatus` for
+health. A retired person can separately be wounded. `serviceState(person)` returns
+`none`, `current` or `former`; absence of service is not retirement.
+
+See [PERS-01-T05 examples](../pull_requests/PERS-01-T05.md) for creation and search.
 
 ## Calling the real UI service
 

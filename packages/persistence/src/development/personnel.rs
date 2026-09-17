@@ -1,6 +1,9 @@
 //! Explicit development fixture. Creates a new save only; not recruitment gameplay.
 use crate::{
-    campaign::CampaignRecord, campaign_save, country::CountryRecord, person::PersonRecord,
+    campaign::CampaignRecord,
+    campaign_save,
+    country::CountryRecord,
+    person::{MilitaryServiceRecord, PersonRecord},
     Database, PersistenceResult,
 };
 use std::path::Path;
@@ -46,18 +49,29 @@ pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
             tx.insert_person(&PersonRecord {
                 id: format!("person-{i:03}"),
                 campaign_id: "personnel-fixture".into(),
-                country_id: if foreign { "foreign" } else { "home" }.into(),
                 citizenship_country_id: "home".into(),
                 name: if foreign {
                     "Hidden foreign person".into()
                 } else {
                     format!("Alex Morgan {i:02}")
                 },
-                rank_id: "private".into(),
                 birth_day: 4000 + i,
-                career_track: if i % 2 == 0 { "enlisted" } else { "officer" }.into(),
-                training_stage: "qualified".into(),
-                status: status.into(),
+                health_status: match status {
+                    "available" => "healthy",
+                    "killed" => "dead",
+                    "retired" | "discharged" => "unknown",
+                    other => other,
+                }
+                .into(),
+                military_service: Some(MilitaryServiceRecord {
+                    country_id: if foreign { "foreign" } else { "home" }.into(),
+                    rank_id: "private".into(),
+                    career_track: if i % 2 == 0 { "enlisted" } else { "officer" }.into(),
+                    training_stage: "qualified".into(),
+                    joined_at: 18400000,
+                    separation_reason: matches!(status, "retired" | "discharged")
+                        .then(|| status.into()),
+                }),
                 wound_severity: if status == "wounded" || status == "recovering" {
                     Some("major".into())
                 } else {
@@ -70,7 +84,6 @@ pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
                 technical: i % 101,
                 leadership: i % 101,
                 experience: i * 10,
-                joined_at: 18400000,
                 created_at: 18400000,
                 updated_at: 18408960,
                 death_at: (status == "killed" && i != 11).then_some(18407520),

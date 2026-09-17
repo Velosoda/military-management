@@ -148,9 +148,9 @@ No arbitrary SQL fields/operators cross the boundary. Assignment filters arrive
 with PERS-02-T03; no placeholder assignment state is introduced here.
 
 Person records include nullable `deathAt` (`death_at` in SQLite), in authoritative
-campaign minutes. A recorded death requires killed status and lies between service
-entry and the last record update. Null means unknown, including preexisting killed
-records; migration 0006 does not invent dates. Presentation formats the recorded
+campaign minutes. A recorded death requires dead health status and lies between birth
+and the last record update; retained military service cannot start after death.
+Null means unknown, including preexisting killed records; migration 0006 does not invent dates. Presentation formats the recorded
 date using the campaign calendar. Saved campaign upgrades remain the separate
 SAVE migration workflow; ordinary load never silently rewrites an older save.
 
@@ -181,20 +181,41 @@ command atomically decrements eligible population and inserts the corresponding
 Person records using explicit seeded generation; reject insufficient population
 and roll back both sides on failure. Retries must not duplicate recruits or debit
 population twice. Individually recorded former personnel remain persistent and
-must not also be included in anonymous counts. Current Person fields remain the transitional military-entry model. Before named
-civilian casualties, PERS-01-T05 separates shared identity from optional military
-service through composition, preserving existing IDs and search behavior.
+must not also be included in anonymous counts. Person identity is separate from
+optional military service through composition (PERS-01-T05), preserving existing
+IDs and search behavior.
 The standalone recruit factory does not debit population and must be wrapped by
 the future recruitment command for live gameplay.
 
-## Shared Person, careers and qualification transition (planned MVP)
+## Shared Person and later career/qualification integration
 
-PERS-01-T05 migrates the current Person record into shared identity/life data and
+PERS-01-T05 migrates the original Person record into shared identity/life data and
 an optional linked MilitaryService record, preserving stable IDs, citizenship,
 birth dates, attributes and existing military data. Do not add a speculative class
 hierarchy or implement civilian professions. Search/read models must distinguish
 people with no service from former service members and retain campaign/visibility
 boundaries. Civilian casualties must not need placeholder ranks or career tracks.
+
+PERS-01-T05 composition contract: Person owns identity, citizenship, birthday,
+attributes, experience, healthStatus (healthy/wounded/recovering/dead/unknown),
+wound severity, deathAt and record timestamps. Optional MilitaryService owns
+serving country, rank, enlisted/officer track, transitional training stage,
+joinedAt and nullable separationReason (retired/discharged). Absence means no
+recorded military service; separation or death makes retained service former.
+Current service requires a service record, no separation and a living person.
+Health and service remain independent: retirement history survives later injury
+or death. The legacy personnel status is a read projection: death first, then
+separation, then health (healthy displays available).
+
+Migration 7 splits existing records without changing IDs or generating people.
+Available maps to healthy; wounded/recovering retain health; killed maps to dead.
+Retired/discharged health maps to unknown rather than inventing healthy status.
+Unknown death dates remain null. New civilian records need no rank, track or
+joinedAt. Record creation may precede military entry. Repository search includes
+people without service and supports none/current/former service-state filters;
+the existing Personnel UI remains scoped to the player's serving-country records.
+Migration catalog execution is tested separately from the later SAVE-01-T05
+player-facing upgrade flow; normal loading still does not rewrite older saves.
 
 TRAIN-01 owns per-person, per-course enrollment, progress, credited progress,
 interruptions and completed certificates. Required certificates become the source
@@ -238,7 +259,7 @@ Birth dates are whole days since 1970-01-01; person timestamps use whole campaig
 minutes. Feb 29 birthdays age on March 1 in non-leap years. Experience is a
 nonnegative safe integer; its gain formula remains future work. Citizenship and
 serving-country references must both exist in the same campaign. Rank IDs remain
-opaque configuration references until PERS-03. Status and active wound severity
+opaque configuration references until PERS-03. Health status and active wound severity
 must agree; former-person records cannot be deleted through normal SQL mutations.
 Migration 5 adds Person without generating personnel in existing campaigns.
 
@@ -1466,7 +1487,8 @@ At minimum:
 
 Personnel lifecycle checks (PERS-01-T04) consume a campaign-scoped snapshot of
 real Person records and assignment references. Every active assignment requires
-available status; wounded, recovering, retired, discharged and killed personnel
+current military service and known healthy status (the available status projection);
+wounded, recovering, retired, discharged and killed personnel
 cannot occupy active positions. Historical/inactive assignments remain valid.
 A person may have at most one active primary assignment. References must resolve
 uniquely within the campaign; invalid snapshots report invariant ID, entity and

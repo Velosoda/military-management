@@ -930,6 +930,11 @@ current status: available, wounded, recovering, retired, discharged or killed.
 Leaving service never deletes the person or their career. This applies to records
 the player is entitled to inspect; it does not reveal hidden enemy personnel.
 
+Health and military service are independent. A named civilian has no invented
+military career; former personnel retain their service even after retirement,
+discharge, later injury or death. Older records that contain only retirement or
+discharge do not imply a known health condition; show unknown health explicitly.
+
 The player-facing **Health Report** presents current health/recovery and accumulated
 wound history, including severity and recorded outcomes. This names the existing
 health information; it does not add diagnoses or a new medical simulation.

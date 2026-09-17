@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { ATTRIBUTE_NAMES, createPerson, personAge } from './person';
+import { ATTRIBUTE_NAMES, createPerson, personAge, personStatus, serviceState } from './person';
 import { generateRecruit } from './recruit';
 const identity = {
   id: 'recruit',
@@ -18,8 +18,12 @@ describe('person foundation', () => {
     const person = generateRecruit(identity, 1n);
     expect(personAge(person, Date.UTC(2005, 5, 14, 23, 59) / 60000)).toBe(19);
     expect(personAge(person, Date.UTC(2005, 5, 15) / 60000)).toBe(20);
-    const recovering = createPerson({ ...person, status: 'recovering', woundSeverity: 'major' });
-    expect(recovering.trainingStage).toBe('recruit');
+    const recovering = createPerson({
+      ...person,
+      healthStatus: 'recovering',
+      woundSeverity: 'major'
+    });
+    expect(recovering.militaryService?.trainingStage).toBe('recruit');
     expect(recovering.attributes).toEqual(person.attributes);
     expect(Object.isFrozen(recovering.attributes)).toBe(true);
   });
@@ -35,7 +39,7 @@ describe('person foundation', () => {
       },
       1n
     );
-    expect(personAge(historical, historical.joinedAt)).toBe(19);
+    expect(personAge(historical, historical.militaryService!.joinedAt)).toBe(19);
   });
   it('rejects invalid attributes, dates, experience and inconsistent active wounds', () => {
     const person = generateRecruit(identity, 1n);
@@ -46,10 +50,10 @@ describe('person foundation', () => {
         ).toThrow();
     for (const change of [
       { birthDay: 1e9 },
-      { birthDay: Math.floor(person.joinedAt / 1440) + 1 },
+      { birthDay: Math.floor(person.militaryService!.joinedAt / 1440) + 1 },
       { updatedAt: person.createdAt - 1 },
       { experience: -1 },
-      { status: 'wounded' as const },
+      { healthStatus: 'wounded' as const },
       { woundSeverity: 'minor' as const },
       { name: '  ' }
     ])
@@ -68,7 +72,7 @@ describe('person foundation', () => {
         );
         for (const value of Object.values(first.attributes))
           expect(value >= 0 && value <= 30 && Number.isInteger(value)).toBe(true);
-        expect(first.trainingStage).toBe('recruit');
+        expect(first.militaryService?.trainingStage).toBe('recruit');
         expect(first.experience).toBe(0);
       }),
       { seed: 17, numRuns: 100 }
@@ -94,11 +98,86 @@ describe('person foundation', () => {
 
 it('validates recorded death without inventing dates for unknown deaths', () => {
   const person = generateRecruit(identity, 1n);
-  expect(createPerson({ ...person, status: 'killed' }).deathAt).toBeNull();
-  expect(createPerson({ ...person, status: 'killed', deathAt: person.joinedAt }).deathAt).toBe(
-    person.joinedAt
-  );
-  expect(() => createPerson({ ...person, deathAt: person.joinedAt })).toThrow();
-  for (const deathAt of [person.joinedAt - 1, person.updatedAt + 1, NaN, Infinity, 1.5])
-    expect(() => createPerson({ ...person, status: 'killed', deathAt })).toThrow();
+  expect(createPerson({ ...person, healthStatus: 'dead' }).deathAt).toBeNull();
+  expect(
+    createPerson({ ...person, healthStatus: 'dead', deathAt: person.militaryService!.joinedAt })
+      .deathAt
+  ).toBe(person.militaryService!.joinedAt);
+  expect(() => createPerson({ ...person, deathAt: person.militaryService!.joinedAt })).toThrow();
+  for (const deathAt of [
+    person.militaryService!.joinedAt - 1,
+    person.updatedAt + 1,
+    NaN,
+    Infinity,
+    1.5
+  ])
+    expect(() => createPerson({ ...person, healthStatus: 'dead', deathAt })).toThrow();
+});
+
+it('keeps shared identity and attributes without requiring military service', () => {
+  const recruit = generateRecruit(identity, 42n);
+  const civilian = createPerson({ ...recruit, militaryService: null });
+  expect(civilian.militaryService).toBeNull();
+  expect(serviceState(civilian)).toBe('none');
+  expect(civilian.attributes).toEqual(recruit.attributes);
+  expect(personAge(civilian, civilian.updatedAt)).toBe(19);
+  const laterService = createPerson({
+    ...civilian,
+    updatedAt: civilian.updatedAt + 1440,
+    militaryService: { ...recruit.militaryService!, joinedAt: civilian.updatedAt + 1440 }
+  });
+  expect(serviceState(laterService)).toBe('current');
+  expect(laterService.id).toBe(civilian.id);
+  expect(Object.isFrozen(laterService.militaryService)).toBe(true);
+});
+it('retains former service independently of later injury or death', () => {
+  const recruit = generateRecruit(identity, 42n);
+  const retired = createPerson({
+    ...recruit,
+    militaryService: { ...recruit.militaryService!, separationReason: 'retired' },
+    healthStatus: 'wounded',
+    woundSeverity: 'severe'
+  });
+  expect(serviceState(retired)).toBe('former');
+  expect(personStatus(retired)).toBe('retired');
+  const dead = createPerson({ ...retired, healthStatus: 'dead', woundSeverity: null });
+  expect(personStatus(dead)).toBe('killed');
+  expect(dead.militaryService?.separationReason).toBe('retired');
+  expect(serviceState(createPerson({ ...dead, militaryService: null }))).toBe('none');
+});
+it('allows a civilian death before materialization but not before birth', () => {
+  const recruit = generateRecruit(identity, 42n);
+  const civilian = createPerson({
+    ...recruit,
+    militaryService: null,
+    healthStatus: 'dead',
+    deathAt: recruit.createdAt - 1440
+  });
+  expect(civilian.deathAt).toBe(recruit.createdAt - 1440);
+  expect(() => createPerson({ ...civilian, deathAt: civilian.birthDay * 1440 - 1 })).toThrow();
+});
+it('rejects malformed optional service and inconsistent military dates', () => {
+  const recruit = generateRecruit(identity, 42n);
+  for (const change of [
+    { countryId: '' },
+    { rankId: '\t' },
+    { careerTrack: 'civilian' },
+    { trainingStage: 'invalid' },
+    { separationReason: 'invalid' },
+    { joinedAt: recruit.birthDay * 1440 - 1 },
+    { joinedAt: recruit.updatedAt + 1 },
+    { joinedAt: NaN }
+  ]) {
+    expect(() =>
+      createPerson({
+        ...recruit,
+        militaryService: { ...recruit.militaryService!, ...change }
+      } as Parameters<typeof createPerson>[0])
+    ).toThrow();
+  }
+  expect(() =>
+    createPerson({ ...recruit, militaryService: undefined } as unknown as Parameters<
+      typeof createPerson
+    >[0])
+  ).toThrow();
 });

@@ -1,5 +1,5 @@
 import type { Invariant, InvariantIssue } from '../../../shared/src/invariants';
-import { createPerson, type Person } from './person';
+import { createPerson, personStatus, serviceState, type Person } from './person';
 
 /** Validation projection, not the future persisted assignment entity. */
 export type PersonnelAssignmentSnapshot = Readonly<{
@@ -78,15 +78,18 @@ export const personnelLifecycleInvariants: readonly Invariant<PersonnelLifecycle
       const people = new Map(state.people.map((person) => [person.id, person]));
       return state.assignments.flatMap((assignment, index) => {
         const person = people.get(assignment.personId);
-        return assignment.active && person && person.status !== 'available'
-          ? [
-              {
-                entityId: person.id,
-                path: `assignments[${index}].active`,
-                message: `${person.status} person cannot occupy active assignment ${assignment.id}`
-              }
-            ]
-          : [];
+        if (!assignment.active || !person) return [];
+        const available = serviceState(person) === 'current' && person.healthStatus === 'healthy';
+        if (available) return [];
+
+        const status = person.militaryService ? personStatus(person) : 'No-service';
+        return [
+          {
+            entityId: person.id,
+            path: `assignments[${index}].active`,
+            message: `${status} person cannot occupy active assignment ${assignment.id}`
+          }
+        ];
       });
     }
   },

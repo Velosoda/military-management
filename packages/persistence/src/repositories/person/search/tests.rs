@@ -32,7 +32,9 @@ fn combines_filters_and_keeps_former_people_in_stable_pages_after_reopen() {
             ] {
                 let mut p = person();
                 p.id = id.into();
-                p.status = status.into();
+                p.health_status = "healthy".into();
+                p.military_service.as_mut().unwrap().separation_reason =
+                    (status == "retired").then(|| status.into());
                 p.wound_severity = None;
                 p.leadership = leadership;
                 tx.insert_person(&p)?;
@@ -181,7 +183,8 @@ fn name_search_is_literal_and_queries_are_read_only_even_for_sql_like_inputs() {
     let fixture = setup();
     let mut p = person();
     p.name = "Alex 100%_ O'Neil".into();
-    p.status = "retired".into();
+    p.health_status = "unknown".into();
+    p.military_service.as_mut().unwrap().separation_reason = Some("retired".into());
     p.wound_severity = None;
     fixture
         .database()
@@ -225,7 +228,7 @@ fn rejects_unknown_fields_wrong_operators_invalid_ranges_and_unbounded_requests(
     let bad = vec![
         category_filter("assignment", "a"),
         category_filter("name OR 1=1", "a"),
-        category_filter("status", "unknown"),
+        category_filter("status", "invalid"),
         category_filter("fitness", "20"),
         range("status", Some(1), None),
         range("age", Some(-1), None),
@@ -333,9 +336,9 @@ fn age_filters_do_not_treat_future_birthdays_as_negative_ages() {
     let fixture = setup();
     let mut p = person();
     p.birth_day = birthday_cutoff(2010, 1, 1);
-    p.joined_at = p.birth_day * 1440;
-    p.created_at = p.joined_at;
-    p.updated_at = p.joined_at;
+    p.military_service.as_mut().unwrap().joined_at = p.birth_day * 1440;
+    p.created_at = p.military_service.as_mut().unwrap().joined_at;
+    p.updated_at = p.military_service.as_mut().unwrap().joined_at;
     fixture
         .database()
         .transaction(|tx| tx.insert_person(&p))
@@ -346,5 +349,74 @@ fn age_filters_do_not_treat_future_birthdays_as_negative_ages() {
         .unwrap()
         .people
         .is_empty());
+    fixture.close().unwrap();
+}
+
+#[test]
+fn searches_distinguish_absent_current_and_former_service_without_losing_health() {
+    let fixture = setup();
+    fixture
+        .database()
+        .transaction(|tx| {
+            for (id, separation) in [
+                ("current", None),
+                ("former", Some("retired")),
+                ("civilian", None),
+            ] {
+                let mut p = person();
+                p.id = id.into();
+                if id == "civilian" {
+                    p.military_service = None;
+                } else {
+                    p.military_service.as_mut().unwrap().separation_reason =
+                        separation.map(str::to_string);
+                }
+                tx.insert_person(&p)?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    for (state, id) in [
+        ("none", "civilian"),
+        ("current", "current"),
+        ("former", "former"),
+    ] {
+        let result = fixture
+            .database()
+            .search_people(
+                "campaign",
+                &query(vec![
+                    category_filter("service_state", state),
+                    category_filter("health_status", "recovering"),
+                ]),
+            )
+            .unwrap();
+        assert_eq!(result.people.len(), 1);
+        assert_eq!(result.people[0].id, id);
+    }
+    let former = fixture
+        .database()
+        .search_people(
+            "campaign",
+            &query(vec![category_filter("separation_reason", "retired")]),
+        )
+        .unwrap();
+    assert_eq!(former.people[0].id, "former");
+    let result = fixture
+        .database()
+        .search_people(
+            "campaign",
+            &query(vec![
+                category_filter("service_state", "none"),
+                category_filter("rank_id", "recruit"),
+            ]),
+        )
+        .unwrap();
+    assert!(result.people.is_empty());
+    let all = fixture
+        .database()
+        .search_people("campaign", &query(vec![]))
+        .unwrap();
+    assert_eq!(all.people.len(), 3);
     fixture.close().unwrap();
 }

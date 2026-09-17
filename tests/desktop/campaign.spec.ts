@@ -160,6 +160,10 @@ test('real Tauri campaign advancement survives save, quit, reopen and load', asy
     await personLink.focus();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('heading', { name: 'Health Report' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Career' })).toContainText('discharged');
+    await expect(page.getByRole('region', { name: 'Health Report' })).toContainText(
+      'Current health: unknown'
+    );
     await page.screenshot({ path: info.outputPath('personnel-detail.png') });
     await page.getByRole('link', { name: 'Back to personnel' }).click();
     await expect(page.getByLabel('Name contains')).toHaveValue('Alex');
