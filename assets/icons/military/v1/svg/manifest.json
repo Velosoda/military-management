@@ -1,0 +1,309 @@
+{
+  "generator": "vtracer",
+  "version": "1.0.0a4",
+  "alphaThreshold": 128,
+  "traceScale": 4,
+  "palette": ["#000000", "#ffffff"],
+  "icons": [
+    {
+      "id": "personnel/soldier",
+      "file": "personnel/soldier.svg",
+      "width": 83,
+      "height": 130
+    },
+    {
+      "id": "personnel/officer",
+      "file": "personnel/officer.svg",
+      "width": 67,
+      "height": 135
+    },
+    {
+      "id": "personnel/commander",
+      "file": "personnel/commander.svg",
+      "width": 77,
+      "height": 130
+    },
+    {
+      "id": "personnel/medic",
+      "file": "personnel/medic.svg",
+      "width": 85,
+      "height": 132
+    },
+    {
+      "id": "ranks/private",
+      "file": "ranks/private.svg",
+      "width": 79,
+      "height": 57
+    },
+    {
+      "id": "ranks/corporal",
+      "file": "ranks/corporal.svg",
+      "width": 77,
+      "height": 78
+    },
+    {
+      "id": "ranks/sergeant",
+      "file": "ranks/sergeant.svg",
+      "width": 77,
+      "height": 94
+    },
+    {
+      "id": "ranks/lieutenant",
+      "file": "ranks/lieutenant.svg",
+      "width": 43,
+      "height": 83
+    },
+    {
+      "id": "ranks/captain",
+      "file": "ranks/captain.svg",
+      "width": 74,
+      "height": 84
+    },
+    {
+      "id": "ranks/major",
+      "file": "ranks/major.svg",
+      "width": 101,
+      "height": 104
+    },
+    {
+      "id": "ranks/colonel",
+      "file": "ranks/colonel.svg",
+      "width": 148,
+      "height": 93
+    },
+    {
+      "id": "ranks/general",
+      "file": "ranks/general.svg",
+      "width": 131,
+      "height": 92
+    },
+    {
+      "id": "infantry-equipment/m16-rifle",
+      "file": "infantry-equipment/m16-rifle.svg",
+      "width": 202,
+      "height": 83
+    },
+    {
+      "id": "infantry-equipment/machine-gun",
+      "file": "infantry-equipment/machine-gun.svg",
+      "width": 193,
+      "height": 82
+    },
+    {
+      "id": "infantry-equipment/pistol",
+      "file": "infantry-equipment/pistol.svg",
+      "width": 103,
+      "height": 80
+    },
+    {
+      "id": "infantry-equipment/ammunition",
+      "file": "infantry-equipment/ammunition.svg",
+      "width": 80,
+      "height": 100
+    },
+    {
+      "id": "infantry-equipment/grenade",
+      "file": "infantry-equipment/grenade.svg",
+      "width": 75,
+      "height": 98
+    },
+    {
+      "id": "armored-vehicles/main-battle-tank",
+      "file": "armored-vehicles/main-battle-tank.svg",
+      "width": 240,
+      "height": 95
+    },
+    {
+      "id": "armored-vehicles/ifv-apc",
+      "file": "armored-vehicles/ifv-apc.svg",
+      "width": 188,
+      "height": 98
+    },
+    {
+      "id": "armored-vehicles/light-vehicle",
+      "file": "armored-vehicles/light-vehicle.svg",
+      "width": 198,
+      "height": 95
+    },
+    {
+      "id": "aircraft/fighter-jet",
+      "file": "aircraft/fighter-jet.svg",
+      "width": 105,
+      "height": 121
+    },
+    {
+      "id": "aircraft/attack-helicopter",
+      "file": "aircraft/attack-helicopter.svg",
+      "width": 185,
+      "height": 122
+    },
+    {
+      "id": "aircraft/transport-aircraft",
+      "file": "aircraft/transport-aircraft.svg",
+      "width": 195,
+      "height": 120
+    },
+    {
+      "id": "aircraft/utility-helicopter",
+      "file": "aircraft/utility-helicopter.svg",
+      "width": 203,
+      "height": 87
+    },
+    {
+      "id": "naval/warship-destroyer",
+      "file": "naval/warship-destroyer.svg",
+      "width": 193,
+      "height": 102
+    },
+    {
+      "id": "naval/aircraft-carrier",
+      "file": "naval/aircraft-carrier.svg",
+      "width": 277,
+      "height": 102
+    },
+    {
+      "id": "naval/submarine",
+      "file": "naval/submarine.svg",
+      "width": 232,
+      "height": 105
+    },
+    {
+      "id": "logistics/supply-crate",
+      "file": "logistics/supply-crate.svg",
+      "width": 116,
+      "height": 97
+    },
+    {
+      "id": "logistics/ammunition-crate",
+      "file": "logistics/ammunition-crate.svg",
+      "width": 115,
+      "height": 85
+    },
+    {
+      "id": "logistics/fuel",
+      "file": "logistics/fuel.svg",
+      "width": 82,
+      "height": 99
+    },
+    {
+      "id": "logistics/supply-truck",
+      "file": "logistics/supply-truck.svg",
+      "width": 146,
+      "height": 86
+    },
+    {
+      "id": "logistics/supplies-cargo",
+      "file": "logistics/supplies-cargo.svg",
+      "width": 118,
+      "height": 88
+    },
+    {
+      "id": "formations/squad",
+      "file": "formations/squad.svg",
+      "width": 103,
+      "height": 97
+    },
+    {
+      "id": "formations/platoon",
+      "file": "formations/platoon.svg",
+      "width": 133,
+      "height": 92
+    },
+    {
+      "id": "formations/company",
+      "file": "formations/company.svg",
+      "width": 190,
+      "height": 107
+    },
+    {
+      "id": "formations/battalion",
+      "file": "formations/battalion.svg",
+      "width": 175,
+      "height": 108
+    },
+    {
+      "id": "operations/observe",
+      "file": "operations/observe.svg",
+      "width": 89,
+      "height": 89
+    },
+    {
+      "id": "operations/move",
+      "file": "operations/move.svg",
+      "width": 78,
+      "height": 62
+    },
+    {
+      "id": "operations/secure",
+      "file": "operations/secure.svg",
+      "width": 68,
+      "height": 82
+    },
+    {
+      "id": "operations/hold",
+      "file": "operations/hold.svg",
+      "width": 65,
+      "height": 77
+    },
+    {
+      "id": "operations/recon",
+      "file": "operations/recon.svg",
+      "width": 88,
+      "height": 72
+    },
+    {
+      "id": "operations/support",
+      "file": "operations/support.svg",
+      "width": 81,
+      "height": 82
+    },
+    {
+      "id": "operations/medical",
+      "file": "operations/medical.svg",
+      "width": 76,
+      "height": 77
+    },
+    {
+      "id": "operations/fire-support",
+      "file": "operations/fire-support.svg",
+      "width": 69,
+      "height": 79
+    },
+    {
+      "id": "miscellaneous/communications",
+      "file": "miscellaneous/communications.svg",
+      "width": 72,
+      "height": 83
+    },
+    {
+      "id": "miscellaneous/location",
+      "file": "miscellaneous/location.svg",
+      "width": 68,
+      "height": 81
+    },
+    {
+      "id": "miscellaneous/objective",
+      "file": "miscellaneous/objective.svg",
+      "width": 67,
+      "height": 82
+    },
+    {
+      "id": "miscellaneous/intelligence",
+      "file": "miscellaneous/intelligence.svg",
+      "width": 78,
+      "height": 80
+    },
+    {
+      "id": "miscellaneous/maintenance",
+      "file": "miscellaneous/maintenance.svg",
+      "width": 80,
+      "height": 81
+    },
+    {
+      "id": "miscellaneous/settings",
+      "file": "miscellaneous/settings.svg",
+      "width": 80,
+      "height": 81
+    }
+  ]
+}

@@ -1,0 +1,408 @@
+﻿{
+  "source": "../../../source/Transparent-icons.png",
+  "reference": "../../../source/white-bg-icons.png",
+  "sourceSize": [1536, 1024],
+  "padding": 8,
+  "icons": [
+    {
+      "id": "personnel/soldier",
+      "file": "personnel/soldier.png",
+      "width": 83,
+      "height": 130,
+      "sourceRegion": [50, 145, 135, 266],
+      "sourceBounds": [65, 151, 132, 265]
+    },
+    {
+      "id": "personnel/officer",
+      "file": "personnel/officer.png",
+      "width": 67,
+      "height": 135,
+      "sourceRegion": [170, 145, 235, 266],
+      "sourceBounds": [178, 147, 229, 266]
+    },
+    {
+      "id": "personnel/commander",
+      "file": "personnel/commander.png",
+      "width": 77,
+      "height": 130,
+      "sourceRegion": [280, 145, 350, 266],
+      "sourceBounds": [289, 150, 350, 264]
+    },
+    {
+      "id": "personnel/medic",
+      "file": "personnel/medic.png",
+      "width": 85,
+      "height": 132,
+      "sourceRegion": [380, 145, 455, 266],
+      "sourceBounds": [383, 148, 452, 264]
+    },
+    {
+      "id": "ranks/private",
+      "file": "ranks/private.png",
+      "width": 79,
+      "height": 57,
+      "sourceRegion": [500, 170, 575, 239],
+      "sourceBounds": [506, 182, 569, 223]
+    },
+    {
+      "id": "ranks/corporal",
+      "file": "ranks/corporal.png",
+      "width": 77,
+      "height": 78,
+      "sourceRegion": [603, 164, 679, 239],
+      "sourceBounds": [609, 168, 670, 230]
+    },
+    {
+      "id": "ranks/sergeant",
+      "file": "ranks/sergeant.png",
+      "width": 77,
+      "height": 94,
+      "sourceRegion": [712, 150, 789, 239],
+      "sourceBounds": [722, 160, 783, 238]
+    },
+    {
+      "id": "ranks/lieutenant",
+      "file": "ranks/lieutenant.png",
+      "width": 43,
+      "height": 83,
+      "sourceRegion": [848, 154, 896, 239],
+      "sourceBounds": [856, 165, 883, 232]
+    },
+    {
+      "id": "ranks/captain",
+      "file": "ranks/captain.png",
+      "width": 74,
+      "height": 84,
+      "sourceRegion": [959, 154, 1038, 239],
+      "sourceBounds": [970, 165, 1028, 233]
+    },
+    {
+      "id": "ranks/major",
+      "file": "ranks/major.png",
+      "width": 101,
+      "height": 104,
+      "sourceRegion": [1080, 149, 1183, 244],
+      "sourceBounds": [1087, 154, 1172, 242]
+    },
+    {
+      "id": "ranks/colonel",
+      "file": "ranks/colonel.png",
+      "width": 148,
+      "height": 93,
+      "sourceRegion": [1202, 151, 1349, 243],
+      "sourceBounds": [1210, 166, 1342, 243]
+    },
+    {
+      "id": "ranks/general",
+      "file": "ranks/general.png",
+      "width": 131,
+      "height": 92,
+      "sourceRegion": [1365, 147, 1494, 243],
+      "sourceBounds": [1372, 157, 1487, 233]
+    },
+    {
+      "id": "infantry-equipment/m16-rifle",
+      "file": "infantry-equipment/m16-rifle.png",
+      "width": 202,
+      "height": 83,
+      "sourceRegion": [38, 340, 237, 428],
+      "sourceBounds": [44, 361, 230, 428]
+    },
+    {
+      "id": "infantry-equipment/machine-gun",
+      "file": "infantry-equipment/machine-gun.png",
+      "width": 193,
+      "height": 82,
+      "sourceRegion": [239, 340, 428, 428],
+      "sourceBounds": [244, 355, 421, 421]
+    },
+    {
+      "id": "infantry-equipment/pistol",
+      "file": "infantry-equipment/pistol.png",
+      "width": 103,
+      "height": 80,
+      "sourceRegion": [448, 340, 551, 428],
+      "sourceBounds": [456, 357, 543, 421]
+    },
+    {
+      "id": "infantry-equipment/ammunition",
+      "file": "infantry-equipment/ammunition.png",
+      "width": 80,
+      "height": 100,
+      "sourceRegion": [587, 338, 669, 430],
+      "sourceBounds": [595, 344, 659, 428]
+    },
+    {
+      "id": "infantry-equipment/grenade",
+      "file": "infantry-equipment/grenade.png",
+      "width": 75,
+      "height": 98,
+      "sourceRegion": [712, 338, 788, 430],
+      "sourceBounds": [720, 344, 779, 426]
+    },
+    {
+      "id": "armored-vehicles/main-battle-tank",
+      "file": "armored-vehicles/main-battle-tank.png",
+      "width": 240,
+      "height": 95,
+      "sourceRegion": [835, 337, 1073, 430],
+      "sourceBounds": [842, 351, 1066, 430]
+    },
+    {
+      "id": "armored-vehicles/ifv-apc",
+      "file": "armored-vehicles/ifv-apc.png",
+      "width": 188,
+      "height": 98,
+      "sourceRegion": [1085, 337, 1273, 430],
+      "sourceBounds": [1093, 345, 1265, 427]
+    },
+    {
+      "id": "armored-vehicles/light-vehicle",
+      "file": "armored-vehicles/light-vehicle.png",
+      "width": 198,
+      "height": 95,
+      "sourceRegion": [1305, 337, 1502, 430],
+      "sourceBounds": [1313, 347, 1495, 426]
+    },
+    {
+      "id": "aircraft/fighter-jet",
+      "file": "aircraft/fighter-jet.png",
+      "width": 105,
+      "height": 121,
+      "sourceRegion": [50, 506, 157, 614],
+      "sourceBounds": [60, 506, 149, 611]
+    },
+    {
+      "id": "aircraft/attack-helicopter",
+      "file": "aircraft/attack-helicopter.png",
+      "width": 185,
+      "height": 122,
+      "sourceRegion": [170, 502, 353, 615],
+      "sourceBounds": [178, 508, 347, 614]
+    },
+    {
+      "id": "aircraft/transport-aircraft",
+      "file": "aircraft/transport-aircraft.png",
+      "width": 195,
+      "height": 120,
+      "sourceRegion": [353, 502, 544, 615],
+      "sourceBounds": [359, 507, 538, 611]
+    },
+    {
+      "id": "aircraft/utility-helicopter",
+      "file": "aircraft/utility-helicopter.png",
+      "width": 203,
+      "height": 87,
+      "sourceRegion": [552, 510, 755, 612],
+      "sourceBounds": [561, 526, 748, 597]
+    },
+    {
+      "id": "naval/warship-destroyer",
+      "file": "naval/warship-destroyer.png",
+      "width": 193,
+      "height": 102,
+      "sourceRegion": [796, 508, 984, 611],
+      "sourceBounds": [799, 517, 976, 603]
+    },
+    {
+      "id": "naval/aircraft-carrier",
+      "file": "naval/aircraft-carrier.png",
+      "width": 277,
+      "height": 102,
+      "sourceRegion": [993, 505, 1269, 611],
+      "sourceBounds": [1001, 514, 1262, 600]
+    },
+    {
+      "id": "naval/submarine",
+      "file": "naval/submarine.png",
+      "width": 232,
+      "height": 105,
+      "sourceRegion": [1275, 508, 1504, 611],
+      "sourceBounds": [1282, 515, 1498, 604]
+    },
+    {
+      "id": "logistics/supply-crate",
+      "file": "logistics/supply-crate.png",
+      "width": 116,
+      "height": 97,
+      "sourceRegion": [42, 692, 153, 782],
+      "sourceBounds": [45, 701, 145, 782]
+    },
+    {
+      "id": "logistics/ammunition-crate",
+      "file": "logistics/ammunition-crate.png",
+      "width": 115,
+      "height": 85,
+      "sourceRegion": [184, 697, 298, 782],
+      "sourceBounds": [191, 707, 290, 776]
+    },
+    {
+      "id": "logistics/fuel",
+      "file": "logistics/fuel.png",
+      "width": 82,
+      "height": 99,
+      "sourceRegion": [338, 688, 419, 782],
+      "sourceBounds": [346, 692, 412, 775]
+    },
+    {
+      "id": "logistics/supply-truck",
+      "file": "logistics/supply-truck.png",
+      "width": 146,
+      "height": 86,
+      "sourceRegion": [454, 696, 599, 782],
+      "sourceBounds": [462, 705, 592, 775]
+    },
+    {
+      "id": "logistics/supplies-cargo",
+      "file": "logistics/supplies-cargo.png",
+      "width": 118,
+      "height": 88,
+      "sourceRegion": [638, 695, 749, 782],
+      "sourceBounds": [639, 704, 741, 776]
+    },
+    {
+      "id": "formations/squad",
+      "file": "formations/squad.png",
+      "width": 103,
+      "height": 97,
+      "sourceRegion": [818, 690, 920, 786],
+      "sourceBounds": [825, 704, 912, 785]
+    },
+    {
+      "id": "formations/platoon",
+      "file": "formations/platoon.png",
+      "width": 133,
+      "height": 92,
+      "sourceRegion": [949, 690, 1082, 786],
+      "sourceBounds": [957, 706, 1074, 782]
+    },
+    {
+      "id": "formations/company",
+      "file": "formations/company.png",
+      "width": 190,
+      "height": 107,
+      "sourceRegion": [1110, 690, 1300, 786],
+      "sourceBounds": [1118, 695, 1292, 786]
+    },
+    {
+      "id": "formations/battalion",
+      "file": "formations/battalion.png",
+      "width": 175,
+      "height": 108,
+      "sourceRegion": [1323, 690, 1497, 786],
+      "sourceBounds": [1330, 694, 1489, 786]
+    },
+    {
+      "id": "operations/observe",
+      "file": "operations/observe.png",
+      "width": 89,
+      "height": 89,
+      "sourceRegion": [46, 866, 133, 945],
+      "sourceBounds": [53, 872, 126, 945]
+    },
+    {
+      "id": "operations/move",
+      "file": "operations/move.png",
+      "width": 78,
+      "height": 62,
+      "sourceRegion": [146, 875, 226, 943],
+      "sourceBounds": [157, 887, 219, 933]
+    },
+    {
+      "id": "operations/secure",
+      "file": "operations/secure.png",
+      "width": 68,
+      "height": 82,
+      "sourceRegion": [241, 868, 311, 943],
+      "sourceBounds": [249, 874, 301, 940]
+    },
+    {
+      "id": "operations/hold",
+      "file": "operations/hold.png",
+      "width": 65,
+      "height": 77,
+      "sourceRegion": [329, 868, 395, 943],
+      "sourceBounds": [338, 876, 387, 937]
+    },
+    {
+      "id": "operations/recon",
+      "file": "operations/recon.png",
+      "width": 88,
+      "height": 72,
+      "sourceRegion": [422, 873, 508, 943],
+      "sourceBounds": [429, 880, 501, 936]
+    },
+    {
+      "id": "operations/support",
+      "file": "operations/support.png",
+      "width": 81,
+      "height": 82,
+      "sourceRegion": [524, 867, 603, 944],
+      "sourceBounds": [531, 874, 596, 940]
+    },
+    {
+      "id": "operations/medical",
+      "file": "operations/medical.png",
+      "width": 76,
+      "height": 77,
+      "sourceRegion": [624, 868, 699, 943],
+      "sourceBounds": [632, 876, 692, 937]
+    },
+    {
+      "id": "operations/fire-support",
+      "file": "operations/fire-support.png",
+      "width": 69,
+      "height": 79,
+      "sourceRegion": [727, 868, 794, 943],
+      "sourceBounds": [734, 876, 787, 939]
+    },
+    {
+      "id": "miscellaneous/communications",
+      "file": "miscellaneous/communications.png",
+      "width": 72,
+      "height": 83,
+      "sourceRegion": [873, 868, 943, 944],
+      "sourceBounds": [881, 875, 937, 942]
+    },
+    {
+      "id": "miscellaneous/location",
+      "file": "miscellaneous/location.png",
+      "width": 68,
+      "height": 81,
+      "sourceRegion": [997, 867, 1059, 944],
+      "sourceBounds": [999, 874, 1051, 939]
+    },
+    {
+      "id": "miscellaneous/objective",
+      "file": "miscellaneous/objective.png",
+      "width": 67,
+      "height": 82,
+      "sourceRegion": [1100, 867, 1170, 944],
+      "sourceBounds": [1108, 874, 1159, 940]
+    },
+    {
+      "id": "miscellaneous/intelligence",
+      "file": "miscellaneous/intelligence.png",
+      "width": 78,
+      "height": 80,
+      "sourceRegion": [1198, 867, 1277, 944],
+      "sourceBounds": [1209, 874, 1271, 938]
+    },
+    {
+      "id": "miscellaneous/maintenance",
+      "file": "miscellaneous/maintenance.png",
+      "width": 80,
+      "height": 81,
+      "sourceRegion": [1304, 867, 1383, 944],
+      "sourceBounds": [1312, 874, 1376, 939]
+    },
+    {
+      "id": "miscellaneous/settings",
+      "file": "miscellaneous/settings.png",
+      "width": 80,
+      "height": 81,
+      "sourceRegion": [1408, 867, 1486, 944],
+      "sourceBounds": [1415, 874, 1479, 939]
+    }
+  ]
+}
