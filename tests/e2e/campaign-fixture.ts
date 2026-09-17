@@ -12,6 +12,11 @@ export async function installCampaignFixture(page: Page) {
       simulationVersion: string;
       status: 'active';
     };
+    type AvailableSaveDto = {
+      status: 'available';
+      fileName: string;
+      campaign: RecordDto;
+    };
     const records = () =>
       JSON.parse(localStorage.getItem('e2e-campaigns') ?? '{}') as Record<string, RecordDto>;
     Object.defineProperty(globalThis, '__TAURI_INTERNALS__', {
@@ -134,16 +139,8 @@ export async function installCampaignFixture(page: Page) {
             return stored[file];
           }
           if (command === 'list_campaign_saves')
-            return Object.entries(stored).map(([fileName, campaign]) => ({
-              healthStatus: 'healthy',
-              militaryService: {
-                countryId: 'home',
-                careerTrack: 'enlisted',
-                rankId: 'private',
-                trainingStage: 'qualified',
-                joinedAt: 18400000,
-                separationReason: null
-              },
+            return Object.entries(stored).map(([fileName, campaign]): AvailableSaveDto => ({
+              status: 'available',
               fileName,
               campaign
             }));

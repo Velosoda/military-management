@@ -182,3 +182,23 @@ Follow-up validation: all 41 existing person/personnel tests passed, including
 refresh errors, stale responses, filtering, sorting and Back navigation. TypeScript,
 ESLint and formatting passed. Native and E2E results above precede this TypeScript
 readability refactor; those suites were not repeated for this follow-up.
+
+## Browser save-list regression fix
+
+The personnel fixture update accidentally changed the unrelated
+`list_campaign_saves` response to include personnel health/service fields instead
+of `status: 'available'`. The load screen therefore never rendered the expected
+load buttons in three browser journeys. Restore the save-list discriminator and
+annotate the available-save DTO so TypeScript rejects this shape mismatch.
+Production save handling and SQLite were unaffected.
+
+The existing campaign, advance-time and navigation E2E tests cover this regression;
+no duplicate test or timeout increase is needed.
+
+Validation: TypeScript and ESLint passed. The full browser suite passed six of
+eight journeys; campaign and advance-time timed out at the initial New Campaign
+click, before reaching save-list assertions. Both passed on a one-worker rerun
+with the unchanged 30-second timeout (1.1 and 1.4 seconds respectively). Thus all
+eight journeys passed across the two runs, including all three reported reload
+failures. No Playwright configuration or production code changed. Native tests
+were not repeated for this test-fixture-only correction.
