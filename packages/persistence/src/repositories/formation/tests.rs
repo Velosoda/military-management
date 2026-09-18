@@ -6,7 +6,7 @@ use crate::{
     test_support::TestDatabase,
 };
 
-fn setup() -> TestDatabase {
+pub(super) fn setup() -> TestDatabase {
     let fixture = TestDatabase::new().unwrap();
     fixture
         .database()
@@ -66,13 +66,13 @@ fn leader() -> PersonRecord {
     }
 }
 
-fn formation(id: &str, kind: &str, parent: Option<&str>) -> FormationRecord {
+pub(super) fn formation(id: &str, kind: &str, parent: Option<&str>) -> FormationRecord {
     FormationRecord {
         id: id.into(),
         campaign_id: "campaign".into(),
         country_id: "home".into(),
         name: id.into(),
-        kind: kind.into(),
+        kind: FormationKind::try_from(kind).unwrap(),
         purpose: "operational".into(),
         parent_id: parent.map(str::to_owned),
         leader_id: None,
@@ -173,7 +173,6 @@ fn invalid_formation_fields_scope_and_references_are_rejected() {
         ("id", ""),
         ("name", " \t"),
         ("name", "a\0b"),
-        ("kind", "brigade"),
         ("purpose", "training"),
         ("purpose", "mixed"),
         ("country", "other"),
@@ -188,7 +187,6 @@ fn invalid_formation_fields_scope_and_references_are_rejected() {
         match field {
             "id" => item.id = value.into(),
             "name" => item.name = value.into(),
-            "kind" => item.kind = value.into(),
             "purpose" => item.purpose = value.into(),
             "country" => item.country_id = value.into(),
             "campaign" => item.campaign_id = value.into(),
@@ -226,6 +224,7 @@ fn direct_sql_cannot_break_hierarchy_or_rewrite_identity_and_targets_are_not_cap
     })
     .unwrap();
     for sql in [
+        "UPDATE formation SET kind = 'brigade' WHERE id = 'parent'",
         "UPDATE formation SET kind = 'company' WHERE id = 'parent'",
         "UPDATE formation SET purpose = 'training' WHERE id = 'parent'",
         "UPDATE formation SET parent_id = 'squad' WHERE id = 'parent'",
@@ -250,7 +249,7 @@ fn direct_sql_cannot_break_hierarchy_or_rewrite_identity_and_targets_are_not_cap
     }
     assert_eq!(
         db.formation("campaign", "parent").unwrap().unwrap().kind,
-        "platoon"
+        FormationKind::Platoon
     );
     fixture.close().unwrap();
 }

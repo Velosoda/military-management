@@ -1,5 +1,9 @@
-//! Formation identities and initial hierarchy. Mutating hierarchies/appointments is later work.
+//! Formation identities and transactional hierarchy edits. Appointments remain later work.
+mod hierarchy;
+mod kind;
 use crate::{Database, PersistenceResult, TransactionContext};
+pub use hierarchy::{FormationParentChange, ReparentFormation};
+pub use kind::FormationKind;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -8,7 +12,7 @@ pub struct FormationRecord {
     pub campaign_id: String,
     pub country_id: String,
     pub name: String,
-    pub kind: String,
+    pub kind: FormationKind,
     pub purpose: String,
     pub parent_id: Option<String>,
     pub leader_id: Option<String>,

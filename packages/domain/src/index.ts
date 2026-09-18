@@ -8,3 +8,4 @@ export * from './person/person';
 export * from './person/recruit';
 export * from './person/lifecycle-invariants';
 export * from './formation/formation';
+export * from './formation/hierarchy';
