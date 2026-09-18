@@ -317,6 +317,21 @@ geography. Repository insertion joins the caller's transaction; reads are scoped
 by campaign and country with stable ID ordering. Hierarchy mutation services,
 person assignments, aggregation and UI remain their own PERS-02 tickets.
 
+### Future formation naming and history boundary
+
+Stable formation IDs remain independent of human-readable names. Later naming
+work must distinguish generated official designations from optional nicknames and
+record earned-name provenance through history. Historical numbering must not be
+computed from the current active formation count; its allocation scope and
+transactional persistence require design before implementation. Any randomized
+name selection must be seeded and reproducible.
+
+Disbandment is intended to retain a queryable historical identity, not delete a
+formation or break references to its past. Lifecycle state, archival queries,
+number reuse/reconstitution, and disposition of personnel, equipment and child
+formations need an explicit design. The current name field and stable ID support
+future migration, but there is no naming generator or disbandment command today.
+
 ## Country persistence contract (WORLD-02-T01)
 
 Country has stable `id`, `campaignId`, `name`, `controller` (player or AI),

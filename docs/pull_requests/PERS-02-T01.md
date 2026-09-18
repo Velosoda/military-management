@@ -35,6 +35,13 @@ future design ticket PERS-04-T01. Skill gains do not automatically grant promoti
 rates, activity credit and promotion rules still need their own design review.
 No progression behavior was implemented in this formation ticket.
 
+Also recorded future generated official formation names, historical establishment
+numbering, separate earned nicknames and searchable disbanded formation records.
+PERS-02-T07 and HIST-02-T07 are design follow-ups; naming scope, nickname criteria,
+player nickname permissions and disbandment rules remain unresolved. No naming
+generator, regiment type or disbandment behavior was added. These follow-up changes
+are documentation-only; checked table continuity and `git diff --check`.
+
 Strengthened AGENTS.md so long conditional ladders, nested ternaries and deep
 branching require refactoring or a concrete readability justification. Split the
 formation field validator into identity, classification and target validation,

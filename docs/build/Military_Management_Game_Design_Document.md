@@ -727,6 +727,23 @@ reproduce a US training establishment.
 References: [US Army infantry squad](https://www.dvidshub.net/image/6342838/infantry-squad)
 and [Army interoperability guide, infantry organization](https://api.army.mil/e2/c/downloads/2024/10/21/f6ec8d7b/16-18-multinational-interoperability-reference-guide-handbook-jul-16-public.pdf).
 
+### Formation names and retained identities (future)
+
+Official formation names are generated from coherent naming conventions rather
+than unrestricted player-entered text. An ordinal designation refers to historical
+establishment in its numbering sequence, not the current count of active units:
+the 75th can retain its name after earlier formations have disbanded. The numbering
+scope (country, branch, specialty and formation level) requires a later decision.
+"75th Ranger Regiment" illustrates the naming style, not an implemented regiment
+type or a requirement to generate 75 active regiments.
+
+Disbanded formations should remain searchable with their identity and history
+intact. Disbandment conditions and their effects on personnel, equipment and
+subordinates are not yet defined. Nicknames are separate from official names;
+the desired direction is meaningful names earned through a formation's actions.
+Whether players may supply nicknames, and the criteria for earning names, remain
+open design questions. This does not add naming or disbandment mechanics now.
+
 ## Civilian population and recruitment
 
 Civilian population groups are counts located in world cells, not individually
