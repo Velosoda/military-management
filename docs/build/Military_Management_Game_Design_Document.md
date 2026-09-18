@@ -701,6 +701,32 @@ Replacement policy should fill valid open billets from an available
 personnel pool using role/qualification rules. Recovered soldiers use
 the same assignment path.
 
+## Formation organization and strength
+
+The initial hierarchy is Battalion → Company → Platoon → Squad, with no skipped
+levels. Any level can stand alone without a parent. Training formations use the
+same hierarchy, separately from operational formations; a parent and its children
+have the same purpose and belong to the same country.
+
+Combat resolves through squads. Players may select any operational formation level
+for a Mission, including a standalone squad for small special forces operations;
+higher levels contribute their subordinate squads. This is the command model for
+the later operations/combat tickets, not combat implementation in PERS-02-T01.
+
+Organization sizes are configurable targets, not minimum operating strengths.
+Vacancies and missing subordinate formations are valid; losses do not change a
+formation's identity or type. Replenishment/cycling is later work. The initial US
+Army infantry template targets nine people per rifle squad, four squads per rifle
+platoon (three rifle and one weapons), three rifle platoons per rifle company and
+three rifle companies per battalion. Company/battalion targets cover the rifle
+core, not headquarters, weapons companies or other support elements, and do not
+claim a total personnel strength. Specialist composition and billets come later.
+Training uses these initial configurable targets too, rather than claiming to
+reproduce a US training establishment.
+
+References: [US Army infantry squad](https://www.dvidshub.net/image/6342838/infantry-squad)
+and [Army interoperability guide, infantry organization](https://api.army.mil/e2/c/downloads/2024/10/21/f6ec8d7b/16-18-multinational-interoperability-reference-guide-handbook-jul-16-public.pdf).
+
 ## Civilian population and recruitment
 
 Civilian population groups are counts located in world cells, not individually
@@ -767,6 +793,20 @@ participate only in training activities. Graduation qualifies them for transfer
 to suitable operational vacancies through normal assignment rules. Officer recruits
 follow the corresponding officer-training path. Transfers retain identity and
 career history; completing training does not guarantee an immediate vacant billet.
+
+### Practice-based attribute development
+
+Personnel improve relevant attributes by performing the activities those attributes
+influence. Training remains one source of development; practical use during service
+and operations is another. Attribute improvement is separate from military rank:
+gaining skill or experience does not automatically promote a person. Promotion rules
+need their own review before implementation.
+
+The intended direction is use-based growth, not a committed numbered-level system.
+Exact activity-to-attribute mappings, gain rates, success/failure credit, progression
+curves and repeat-action safeguards must be agreed at the progression ticket kickoff.
+Existing attributes remain on the 0–100 scale. No gain formula is implemented by
+this design update.
 
 ### Interrupted training and certificates
 

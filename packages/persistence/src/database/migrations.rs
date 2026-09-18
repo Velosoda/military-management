@@ -44,6 +44,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "person_service",
         sql: include_str!("../../migrations/0007_person_service.sql"),
     },
+    Migration {
+        version: 8,
+        name: "formation",
+        sql: include_str!("../../migrations/0008_formation.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {
@@ -167,6 +172,46 @@ pub(crate) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 mod tests {
     use super::*;
     use crate::Database;
+
+    #[test]
+    fn formation_migration_preserves_geography_and_adds_no_units() {
+        let mut connection = Connection::open_in_memory().unwrap();
+        connection
+            .pragma_update(None, "foreign_keys", true)
+            .unwrap();
+        apply(&mut connection, &MIGRATIONS[..7]).unwrap();
+        connection.execute_batch("INSERT INTO campaign VALUES (1, 'campaign', 'Existing', '42', 18408960, 7, 'simulation-v1', 'active');
+            INSERT INTO country VALUES ('home', 'campaign', 'Home', 'player', NULL, -123);
+            INSERT INTO country_layout VALUES ('campaign', 'home', 1, 1, 1, 1);
+            INSERT INTO region VALUES ('region', 'campaign', 'home', 'Region', 0, 0);
+            INSERT INTO sector VALUES ('sector', 'campaign', 'region', 'Sector', 0, 0);").unwrap();
+        migrate(&mut connection).unwrap();
+        migrate(&mut connection).unwrap();
+        let state: (String, i64, String, String, u32, i64) = connection.query_row(
+            "SELECT c.name, co.procurement_balance_minor, r.id, s.id, c.schema_version, (SELECT count(*) FROM formation)
+            FROM campaign c JOIN country co ON co.campaign_id = c.id JOIN region r ON r.country_id = co.id JOIN sector s ON s.region_id = r.id",
+            [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)),
+        ).unwrap();
+        assert_eq!(
+            state,
+            (
+                "Existing".into(),
+                -123,
+                "region".into(),
+                "sector".into(),
+                latest_version(),
+                0
+            )
+        );
+        assert!(connection
+            .prepare("PRAGMA foreign_key_check")
+            .unwrap()
+            .query([])
+            .unwrap()
+            .next()
+            .unwrap()
+            .is_none());
+    }
 
     #[test]
     fn service_migration_preserves_every_person_field_and_survives_reopen() {

@@ -146,3 +146,14 @@ not a required duration choice followed by an invisible jump. Updated the earlie
 sections and planned UI scope to match. Routine events populate the feed;
 Decision Points/errors force interruption as section 25 specifies. Backend
 horizons remain internal boundaries. No UI or runtime behavior was changed here.
+
+## Formation location dependency reconciliation (PERS-02-T01)
+
+The formation ticket mentioned location, but persistent Cell identity is explicitly
+owned by GRID-01-T01 and authoritative formation locations by GRID-01-T03, which
+depends on this ticket. The foundation therefore reserves a null-only cell field;
+it does not invent cells, substitute sectors or accept dangling location IDs.
+The SDD and this ticket's backlog scope now state that boundary explicitly. The
+later map tickets retain cell validation, primary-base placement and movement
+progress. Optional generic formation containers also remain deferred; the agreed
+four-level hierarchy needs none.

@@ -39,6 +39,10 @@ This repository is implemented from the authoritative design and architecture do
 
 ## Code readability
 
+- Treat long `if`/`else if` ladders, nested ternaries and deeply nested branching as review blockers in new or changed code. Refactor before handoff, or explain the concrete reason an exception is clearer.
+- For finite categories, prefer an explicit mapping or an exhaustive `switch`/Rust `match`. For business workflows, separate named decisions and steps. Split validation by responsibility instead of accumulating a long sequence of unrelated checks in one function.
+- Short guard clauses remain appropriate. Do not mechanically replace every `if` with a helper, a rule engine or an opaque predicate table; the goal is readable rules and control flow, not a lower keyword count.
+
 - Prefer guard clauses and early returns over deeply nested conditionals. Simple `if` statements and short, single-level ternaries are fine when they read clearly; avoid nested ternaries.
 - Give complex business predicates and distinct validation steps descriptive helper names. Keep helpers near their feature and extract meaningful responsibilities, not one-line wrappers solely to hide every conditional.
 - In React, separate loading, empty, error and populated views with focused components or clear early returns rather than nested JSX ternaries. Preserve existing state ownership and behavior when refactoring.

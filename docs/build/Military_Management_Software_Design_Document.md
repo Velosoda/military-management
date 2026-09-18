@@ -276,6 +276,47 @@ and uses normal assignment boundaries for graduation/transfers. Availability nev
 implicitly graduates or de-qualifies a person. Exact rank catalogs, qualification
 rules and recovery probabilities remain in their later owning tickets.
 
+## Personnel attribute progression boundary
+
+Practice-based attribute gains belong to domain/simulation policy, with persistence
+through application transactions and causal history. The frontend must not award
+stats. Training and practical activities must use agreed development rules without
+silently coupling attribute gains to rank promotion. Any stochastic gain must use
+explicit seeded randomness; identical inputs must reproduce the same result.
+PERS-04-T01 defines activity credit, progression tuning and how the existing
+experience field relates to attribute development before implementation is scoped.
+The existing no-duplicate-training-credit rule remains in force.
+
+## Formation persistence contract (PERS-02-T01)
+
+Formation is a campaign/country-owned identity with a name, kind (squad, platoon,
+company or battalion), purpose (training or operational), nullable parent and
+leader references, and explicit target personnel/child counts. Child links are
+stored once on the child. Only adjacent hierarchy levels in the same country,
+campaign and purpose may link; every level may be a root. Strict descending kinds
+also exclude cycles. The optional generic container is deferred until required.
+Targets are configuration snapshots, not actual roster counts or hard capacity
+limits; do not silently refill losses or derive authoritative strength from them.
+The domain exports the initial infantry defaults described in the GDD; persistence
+stores explicit targets so later default changes cannot rewrite an existing army.
+
+Construction validates an optional leader against a healthy, current military
+service in the same campaign/country. A leader may be absent. Rank/qualification,
+billet uniqueness, appointment commands and causal appointment history remain
+PERS-02-T03/PERS-03 work. Clear a leader reference before making that person
+unavailable or changing their service country; SQLite guards both directions.
+
+Location is a reserved nullable cell reference, constrained to null in this
+foundation because persistent Cell identity is GRID-01-T01. GRID-01-T03 will add
+the validated foreign key, primary-base starting location and movement progress.
+Do not use a sector as a substitute cell or store unvalidated cell IDs. This is a
+scaffolding boundary, not a playable formation's eventual location behavior.
+
+Schema version 8 adds the formation table without changing existing personnel or
+geography. Repository insertion joins the caller's transaction; reads are scoped
+by campaign and country with stable ID ordering. Hierarchy mutation services,
+person assignments, aggregation and UI remain their own PERS-02 tickets.
+
 ## Country persistence contract (WORLD-02-T01)
 
 Country has stable `id`, `campaignId`, `name`, `controller` (player or AI),

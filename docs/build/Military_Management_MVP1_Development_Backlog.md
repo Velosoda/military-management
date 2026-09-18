@@ -226,7 +226,7 @@ from persistent people and formations.
 
 | Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PERS-02-T01 | Not yet started | Backend | Create Formation entity/schema | Support Squad, Platoon, Company, Battalion and optional container type with parent/location/leader; distinguish training formations from operational formations. | Formations persist and validate allowed parent-child relationships and training/operational purpose. | PERS-01-T01, WORLD-02-T02 | Integration | P0 | SDD §5, §11 |
+| PERS-02-T01 | Completed | Backend | Create Formation entity/schema | Persist Squad → Platoon → Company → Battalion with adjacent parent links, nullable leader and training/operational purpose. Store configurable infantry strength targets; vacancies are valid. Reserve null cell location until GRID-01-T03; optional generic containers remain deferred. | Formations round-trip, reject incompatible hierarchy/purpose/ownership and invalid leaders, and permit standalone or understrength formations without inventing personnel. | PERS-01-T01, WORLD-02-T02 | Unit + integration + migration | P0 | GDD Formation organization and strength; SDD Formation persistence contract |
 | PERS-02-T02 | Not yet started | Backend | Implement formation hierarchy service | Add/remove child formations and detect self/cycles/incompatible hierarchy. | Cycles/self containment impossible; moves update both relationships transactionally. | PERS-02-T01 | Unit + invariant | P0 | SDD §21 |
 | PERS-02-T03 | Not yet started | Backend | Implement personnel assignment service | Assign people to formations/roles and leaders to command positions; recruits and officer recruits join appropriate training formations, while qualified personnel fill suitable operational vacancies. Require completed Basic Training certification for deployable units through a shared eligibility policy. | One active primary assignment enforced; unavailable personnel and unqualified operational assignments rejected; transfers preserve person identity; extend person search with assignment filters. Enrollment alone never qualifies; commands reject ineligible requests independent of UI filters. | PERS-02-T01, TRAIN-01-T01 | Unit + integration | P0 | SDD §11 |
 | PERS-02-T04 | Not yet started | Backend | Create formation aggregation read model | Compute descendant personnel counts, readiness inputs, leader, status, location, and inventory placeholders. | Higher formation summary derives from children without duplicate authoritative roster. | PERS-02-T02, PERS-02-T03 | Unit/read-model tests | P1 | SDD §7, §11 |
@@ -244,6 +244,16 @@ fill command roles.
 | PERS-03-T02 | Not yet started | Backend | Implement promote person command | Validate eligibility/vacancy policy inputs and append promotion event. | Valid promotion updates rank/history; invalid promotion returns reason. | PERS-03-T01 | Unit + integration | P1 | SDD §19 |
 | PERS-03-T03 | Not yet started | Backend | Implement appoint formation commander command | Assign eligible officer/person to formation command slot. | Old/new appointment state and history remain consistent. | PERS-03-T01, PERS-02-T03 | Integration + invariant | P1 | GDD commander/person model |
 | PERS-03-T04 | Not yet started | Frontend | Add promotion/appointment controls | Expose minimal eligible actions on person/formation views. | E2E performs a valid appointment and sees updated hierarchy. | PERS-03-T02, PERS-03-T03 | E2E | P2 | SDD §20 |
+
+## PERS-04 --- Practice-based attribute development
+
+**Story:** Personnel improve the attributes used in their activities, independently
+of military rank. This records a future design task; it does not expand the current
+formation ticket into progression implementation.
+
+| Ticket | Status | Type | Kanban Card / Task | Description | Acceptance Criteria | Dependencies | Required Tests | Priority | Design Ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PERS-04-T01 | Not yet started | Design | Define practice-based attribute progression | Agree how training and practical service/operational activities improve relevant attributes. Define the role of stored experience separately from military rank; review promotion assumptions with PERS-03 before implementation. | Record worked activity-to-stat examples, credit for success/failure, gain curves/rates, 0–100 bounds and repeat-action safeguards. Preserve zero duplicate training gains. Explicitly decide whether numbered levels are needed; create scoped implementation/integration tickets with dependencies after these decisions. | PERS-01-T01 | Design review + worked examples | P1 | GDD Practice-based attribute development; SDD Personnel attribute progression boundary |
 
 # EPIC-03 --- Training & Replacement Pipeline
 
