@@ -314,8 +314,30 @@ scaffolding boundary, not a playable formation's eventual location behavior.
 
 Schema version 8 adds the formation table without changing existing personnel or
 geography. Repository insertion joins the caller's transaction; reads are scoped
-by campaign and country with stable ID ordering. Hierarchy mutation services,
-person assignments, aggregation and UI remain their own PERS-02 tickets.
+by campaign and country with stable ID ordering. Hierarchy mutation is described
+below; person assignments, aggregation and UI remain their own PERS-02 tickets.
+
+### Hierarchy mutation contract (PERS-02-T02)
+
+Reparenting is one command for attach, transfer and detach (`parentId = null`).
+It is scoped by campaign/country and requires the expected previous parent, rejecting
+stale requests rather than silently overwriting newer organization. Requesting the
+current parent with a matching expectation is a no-op. A duplicate old transfer
+request is stale after the first transfer, rather than a second mutation.
+
+The pure domain service validates an entire scoped hierarchy, including unique IDs,
+parent references, cycles and the established formation structure. Unchanged leader
+references do not require loading Person records for an organizational edit. It returns a new
+immutable hierarchy and a change receipt. Native repository operations update the
+single authoritative child `parent_id` inside an immediate transaction; old/new
+parent membership is derived from that link, not duplicated lists. Descendants,
+leader, name, targets and identity are unchanged. SQL constraints remain authoritative
+for native writes. Both standalone and caller-owned transaction APIs are available.
+
+The receipt contains formation ID and previous/new parent IDs, plus whether a change
+occurred. Durable causal event append remains HIST-01 integration: this foundation
+does not add a second history store or a player-facing command before that system.
+No schema change, person assignments, map movement, disbandment or UI is added.
 
 ### Future formation naming and history boundary
 

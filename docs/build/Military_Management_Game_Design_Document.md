@@ -727,6 +727,14 @@ reproduce a US training establishment.
 References: [US Army infantry squad](https://www.dvidshub.net/image/6342838/infantry-squad)
 and [Army interoperability guide, infantry organization](https://api.army.mil/e2/c/downloads/2024/10/21/f6ec8d7b/16-18-multinational-interoperability-reference-guide-handbook-jul-16-public.pdf).
 
+### Changing formation membership
+
+Attaching or transferring a formation changes its immediate organizational parent;
+its subordinate formations stay attached to it. Detaching makes it standalone and
+does not disband it or delete personnel/history. These are organizational changes,
+not physical movement orders. The agreed adjacent-level, same-country and same-purpose
+rules remain in force, and strength targets are not hard membership limits.
+
 ### Formation names and retained identities (future)
 
 Official formation names are generated from coherent naming conventions rather

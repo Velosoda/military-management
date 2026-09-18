@@ -34,10 +34,15 @@ export function createFormation(
   input: Formation,
   references: { parent?: Formation; leader?: Person } = {}
 ): Formation {
-  validateFields(input);
-  validateParent(input, references.parent);
+  validateFormationStructure(input, references.parent);
   validateLeader(input, references.leader);
   return Object.freeze({ ...input, targets: Object.freeze({ ...input.targets }) });
+}
+
+/** Structural validation does not revalidate unchanged leader/person state. */
+export function validateFormationStructure(input: Formation, parent?: Formation): void {
+  validateFields(input);
+  validateParent(input, parent);
 }
 
 function validateFields(input: Formation): void {
