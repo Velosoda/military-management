@@ -7,3 +7,4 @@ export * from './geography/connections';
 export * from './person/person';
 export * from './person/recruit';
 export * from './person/lifecycle-invariants';
+export * from './formation/formation';
