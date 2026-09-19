@@ -371,9 +371,9 @@ Reorganization is a separate explicit transaction that must resolve displaced
 assignments/equipment/children and preserve identities/history; no cascading
 replacement on a type or template edit.
 
-Current schema 8 has targets and parent links but no military type, template or
-billet records. PERS-02-T08 defines the initial catalog and compatibility rules;
-PERS-02-T09 implements the foundation before PERS-02-T03 consumes billets.
+Schema 8 introduced targets and parent links. Schema 9 adds template snapshots and
+billets under PERS-02-T09, following the catalog and compatibility decisions from
+PERS-02-T08. PERS-02-T03 will consume those billets for personnel assignments.
 Additional echelons require deliberate enum/policy/schema/test changes; the shared
 formation model is extensible, not an already arbitrary-depth configuration API.
 Player template editing and reorganization commands remain deferred pending design.
@@ -415,6 +415,47 @@ and purpose, not a universal requirement for squads to contain teams. Operationa
 teams require squad parents; higher supported levels retain standalone capability.
 Authoring-guide examples define counts, invalid links and compatible transfers.
 Exact officer-course structures and instructor staffing remain TRAIN-owned.
+
+### Template implementation contract (PERS-02-T09)
+
+The shared catalog is `packages/domain/src/formation/catalog.json`. TypeScript
+imports it and native Rust embeds the same file; Serde/serde_json provide strict
+native decoding, alongside matching domain checks. JSON is selected here because
+both existing runtimes consume it without a second content source or an authoring
+service. It is content, not a runtime code generator. Unknown fields/values,
+invalid counts, missing references, incompatible edges and recursive definitions
+reject before creation. Per-field counts/revisions are bounded to 1..10000 and one
+creation is limited to 10000 combined formation/billet records.
+
+Schema 9 permits operational teams under squads and stores immutable per-formation
+template snapshots plus persistent vacant billets. The snapshot owns military type,
+revision, child compatibility and billet requirements. Native FormationRecord stays
+a structural record; `formation_template` and `formation_billets` retrieve its content
+and positions. New target_personnel values count direct billets, not descendants;
+legacy target fields retain their original meaning/values until explicit adoption.
+
+Existing formations retain IDs, names, parent links, leaders and targets. No template,
+team, billet, assignment or qualification is guessed for them. Template and legacy
+hierarchies cannot be mixed by a transfer; a future explicit adoption/reorganization
+command is needed. Existing save-load compatibility policy is unchanged: this ticket
+adds an explicit migration, not the automatic player save-upgrade workflow.
+
+Native creation validates and expands before writing, then uses a savepoint within
+the caller transaction so a caught error cannot leave half a tree. Default creation
+uses the embedded catalog; a transaction API accepts validated authored catalogs.
+Previously used template ID/revision content is immutable within the database;
+changed content requires a new revision. `children` defines default creation quantities; `compatibleChildren` independently
+defines accepted child IDs/revisions, including alternatives that are not created
+by default. Existing parent snapshots determine accepted child revisions. Compatible transfers preserve IDs/billets; teams cannot detach to
+standalone roots. Changing catalog files never edits existing instances.
+
+The caller supplies a new root ID natively; descendant/billet IDs use deterministic
+root-prefixed paths and remain unchanged after transfer. These IDs are opaque identity,
+not a source of current parentage. Collisions reject without replacement. TypeScript
+creation accepts an explicit ID supplier and returns an immutable in-memory tree.
+Generated display names are provisional numbered template labels; official designation
+and nickname generation remain PERS-02-T07. No personnel assignment, combat resolution,
+frontend transport or player-facing creation UI is introduced by this foundation.
 
 ### Static template authoring contract (planned)
 

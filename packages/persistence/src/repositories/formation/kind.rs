@@ -5,6 +5,7 @@ use rusqlite::{
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FormationKind {
+    Team,
     Squad,
     Platoon,
     Company,
@@ -14,6 +15,7 @@ pub enum FormationKind {
 impl FormationKind {
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Team => "team",
             Self::Squad => "squad",
             Self::Platoon => "platoon",
             Self::Company => "company",
@@ -27,6 +29,7 @@ impl TryFrom<&str> for FormationKind {
 
     fn try_from(value: &str) -> Result<Self, Self::Error> {
         match value {
+            "team" => Ok(Self::Team),
             "squad" => Ok(Self::Squad),
             "platoon" => Ok(Self::Platoon),
             "company" => Ok(Self::Company),
@@ -62,6 +65,7 @@ mod tests {
     fn known_kinds_round_trip_as_existing_sql_text() {
         let connection = rusqlite::Connection::open_in_memory().unwrap();
         for kind in [
+            FormationKind::Team,
             FormationKind::Squad,
             FormationKind::Platoon,
             FormationKind::Company,

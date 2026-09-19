@@ -58,9 +58,12 @@ function leader(changes: Partial<Person> = {}): Person {
 }
 
 describe('formation construction', () => {
-  it.each(FORMATION_KINDS)('permits a standalone empty %s with no leader', (kind) => {
-    expect(createFormation(formation(kind))).toEqual(formation(kind));
-  });
+  it.each(FORMATION_KINDS.filter((kind) => kind !== 'team'))(
+    'permits a standalone empty %s with no leader',
+    (kind) => {
+      expect(createFormation(formation(kind))).toEqual(formation(kind));
+    }
+  );
 
   it.each(['training', 'operational'] as const)(
     'builds the full %s chain without filling vacancies',
@@ -175,7 +178,7 @@ describe('formation construction', () => {
     { kind: 'brigade' },
     { purpose: 'mixed' },
     { locationCellId: 'unvalidated-cell' },
-    { targets: { personnel: 9, children: 1 } },
+    { kind: 'team', targets: { personnel: 4, children: 1 } },
     { targets: { personnel: 9, children: null } }
   ])('rejects malformed formation fields: %j', (changes) => {
     expect(() => createFormation({ ...formation(), ...changes } as Formation)).toThrow();
