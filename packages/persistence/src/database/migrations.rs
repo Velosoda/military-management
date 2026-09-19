@@ -49,6 +49,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "formation",
         sql: include_str!("../../migrations/0008_formation.sql"),
     },
+    Migration {
+        version: 9,
+        name: "formation_templates",
+        sql: include_str!("../../migrations/0009_formation_templates.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {

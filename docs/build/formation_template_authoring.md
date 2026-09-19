@@ -2,7 +2,9 @@
 
 Design work for PERS-02-T08. The [GDD](Military_Management_Game_Design_Document.md)
 and [SDD](Military_Management_Software_Design_Document.md) remain authoritative.
-No catalog loader, worksheet converter or template creation API exists yet.
+PERS-02-T09 implements catalog validation and domain/native creation APIs. There is
+no worksheet converter or player-facing formation creation UI. See its
+[usage handoff](../pull_requests/PERS-02-T09.md).
 
 ## Scope
 
@@ -43,7 +45,7 @@ natural advantage, not a whole-squad modifier. Cohesion/morale meters are deferr
 
 ## Initial template catalog and compatibility
 
-Identifiers below are proposed stable content keys, not an executable API. Use one
+The identifiers below are the initial catalog keys. Use one
 initial military type, `infantry`; operational/training is the separate purpose.
 Rifle and recruit describe templates rather than adding a type for each composition.
 Officer-course organization and additional military types belong to later catalog
@@ -64,7 +66,9 @@ they do not need combat teams to enroll trainees. Operational teams need a squad
 parent and cannot receive player orders independently. Squads and larger supported
 levels can remain standalone. Parent and child share campaign, country and purpose.
 
-Compatibility is data-defined within validated echelon rules. Initially allow only
+Compatibility is data-defined within validated echelon rules. In the implemented
+catalog, `children` defines what gets created; `compatibleChildren` lists all accepted
+child IDs/revisions, including alternatives that should not be created by default. Initially allow only
 the catalog child relationships above; adding a new compatible composition is a
 reviewed content change, not an automatic permission for arbitrary nesting.
 Template counts describe creation targets, not minimum strength or hard membership
@@ -210,7 +214,7 @@ instructor rank eligibility belong to the training/rank policy tickets. Do not i
 one instructor per squad or create staff automatically. Training formations remain
 ineligible for operational missions.
 
-## Content definition example - format undecided
+## Content definition example - English worksheet
 
 This is an English description of authored content, not a runtime API or a chosen
 serialization format:
@@ -226,9 +230,10 @@ Direct positions: Company commander x 1 (commissioned officer)
 ```
 
 The developer supplies a definition once; the generic creation system reads it and
-creates the specified structure. Final schema, storage format and catalog location
-are implementation decisions for PERS-02-T09. Incomplete definitions must not be
-accepted as playable content.
+creates the specified structure. The implementation uses one shared JSON catalog at
+`packages/domain/src/formation/catalog.json`, embedded by native Rust and imported by
+TypeScript. This English example is illustrative, not executable JSON. Incomplete
+definitions reject before creation.
 
 The same distinction applies to an illustrative weapon definition:
 

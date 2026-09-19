@@ -744,8 +744,8 @@ the same assignment path.
 ## Formation organization and strength
 
 The planned infantry hierarchy is Battalion ? Company ? Platoon ? Squad ? Team.
-The implemented foundation currently stops at Squad; Team persistence is upcoming
-work. Player orders stop at Squad. Training formations remain separate from
+The template foundation now persists teams and vacant positions; assigning people
+and resolving team combat remain upcoming work. Player orders stop at Squad. Training formations remain separate from
 operational formations; parents and children share campaign/country and purpose.
 Supported player-commandable levels may stand alone without a parent.
 

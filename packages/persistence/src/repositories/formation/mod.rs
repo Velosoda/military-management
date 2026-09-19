@@ -1,10 +1,14 @@
 //! Formation identities and transactional hierarchy edits. Appointments remain later work.
 mod hierarchy;
 mod kind;
+pub mod templates;
 use crate::{Database, PersistenceResult, TransactionContext};
 pub use hierarchy::{FormationParentChange, ReparentFormation};
 pub use kind::FormationKind;
 use rusqlite::{params, Connection, OptionalExtension, Row};
+pub use templates::{
+    CreateFormationTree, FormationBilletRecord, FormationTemplate, FormationTree, MilitaryType,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormationRecord {
@@ -112,6 +116,22 @@ impl TransactionContext<'_> {
     /// Insert parents before children in the caller's transaction. Never replaces an existing ID.
     /// Targets describe intended composition, not minimum strength or current staffing.
     pub fn insert_formation(&self, formation: &FormationRecord) -> PersistenceResult<()> {
+        if formation.kind == FormationKind::Team {
+            return Err("Create teams through a formation template".into());
+        }
+        if let Some(parent) = &formation.parent_id {
+            let templated: bool = self.connection().query_row(
+                "SELECT EXISTS(SELECT 1 FROM formation_template_snapshot WHERE formation_id=?1)",
+                [parent],
+                |row| row.get(0),
+            )?;
+            if templated {
+                return Err("Use template creation for children of templated formations".into());
+            }
+        }
+        self.insert_template_formation(formation)
+    }
+    fn insert_template_formation(&self, formation: &FormationRecord) -> PersistenceResult<()> {
         for value in [
             &formation.id,
             &formation.campaign_id,

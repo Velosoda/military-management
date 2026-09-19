@@ -199,6 +199,7 @@ fn invalid_formation_fields_scope_and_references_are_rejected() {
     }
     let mut child_target = base.clone();
     child_target.target_children = 1;
+    child_target.kind = FormationKind::Team;
     invalid.push(child_target);
     for item in invalid {
         assert!(

@@ -1,0 +1,181 @@
+[
+  {
+    "id": "infantry-rifle-team",
+    "revision": 1,
+    "name": "Infantry rifle team",
+    "kind": "team",
+    "militaryType": "infantry",
+    "purpose": "operational",
+    "children": [],
+    "billets": [
+      {
+        "role": "team_leader",
+        "count": 1,
+        "eligibility": "nco",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      },
+      {
+        "role": "automatic_rifleman",
+        "count": 1,
+        "eligibility": "enlisted",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "automatic_weapon"]
+      },
+      {
+        "role": "grenadier",
+        "count": 1,
+        "eligibility": "enlisted",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle", "grenade_launcher"]
+      },
+      {
+        "role": "rifleman",
+        "count": 1,
+        "eligibility": "enlisted",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      }
+    ],
+    "compatibleChildren": []
+  },
+  {
+    "id": "infantry-rifle-squad",
+    "revision": 1,
+    "name": "Infantry rifle squad",
+    "kind": "squad",
+    "militaryType": "infantry",
+    "purpose": "operational",
+    "children": [
+      {
+        "templateId": "infantry-rifle-team",
+        "revision": 1,
+        "count": 2
+      }
+    ],
+    "billets": [
+      {
+        "role": "squad_leader",
+        "count": 1,
+        "eligibility": "nco",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      }
+    ],
+    "compatibleChildren": [
+      {
+        "templateId": "infantry-rifle-team",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "id": "infantry-rifle-platoon",
+    "revision": 1,
+    "name": "Infantry rifle platoon",
+    "kind": "platoon",
+    "militaryType": "infantry",
+    "purpose": "operational",
+    "children": [
+      {
+        "templateId": "infantry-rifle-squad",
+        "revision": 1,
+        "count": 3
+      }
+    ],
+    "billets": [
+      {
+        "role": "platoon_leader",
+        "count": 1,
+        "eligibility": "officer",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      }
+    ],
+    "compatibleChildren": [
+      {
+        "templateId": "infantry-rifle-squad",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "id": "infantry-rifle-company",
+    "revision": 1,
+    "name": "Infantry rifle company",
+    "kind": "company",
+    "militaryType": "infantry",
+    "purpose": "operational",
+    "children": [
+      {
+        "templateId": "infantry-rifle-platoon",
+        "revision": 1,
+        "count": 3
+      }
+    ],
+    "billets": [
+      {
+        "role": "company_commander",
+        "count": 1,
+        "eligibility": "officer",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      }
+    ],
+    "compatibleChildren": [
+      {
+        "templateId": "infantry-rifle-platoon",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "id": "infantry-rifle-battalion",
+    "revision": 1,
+    "name": "Infantry rifle battalion",
+    "kind": "battalion",
+    "militaryType": "infantry",
+    "purpose": "operational",
+    "children": [
+      {
+        "templateId": "infantry-rifle-company",
+        "revision": 1,
+        "count": 3
+      }
+    ],
+    "billets": [
+      {
+        "role": "battalion_commander",
+        "count": 1,
+        "eligibility": "officer",
+        "certificates": ["basic_training"],
+        "equipment": ["helmet", "body_armor", "clothing", "rifle"]
+      }
+    ],
+    "compatibleChildren": [
+      {
+        "templateId": "infantry-rifle-company",
+        "revision": 1
+      }
+    ]
+  },
+  {
+    "id": "infantry-recruit-squad",
+    "revision": 1,
+    "name": "Infantry recruit squad",
+    "kind": "squad",
+    "militaryType": "infantry",
+    "purpose": "training",
+    "children": [],
+    "billets": [
+      {
+        "role": "recruit",
+        "count": 9,
+        "eligibility": "recruit",
+        "certificates": [],
+        "equipment": []
+      }
+    ],
+    "compatibleChildren": []
+  }
+]
