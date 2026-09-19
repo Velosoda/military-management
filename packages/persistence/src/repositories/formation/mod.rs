@@ -1,4 +1,5 @@
 //! Formation identities and transactional hierarchy edits. Appointments remain later work.
+pub mod assignment;
 mod hierarchy;
 mod kind;
 pub mod templates;

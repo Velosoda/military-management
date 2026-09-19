@@ -16,6 +16,11 @@ pub enum PersonFilter {
     },
     NameContains(String),
     NoActiveWound,
+    /// Direct assignment only; descendants are queried by formation aggregation later.
+    AssignedTo {
+        formation_id: String,
+    },
+    Unassigned,
 }
 #[derive(Debug, Clone)]
 pub struct PersonSearch {
@@ -115,6 +120,12 @@ pub(crate) fn search_ordered(
     let mut values = vec![Value::Text(campaign_id.into())];
     for filter in &query.filters {
         match filter {
+            PersonFilter::AssignedTo { formation_id } => {
+                text(formation_id)?;
+                sql.push_str(" AND EXISTS(SELECT 1 FROM personnel_assignment a JOIN formation_billet b ON b.id=a.billet_id WHERE a.person_id=person_search.id AND a.campaign_id=person_search.campaign_id AND b.formation_id=?)");
+                values.push(Value::Text(formation_id.clone()));
+            }
+            PersonFilter::Unassigned => sql.push_str(" AND NOT EXISTS(SELECT 1 FROM personnel_assignment a WHERE a.person_id=person_search.id AND a.campaign_id=person_search.campaign_id)"),
             PersonFilter::In {
                 field,
                 values: choices,
