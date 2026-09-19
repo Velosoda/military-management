@@ -26,9 +26,9 @@ MVP1 must prove a persistent offline desktop loop containing:
 -   15-minute tick advancement with interruption;
 -   MOVE / OBSERVE / SECURE / HOLD execution;
 -   shared detection and knowledge updates;
--   squad-level Contact encounter generation;
+-   team-level Contact encounter generation;
 -   Engagement Viability and Contact Posture behavior;
--   squad-level Combat and persistent casualties;
+-   team-level Combat and persistent casualties;
 -   control derivation;
 -   military-wide inventory, procurement, assignment, and consumption;
 -   events/reports/history;
@@ -339,11 +339,127 @@ occurred. Durable causal event append remains HIST-01 integration: this foundati
 does not add a second history store or a player-facing command before that system.
 No schema change, person assignments, map movement, disbandment or UI is added.
 
+### Organization template and billet boundary (planned)
+
+Keep echelon (`kind` today), a closed military-type enum, and training/operational
+purpose distinct. Do not rename the existing kind values to infantry or derive
+military type by parsing a display name. Type and organization-template identity
+are separate: several templates can serve one type/echelon. Only implement agreed
+supported types, with equivalent domain/native validation and persistence checks.
+
+Templates define immediate child-template references/counts and direct billet
+specifications. Validate references, recursive cycles, echelon/type/purpose
+compatibility and billet requirements before instantiation. Compatibility policy
+must permit explicitly approved specialized children without requiring identical
+types throughout a subtree. Keep hierarchy policy centralized rather than adding
+new hard-coded traversal implementations for each echelon.
+
+Instantiation creates stable formation and billet identities transactionally;
+it does not recruit people or allocate inventory. Billets belong to formations;
+assignments reference people separately and enforce eligibility/uniqueness through
+the personnel assignment boundary. Direct headquarters billets must remain
+possible; aggregation counts direct personnel plus descendants without duplication.
+Equipment requirements are specifications, not authoritative inventory allocations.
+
+Persist the instantiated organization and sufficient template provenance so save/
+load and later default/template changes cannot reshape an existing army. Choose
+revision/snapshot representation and existing-save backfill in the implementation
+ticket before migration. Templates are creation blueprints, not live inherited
+state. Child overrides and reorganization must validate the actual resulting
+structure; existing hierarchy moves must also enforce the new compatibility rules.
+Reorganization is a separate explicit transaction that must resolve displaced
+assignments/equipment/children and preserve identities/history; no cascading
+replacement on a type or template edit.
+
+Current schema 8 has targets and parent links but no military type, template or
+billet records. PERS-02-T08 defines the initial catalog and compatibility rules;
+PERS-02-T09 implements the foundation before PERS-02-T03 consumes billets.
+Additional echelons require deliberate enum/policy/schema/test changes; the shared
+formation model is extensible, not an already arbitrary-depth configuration API.
+Player template editing and reorganization commands remain deferred pending design.
+
+### Leadership eligibility in templates (planned)
+
+Initial infantry leader billets require enlisted NCOs at team/squad level and
+commissioned officers at platoon/company/battalion level. Represent eligibility as
+a validated billet requirement, not a check against a display title. Keep existing
+enlisted/officer career tracks; derive NCO eligibility from rank configuration,
+not a third career track or a separately editable person flag. Career track alone
+cannot establish rank or training eligibility. PERS-03-T01 owns the shared rank
+classification and exact compatibility policy consumed by assignment commands.
+The template contract records these requirements before implementation; current
+schema 8 leader checks do not yet enforce them. Acting succession is now planned separately under PERS-03-T05; it changes duty,
+not permanent rank, and does not weaken regular appointment requirements.
+
+The initial operational rifle-squad course requirement is completed Basic Training;
+do not add weapon-role certificate gates ahead of later training design. Use the
+shared per-course certificate policy, not a role-specific qualified boolean or an
+inference from legacy training stage. Leadership category/rank checks are separate
+from course completion. Training slots admit uncertified recruits; any student
+leadership designation is distinct from operational appointment eligibility.
+Role and equipment are independent: a leader carrying a rifle still occupies the
+leader billet. Neither rank comparison nor equipment assignment silently changes
+who holds that billet.
+
+Training squad templates provide nine trainee billets. Student leadership is a duty
+of an existing trainee, not another billet/person or an operational NCO appointment.
+Instructor assignments reference regular enlisted NCOs separately from trainee
+positions and enrollment counts. Do not introduce a drill-sergeant qualification,
+career track or entity for MVP. The training system owns staffing counts and effects;
+template instantiation must not invent an instructor or assume a staffing ratio.
+
+The initial catalog uses infantry as its military type. Operational rifle templates
+chain battalion/company/platoon/squad/team; the enlisted recruit squad is a training
+leaf with nine direct billets. Validate allowed child relationships per template
+and purpose, not a universal requirement for squads to contain teams. Operational
+teams require squad parents; higher supported levels retain standalone capability.
+Authoring-guide examples define counts, invalid links and compatible transfers.
+Exact officer-course structures and instructor staffing remain TRAIN-owned.
+
+### Static template authoring contract (planned)
+
+Content is authored as validated definitions consumed by generic systems. English
+worksheets describe the content to create; they do not prescribe a file format,
+automatic converter or authoring UI. Select the catalog representation during
+PERS-02-T09 to fit the existing TypeScript/native boundaries, validation, packaging,
+and save compatibility. JSON was illustrative, not an approved technology decision.
+Keep one authoritative, reviewable content source rather than separately maintained
+frontend and native catalogs. No runtime prose parser or LLM dependency is required.
+
+Distinguish content definitions from campaign instances. An authored weapon definition
+makes a weapon type available to applicable systems; it does not give a country free
+weapons. A formation template similarly makes an organization available for creation,
+without spawning troops. Adding content with existing properties/behaviors should be
+an authoring change; adding a new mechanic still requires code and tests. Weapon
+fields and combat formulas belong to their equipment/combat tickets, not this one.
+
+Validate stable template IDs/revisions, known enum and role/qualification/equipment
+references, counts, child-reference cycles and allowed parent/child compositions.
+Reject unknown capabilities rather than silently treating them as infantry. The
+native creation boundary must validate catalog data; frontend-only validation is
+insufficient. Avoid independent TypeScript and Rust copies of template content.
+
+Another composition using supported types, roles and requirements should be a data
+addition with catalog validation, not new formation-specific code. Adding a new
+military type still extends its closed enum and relevant compatibility constraints;
+new simulated behavior requires domain implementation/tests. Data cannot confer
+transport, medical or other unsupported capabilities by naming them.
+
+Infantry teams become persistent CombatElements beneath squads, not presentation-only
+labels. Select the concrete representation and schema migration in PERS-02-T09;
+existing schema 8 still supports only squad through battalion. Preserve stable IDs
+and explicit child/billet compatibility. Player command validation rejects direct
+team orders; squad commands apply through their teams. No sub-cell positions are
+introduced. Other combat-element types require explicit future design.
+
+
 ### Future formation naming and history boundary
 
 Stable formation IDs remain independent of human-readable names. Later naming
 work must distinguish generated official designations from optional nicknames and
-record earned-name provenance through history. Historical numbering must not be
+record earned-name provenance through history. Use branch-appropriate US military
+naming conventions; designation numbers do not encode deployment order or require
+a sequence of earlier units of the same specialization. Numbering must not be
 computed from the current active formation count; its allocation scope and
 transactional persistence require design before implementation. Any randomized
 name selection must be seeded and reproducible.
@@ -862,9 +978,9 @@ lower-level units into zero or more potential engagements.
 Per relevant cell/tick:
 
 ``` text
-1. collect eligible opposing squads
+1. collect eligible opposing teams
 2. calculate/generate N potential encounters
-3. distribute/select eligible squads among those encounter candidates
+3. distribute/select eligible teams among those encounter candidates
 4. resolve detection independently for each side in each candidate
 5. update knowledge for detections
 6. evaluate engagement behavior for aware sides
@@ -872,10 +988,10 @@ Per relevant cell/tick:
 ```
 
 The exact `N` formula is configurable/tunable. MVP implementation may
-begin with a simple seeded function of squad counts, command activity,
+begin with a simple seeded function of team counts, command activity,
 terrain, and random variance.
 
-A squad should not be duplicated into incompatible simultaneous
+A team should not be duplicated into incompatible simultaneous
 engagements within the same resolution slice unless the combat model
 explicitly supports that later.
 
@@ -936,21 +1052,45 @@ Engagement
 - id
 - campaignId
 - cellId
-- participantSquadIds by side
+- participantCombatElementIds by side
 - startedAt
 - status
 - contactContext (detection/initiative/surprise)
 ```
 
 Multiple Engagements may exist in the same cell at the same time
-involving different squads from the same parent formations.
+involving different teams from the same parent formations.
+
+### Consolidation and leadership contract
+
+Successful Contact links sharing a participant belong to one active Engagement in
+the same cell. Merge intersecting participant sets before resolution, preserve causal
+references to prior engagements and count each person/equipment assignment once.
+Do not resolve pairwise copies of the same enemy or multiply firing/ammunition budgets.
+Aggregate actual participating capability without a whole-squad multiplier. Global
+supply debits are transactional and deterministic; no local ammo store is implied.
+
+Leader participation is derived from temporary team attachment or all remaining
+capable teams being engaged. Require a nonempty capable-team set for the latter.
+Attach a direct squad leader to at most one team role, retaining command; derive one
+combat participant ID, never a cloned person or a second primary assignment. Model
+relief explicitly. Leader fire and casualty exposure follow participation together.
+
+Leadership changes perceived viability through seeded error, never hidden truth or
+raw combat bonuses. Squad coordination may affect support response timing/reliability,
+not Contact success. Reassess after exchanges; no cohesion/morale state is added.
+Acting succession uses available candidates, rank policy then Leadership then a stable
+ID tie-break. Release the old active duty and fill the vacated team duty atomically;
+retain rank and causal history. Exact rank mapping belongs to PERS-03. Zero-survivor,
+isolated-leader and engagement-splitting behavior remain explicit implementation
+kickoff questions; do not infer invulnerability or unlimited capability from omissions.
 
 ## 13.2 Combat Tick
 
 For each active Engagement:
 
 ``` text
-1. load participating squads/soldiers/equipment/current state
+1. load participating teams/soldiers/equipment/current state
 2. calculate effective combat/fire effect for each side
 3. generate casualty/hit opportunities independently for each side
 4. assign opportunities to actual opposing participating soldiers
@@ -976,7 +1116,7 @@ combat-capable personnel
 weapon/equipment capability
 ammo availability
 readiness
-cohesion/suppression (if implemented in first slice)
+suppression (only if separately required; no MVP cohesion/morale state)
 ```
 
 Do not block the engine on a perfect formula. Keep weights/configuration
@@ -1082,6 +1222,20 @@ Core invariants:
 There is no MVP requirement to answer where a consumable is physically
 stored or how it reaches a formation. Local depots, routes, shipments,
 trucks, and encirclement supply are deferred.
+
+## Soldier loadout boundary (planned)
+
+Persistent equipment assignments are authoritative. A loadout projects optional
+single primary-weapon/helmet/body-armor/clothing assignments and multiple validated
+special items. Definitions specify slot compatibility, quantity limits and use.
+Do not separately edit weapon-role/protection/load fields that can contradict the
+assigned equipment. Qualification policy and equipment availability remain separate.
+
+Consume food/ammunition through an application/domain supply boundary backed by
+military-wide inventory for MVP. Future personal/squad stores would require explicit
+ownership, transfer/resupply conservation and migrations; no such local inventories
+are created now. Keep required loadout equipment distinct from issued equipment and
+from consumable expenditure. Validate concurrency and shortages transactionally.
 
 # 17. Procurement and Production
 
@@ -1515,7 +1669,7 @@ Required early scenarios should include:
 -   both sides avoid;
 -   one side seeks contact, other detaches;
 -   small force refuses suicidal voluntary engagement;
--   multiple simultaneous squad Engagements in one cell;
+-   multiple simultaneous team Engagements in one cell;
 -   SECURE vs HOLD contested control;
 -   heavy-casualty recovery;
 -   military inventory purchase/use/persistence;
@@ -1546,9 +1700,9 @@ At minimum:
 2.  A person cannot be alive and killed simultaneously.
 3.  A person cannot occupy incompatible active formation billets
     simultaneously.
-4.  A squad in an Engagement must be eligible and present in the
+4.  A team in an Engagement must be eligible and present in the
     relevant cell/context.
-5.  A squad is not duplicated into incompatible simultaneous Engagements
+5.  A team is not duplicated into incompatible simultaneous Engagements
     in the same resolution slice.
 6.  Hostile world truth never leaks directly into player read models
     without Knowledge.
@@ -1711,25 +1865,26 @@ Knowledge is keyed by observing side + stable `subjectId`; repeat
 sightings update history/last-known state. Parent identity does not
 reveal undiscovered total formation size. MVP friendly propagation is
 faction-wide after tick commit. `ObserveExecutionContext` uses all
-subordinate squads; `effort` changes deliberate detection-opportunity
+subordinate teams; `effort` changes deliberate detection-opportunity
 intensity and `intelThreshold` controls completion.
 
 ## 31.3 Contact Support
 
 ``` text
-SquadAvailabilityService.isAvailableForContact(squadId)
+CombatElementAvailabilityService.isAvailableForContact(elementId)
 = combat-capable AND not in active Engagement
 
 SupportRequest
-- requestingSquadId
-- targetSubjectSquadId
+- requestingCombatElementId
+- targetCombatElementId
 - parentFormationId
 - viabilityBand
 - requestedAt
 ```
 
-Supporting squads use normal Contact to establish their own contact. No
-teleport/join shortcut. Shared target squads cannot duplicate
+Supporting teams use normal Contact to establish their own contact. No
+teleport/join shortcut. Successful contacts sharing participants consolidate into
+one Engagement. Shared target teams cannot duplicate
 personnel/equipment/ammo/combat capability across simultaneous contacts.
 
 ## 31.4 Control

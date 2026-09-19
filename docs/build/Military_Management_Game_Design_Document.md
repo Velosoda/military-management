@@ -516,16 +516,16 @@ while Red receives no corresponding knowledge update.
 # 10. Contact Engine --- Game Behavior
 
 Contact operates below the player's formation-level command layer,
-primarily at squad level.
+at infantry team level; squads remain the smallest player-commandable formation.
 
 For each relevant cell/time interval:
 
 ``` text
 Opposing formations present/relevant
         ↓
-Generate N potential squad encounters
+Generate N potential team encounters
         ↓
-Divide/select eligible squads among encounters
+Divide/select eligible teams among encounters
         ↓
 Resolve detection for each side
         ↓
@@ -545,7 +545,7 @@ implementation proves useful.
 
 ## 10.1 Engagement Viability
 
-An aware squad or local commander makes a rough assessment of whether
+An aware team or local leader makes a rough assessment of whether
 voluntary combat is favorable enough to attempt. It uses **apparent
 information**, not omniscient truth.
 
@@ -568,13 +568,13 @@ combat with surprise/initiative advantage.
 
 # 11. Combat Engine --- Game Behavior
 
-Combat receives the squads that Contact actually brought into an
+Combat receives the teams that Contact actually brought into an
 Engagement. It does not arbitrarily choose a percentage of the parent
 formation after combat begins.
 
-A formation may therefore have different squads fighting separate
+A formation may therefore have different teams fighting separate
 engagements in the same cell during the same simulation period while
-other squads are not currently fighting.
+other teams are not currently fighting.
 
 Combat resolves repeated exchanges:
 
@@ -608,7 +608,7 @@ draw from:
 -   weapons/equipment;
 -   ammunition;
 -   readiness;
--   cohesion/suppression;
+-   suppression, if later required (no MVP cohesion or morale meter);
 -   fatigue or other later factors.
 
 The exact formula is a tuning/implementation problem.
@@ -618,9 +618,49 @@ AVOID attempts to preserve early, OPPORTUNISTIC accepts moderate risk
 when worthwhile, and AGGRESSIVE accepts more degradation. All postures
 retain a self-preservation floor.
 
-If a squad wants to leave combat, it attempts to detach. If detachment
+If a team wants to leave combat, it attempts to detach. If detachment
 fails, combat continues. Forced displacement can change position without
 creating a player-issued MOVE command.
+
+## Team leadership, shared engagements and self-preservation
+
+Team-leader Leadership affects the accuracy of perceived Engagement Viability,
+using seeded decision error and only available knowledge. Bad intelligence can
+mislead a strong leader. Leadership grants no generic damage, detection, movement,
+supply or combat-effectiveness multiplier. Squad-leader Leadership coordinates
+support responses between subordinate teams; Contact still determines whether the
+supporter establishes contact. Higher/lower leader responsibilities beyond these
+rules remain future design.
+
+Combined teams contribute their actual capable people and usable equipment once.
+There is no whole-squad bonus. Shared enemies are resolved once within a consolidated
+Engagement, including firing, casualties and military-wide ammunition consumption.
+Additional successful contacts sharing participants merge into that engagement;
+separate unconnected engagements can coexist in the same cell.
+
+A squad leader retains command while temporarily filling a vacant team role. That
+leader participates and risks casualties whenever the attached team is engaged.
+Otherwise the leader participates when all remaining combat-capable subordinate
+teams are engaged. The leader fights as a soldier; count their person/equipment
+once even when several teams participate. Zero capable teams must not trigger this
+rule merely because an empty set is technically 'all'; isolated-leader handling
+requires an explicit combat rule before implementation. Returning relief ends the
+temporary role, not squad command.
+
+An unavailable leader cannot continue exercising command. The highest-ranked
+available team leader becomes acting squad leader, with Leadership breaking rank
+ties. The vacated team-leader duty passes to its highest-ranked available member,
+again using Leadership for rank ties. A stable final tie-breaker ensures replay.
+Acting duties do not promote rank; emergency team succession can use a non-NCO.
+No eligible survivor means a vacancy, not a fabricated replacement. Exact fallback
+for an isolated squad leader or missing team leaders remains personnel/combat design.
+
+Do not implement cohesion or morale meters for MVP. Reassess capability and perceived
+viability after combat exchanges and casualties; posture and self-preservation should
+strongly favor attempting withdrawal when badly outmatched, including a one-person
+remnant against a comparable intact squad. Withdrawal is not guaranteed and AVOID
+is not immunity. Scenario tests should establish this behavior before adding another
+collective-state system.
 
 # 12. Casualties, Wounds, Recovery, and Return
 
@@ -695,7 +735,7 @@ Formation hierarchy, capacity, commanders, training, promotion,
 retirement, assignment, and replacements remain persistent systems.
 
 The player commands formations; the simulation can inspect and resolve
-lower-level squads/soldiers when required by Contact and Combat.
+lower-level teams/soldiers when required by Contact and Combat.
 
 Replacement policy should fill valid open billets from an available
 personnel pool using role/qualification rules. Recovered soldiers use
@@ -703,29 +743,131 @@ the same assignment path.
 
 ## Formation organization and strength
 
-The initial hierarchy is Battalion → Company → Platoon → Squad, with no skipped
-levels. Any level can stand alone without a parent. Training formations use the
-same hierarchy, separately from operational formations; a parent and its children
-have the same purpose and belong to the same country.
+The planned infantry hierarchy is Battalion ? Company ? Platoon ? Squad ? Team.
+The implemented foundation currently stops at Squad; Team persistence is upcoming
+work. Player orders stop at Squad. Training formations remain separate from
+operational formations; parents and children share campaign/country and purpose.
+Supported player-commandable levels may stand alone without a parent.
 
-Combat resolves through squads. Players may select any operational formation level
+Combat resolves through teams. Players may select squads or higher operational formation levels
 for a Mission, including a standalone squad for small special forces operations;
-higher levels contribute their subordinate squads. This is the command model for
+higher levels contribute their subordinate teams. This is the command model for
 the later operations/combat tickets, not combat implementation in PERS-02-T01.
 
 Organization sizes are configurable targets, not minimum operating strengths.
 Vacancies and missing subordinate formations are valid; losses do not change a
 formation's identity or type. Replenishment/cycling is later work. The initial US
-Army infantry template targets nine people per rifle squad, four squads per rifle
-platoon (three rifle and one weapons), three rifle platoons per rifle company and
-three rifle companies per battalion. Company/battalion targets cover the rifle
-core, not headquarters, weapons companies or other support elements, and do not
-claim a total personnel strength. Specialist composition and billets come later.
-Training uses these initial configurable targets too, rather than claiming to
-reproduce a US training establishment.
+Army-derived MVP rifle core uses nine people per squad, three rifle squads per
+platoon, three rifle platoons per company and three rifle companies per battalion.
+The dedicated weapons squad is post-MVP. The existing four-squad platoon target is
+legacy scaffolding to reconcile during template implementation, not a requirement
+to instantiate an unsupported weapons squad. Direct command billets are additional
+to descendant rosters. Full headquarters/support establishments are deferred.
+Training uses its own recruit templates, not operational weapon jobs.
 
 References: [US Army infantry squad](https://www.dvidshub.net/image/6342838/infantry-squad)
 and [Army interoperability guide, infantry organization](https://api.army.mil/e2/c/downloads/2024/10/21/f6ec8d7b/16-18-multinational-interoperability-reference-guide-handbook-jul-16-public.pdf).
+
+### Formation types and organization templates (planned)
+
+Echelon (currently named `kind`: squad, platoon, company, battalion; team to be added), military
+type/specialization (such as infantry), and purpose (training or operational) are
+separate concepts. Type is a controlled list of supported values, not a free-text
+name or cosmetic tag. It influences organization through a compatible template.
+Exact supported types and compositions require design before implementation.
+
+An organization template defines its immediate child formations by referencing
+other templates, plus any direct personnel positions (billets). An infantry
+company template can create specified platoons, whose templates create specified
+squads and their billets. Specialized children need not share the parent's type.
+Headquarters personnel can occupy direct billets above squad level. Multiple
+templates may exist for the same echelon and type.
+
+A billet is a role-bearing position, separate from the person assigned to it,
+with applicable qualification and equipment requirements. Creating an organization
+creates formations and vacant billets; assigning people and supplying equipment
+are separate operations. Requirements never create soldiers or equipment.
+The current numeric strength targets are scaffolding, not implemented billet
+compositions or a complete template system.
+
+Parent templates establish the initial organization, not a permanent lock on every
+child's composition. Compatible subordinate changes are possible independently.
+Editing a template affects future creation, not existing formations. Reorganizing
+an existing formation is an explicit action that must account for affected people,
+equipment and child formations without losing identities or history. Whether and
+how players edit templates is deferred; it is not required for the first template
+implementation.
+
+Use researched US military organization as the baseline, distinguishing service
+branches and documenting game simplifications. Exact rifle/weapon roles, counts,
+qualification rules and allowed mixed compositions remain open. Earlier example
+rosters are not approved compositions. Extending the hierarchy should reuse the
+formation model, but requires explicit compatibility rules and persistence/test
+updates. Teams are now required beneath squads for combat; brigades and regiments
+remain future extensions. Teams are not independently player-commandable.
+
+### MVP template scope and authoring
+
+The initial catalog includes only organization necessary to exercise the MVP combat
+loop, plus the training assignment structure required by personnel progression.
+Do not populate a complete real-world support establishment merely for realism.
+Record US Army reference organizations separately from the implemented catalog,
+including the source era and deliberate omissions. For the initial infantry
+organization, platoon, company and battalion each have one direct commissioned-officer
+leader billet; full headquarters staffs are deferred. Squad and team leaders require
+enlisted NCOs. NCO is a category within the enlisted career track, not a separate
+career track. Exact rank eligibility belongs to PERS-03; an enlisted private or
+unqualified officer recruit does not qualify simply by matching a career track.
+The initial catalog and worked counts are recorded in the template authoring guide;
+larger training establishments and support compositions remain later content.
+
+Teams are persistent combat elements within squads. A default rifle squad contains
+two four-person teams plus a direct squad-leader billet. Templates must support
+other compositions rather than hard-code two teams into the engine. Teams resolve
+contact, engagement participation and detachment without sub-cell coordinates or
+independent player orders.
+
+Adding a template should begin with a plain-English worksheet describing its
+purpose, children, positions, requirements and compatible parents. Translate that
+reviewed worksheet into validated static data rather than a new formation class or
+per-template simulation branch. A future transport squad can be represented this
+way, but transport tasks, vehicle operation and logistics behavior need their own
+system support before that formation is playable in that role. Player-facing
+custom template editing and an automatic worksheet converter are not MVP scope.
+
+See [formation template authoring](formation_template_authoring.md) for the worksheet,
+reference outline and proposed data format. This guide is a design aid, not a
+working generator or an approved full initial roster.
+
+### Initial rifle-squad roles and qualification
+
+The agreed rifle squad has nine personnel: one squad leader and two teams, each
+with a team leader, automatic rifleman, grenadier and rifleman. Leaders retain their
+leadership billets while carrying weapons; carrying a rifle does not change a team
+leader's role to the separate rifleman billet. Leadership is explicitly assigned,
+not automatically transferred to the highest-ranked arriving person.
+
+Completed Basic Training is the MVP course requirement for these operational
+rifle-squad roles, with no separate weapon-specialist certificates initially.
+Leadership still has the agreed officer/NCO category requirements; exact rank and
+appointment rules belong to PERS-03. This is a game simplification of real training.
+Recruit training positions do not require a certificate trainees are there to earn;
+student leadership does not confer operational leadership qualification or NCO rank.
+
+Initial training squads contain nine recruit slots. Optional student-leader duties
+are held by existing trainees and do not confer NCO rank or operational leadership
+eligibility. Regular enlisted NCOs, such as sergeants, can be assigned as instructors
+separately from trainee slots. No drill-sergeant specialization or qualification is
+required for MVP. Instructor staffing ratios and exact rank eligibility are later
+training/rank-policy decisions, not an implied extra instructor in every squad.
+
+The initial catalog uses the infantry military type with separate operational and
+training purposes. Recruit squads are training leaves with nine direct trainee
+positions; they do not need operational teams. Larger training-class structures
+remain with the training system. Operational teams belong to squads, while squads
+and higher player-commandable levels may be standalone. Template child relationships
+are explicitly validated; future compatible compositions are reviewed content additions.
+See [the catalog and compatibility examples](formation_template_authoring.md).
 
 ### Changing formation membership
 
@@ -737,18 +879,21 @@ rules remain in force, and strength targets are not hard membership limits.
 
 ### Formation names and retained identities (future)
 
-Official formation names are generated from coherent naming conventions rather
-than unrestricted player-entered text. An ordinal designation refers to historical
-establishment in its numbering sequence, not the current count of active units:
-the 75th can retain its name after earlier formations have disbanded. The numbering
-scope (country, branch, specialty and formation level) requires a later decision.
-"75th Ranger Regiment" illustrates the naming style, not an implemented regiment
-type or a requirement to generate 75 active regiments.
+Official formation names follow researched US military conventions for the
+applicable service branch, adapted explicitly to supported game echelons, rather
+than unrestricted player-entered text. Numbers are persistent designations, not
+combat deployment order, current active-unit counts, or necessarily a count of
+previously established units of that specialization. Allocation scope, regimental
+affiliation versus operational parentage, reuse and renaming on transfer require
+later design. The 75th Ranger Regiment is not a sequential-numbering rule or a
+requirement to implement regiments.
 
 Disbanded formations should remain searchable with their identity and history
 intact. Disbandment conditions and their effects on personnel, equipment and
 subordinates are not yet defined. Nicknames are separate from official names;
-the desired direction is meaningful names earned through a formation's actions.
+the desired direction is meaningful names arising from a formation's actions and
+history. A fixed collection of stock nicknames is not the agreed generation
+mechanism; the mechanism remains deferred.
 Whether players may supply nicknames, and the criteria for earning names, remain
 open design questions. This does not add naming or disbandment mechanics now.
 
@@ -878,6 +1023,22 @@ Persistence and conservation still matter: purchased/produced items must
 be recorded, assignments and consumption must be persisted, and
 inventory should not duplicate or disappear except through explicit
 events.
+
+## Individual loadouts and supply scope
+
+MVP loadouts have optional single-item slots for primary weapon, helmet, body armor
+and clothing, plus a list of special equipment assignments. Item definitions govern
+compatibility, quantity limits and use; special items cannot bypass rules or multiply
+one person's firing capacity. Slots can be empty due to shortages. All equipment is
+issued from persistent military stock; assigned items cannot be created or duplicated.
+Capabilities, protection and any modeled load effects derive from actual equipment.
+
+Food and ammunition remain military-wide consumables for MVP, not personal magazine
+or backpack contents. No localized supply simulation is required. A supply boundary
+allows later squad or individual stores and explicit resupply without changing what
+a loadout means; their granularity is not decided now. Test operation planning, combat,
+government directives, acquisition and AI response first. AI and players use the same
+supported command rules; these priorities do not remove other MVP acceptance criteria.
 
 # 16. Defense Industry and Procurement
 
@@ -1043,7 +1204,7 @@ as the player where practical. It should not receive omniscient
 player-forbidden knowledge simply because it is AI.
 
 The controller evaluates its knowledge and issues normal Missions.
-Tactical squad-level Contact/Combat behavior remains shared simulation
+Tactical team-level Contact/Combat behavior remains shared simulation
 behavior.
 
 # 20. Interface Philosophy
@@ -1196,7 +1357,7 @@ Advance time in 15-minute ticks
 ↓
 MOVE / OBSERVE / SECURE / HOLD execute
 ↓
-Contact generates squad encounters
+Contact generates team encounters
 ↓
 Detection updates Intel
 ↓
@@ -1315,9 +1476,9 @@ The following decisions are the baseline to build against:
     combat willingness, not protection.
 6.  SECURE Approach is CAUTIOUS / BALANCED / FORCEFUL for now.
 7.  Detection is shared and always capable of feeding Intel.
-8.  Contact generates squad-level encounters, resolves detection, and
+8.  Contact generates team-level encounters, resolves detection, and
     creates Engagements.
-9.  Combat resolves the squads Contact actually placed in the
+9.  Combat resolves the teams Contact actually placed in the
     Engagement; there is no arbitrary formation participation
     percentage.
 10. Casualties/degradation produce outcomes rather than a winner roll
@@ -1384,11 +1545,11 @@ Detection identifies persistent enemy entities. Repeat sightings update
 the same entity. Detection may also identify observable activity: moving
 northbound/southbound/eastbound/westbound, attempting to SECURE,
 HOLDING, or OBSERVING. This does not reveal hidden Mission parameters.
-Identified squads may be associated with a parent formation without
+Identified teams may be associated with a parent formation without
 revealing its undiscovered total strength. Friendly discoveries become
 faction-wide knowledge immediately in MVP1.
 
-When a player-level formation executes OBSERVE, all subordinate squads
+When a player-level formation executes OBSERVE, all subordinate teams
 abstractly conduct reconnaissance. **Effort** controls deliberate
 detection intensity, **Intel Threshold** controls completion, and
 **Contact Posture** controls willingness to fight. OBSERVE does not
@@ -1401,12 +1562,12 @@ never a casualty shield**. An AVOID force may refrain from seeking
 contact; an enemy that detects and chooses to prosecute it can still
 attack it, and it fights at real capability.
 
-An **available squad** is combat-capable and not currently in an
-Engagement. An engaged squad may request help when Command + posture +
-Engagement Viability justify it. An available squad must establish its
-own contact with the known enemy; it does not teleport into the existing
-Engagement. `B1↔R3` may therefore coexist with `B2↔R3`, sharing the same
-persistent R3 state/resources.
+An **available team** is combat-capable and not currently in an active Engagement.
+An engaged team may request help when posture and perceived viability justify it.
+An available supporting team must establish normal Contact with the known target.
+Successful contacts sharing participants consolidate into one Engagement: Blue A
+and Blue B versus Red A, not two copies of Red A. The squad name is a presentation
+summary; individual teams and people remain the authoritative participants.
 
 Detachment is an abstract maneuverability contest using terrain,
 mobility, condition, initiative, pursuer intent, and seeded variance.
