@@ -2,6 +2,7 @@
 pub mod assignment;
 mod hierarchy;
 mod kind;
+pub mod summary;
 pub mod templates;
 use crate::{Database, PersistenceResult, TransactionContext};
 pub use hierarchy::{FormationParentChange, ReparentFormation};

@@ -361,6 +361,25 @@ geography. Repository insertion joins the caller's transaction; reads are scoped
 by campaign and country with stable ID ordering. Hierarchy mutation is described
 below; person assignments, aggregation and UI remain their own PERS-02 tickets.
 
+### Formation summary read model (PERS-02-T04)
+
+Native `formation_summaries(campaign, country)` returns stable-ID-ordered summaries
+from a single read snapshot, or the caller's transaction context. It batches formation
+and direct billet/assignment reads, then rolls each direct contribution up the parent
+chain exactly once per ancestor. No roster cache, per-node SQL query or duplicate
+authoritative personnel list is stored. Cycle and missing-parent checks fail explicitly.
+
+Each summary carries formation identity, own leader/location, immediate and descendant
+formation counts, and direct/total assigned personnel, slots, vacancies, command slots
+and vacant command slots. Staffing status is Unknown, NoPositions, Empty, Understaffed
+or Full; it is not combat readiness. Inventory is explicitly Unavailable. Location
+remains the formation's own nullable field, never inferred from subordinate locations.
+Legacy target numbers are retained as configuration, not interpreted as billets;
+missing template definitions make capacity/vacancy/command totals unknown through
+ancestors. Assigned counts include only actual assignment records, not extra leader
+references. Reparenting and personnel transfers are reflected on the next read.
+PERS-02-T05 owns the player screen/transport; inventory integration remains INV-02.
+
 ### Hierarchy mutation contract (PERS-02-T02)
 
 Reparenting is one command for attach, transfer and detach (`parentId = null`).

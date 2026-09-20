@@ -808,6 +808,15 @@ remain future extensions. Teams are not independently player-commandable.
 
 ### MVP template scope and authoring
 
+Formation staffing summaries show assigned personnel versus defined positions,
+vacancies and missing command assignments. Higher formations include their own
+positions and all descendants, counting each person once: a squad leader plus four
+people in Team A and two in Team B is 7 of 9, with two vacancies. The formation's
+own leader remains distinct from the count of vacant command positions beneath it.
+These are staffing measures, not a combat-readiness percentage. Equipment readiness
+and unconnected location data remain unavailable. Older formations without billet
+definitions show unknown capacity/vacancies rather than inferred rosters.
+
 The initial catalog includes only organization necessary to exercise the MVP combat
 loop, plus the training assignment structure required by personnel progression.
 Do not populate a complete real-world support establishment merely for realism.
