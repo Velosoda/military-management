@@ -1,5 +1,33 @@
 # Scenario factories
 
+## Planned scenario save generation
+
+The agreed developer workflow is a scenario definition under `packages/scenarios/src`
+that assembles its required initial world through reusable builders and production
+creation APIs. A larger definition can occupy a directory such as
+`packages/scenarios/src/peaceful-small-army/`. Keep shared factories outside individual
+scenario definitions so tests and other scenarios can reuse them.
+
+Proposed command (not available yet):
+
+```powershell
+corepack pnpm scenario:generate peaceful-small-army --seed 12345
+```
+
+PERS-02-T06 owns the first command/save integration. It should validate the scenario,
+write a new independent save using the current schema, and print its name and path.
+Then launch Tauri and select the save through Load Campaign. Failed generation must
+not publish a partial save; repeat runs must not replace previous saves.
+
+Promote useful test setup helpers into shared builders, not test suites into runtime
+dependencies. Use production formation/personnel/assignment APIs and invariants.
+Test-only mock certificates are not a substitute for persisted qualification evidence
+in a loadable operational army. TRAIN must supply that evidence first. Keep focused
+unit fixtures small; not every test needs a complete world. Scenario definitions grow
+with supported features; full-loop readiness remains SCEN-01's capability contract.
+
+## Existing in-memory factories
+
 ENV-06-T02 provides FactoryBot-style fixture construction through `createScenarioFactories(seed)` in `packages/scenarios/src/index.ts`. Since WORLD-01-T01 the campaign factory creates the real validated, immutable Campaign entity, defaulting to schema version 2, simulation label `fixture-v1`, the agreed 2005-01-01 date and active status. Other families remain **in-memory placeholder types**. None of these builders write SQLite records.
 
 ```ts

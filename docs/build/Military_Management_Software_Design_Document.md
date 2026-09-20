@@ -1742,6 +1742,37 @@ shows last confirmed time on failure and reloads before subsequent advancement.
 
 Named deterministic scenarios are a first-class development tool.
 
+### Developer scenario-to-save workflow
+
+Scenario definitions live in the existing `packages/scenarios/src` package; a growing
+scenario such as `peaceful-small-army` may use its own directory there. Its setup
+composes the campaign, countries, geography, personnel, formations, assignments and
+other required initial state. The scenario owns the composition; shared builders
+and production application/repository APIs own valid entity creation and persistence.
+Extract reusable setup from backend tests where useful, but keep test assertions,
+negative fixtures and qualification mocks outside the loadable-save path. Avoid
+another scenario-only implementation of gameplay or direct SQL fixture shortcuts.
+
+PERS-02-T06 will introduce a root command, proposed as
+`corepack pnpm scenario:generate peaceful-small-army --seed 12345` (not implemented
+yet). Resolve the registered definition, construct against the current schema and
+rules, validate declared requirements/references, and publish a fresh independent
+campaign save. Print its identity and path; existing saves must never be overwritten
+and failed generation must not leave a loadable partial campaign. Exact native/TS
+orchestration and staging are implementation decisions; do not move SQLite into React
+or import Rust unit-test modules as runtime code.
+
+Definitions and builders are the maintained source, not checked-in binary saves.
+Grow them with implemented systems while retaining small focused test fixtures.
+Record scenario ID/version and seed for reproduction; fixed inputs reproduce authored
+content, while repeated exports receive separate save identities. A generated save
+loads through ordinary Load Campaign and uses normal save/continue behavior. Real
+persisted qualification evidence is required for assigned operational personnel;
+TRAIN owns that implementation, and mocks remain acceptable in isolated tests only.
+PeacefulSmallArmy first exercises the available Military/Personnel systems; SCEN-01
+later validates complete playable-loop requirements and scripts. An incomplete fixture
+must not be advertised as a full-game scenario.
+
 A scenario definition supplies initial state and optional deterministic scripted
 triggers. Playable definitions instantiate complete campaigns through the normal
 application/persistence boundary and execute through the shared simulation tick
