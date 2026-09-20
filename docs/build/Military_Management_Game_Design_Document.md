@@ -1334,6 +1334,14 @@ Failed saves must report an error without replacing another campaign.
 
 ### Playable scenarios and scripted situations
 
+For development, a named scenario can be generated into a new ordinary campaign
+save and selected through Load Campaign. Its authored setup defines the starting
+world and grows as supported systems arrive; it is not a separate game mode with
+different simulation rules. Rebuilding the scenario creates a fresh starting save,
+while loading an existing generated save continues the player's changes normally.
+Development fixtures may exercise only current systems and must clearly distinguish
+that scope from a complete playable scenario.
+
 A playable scenario supplies a complete starting campaign and optional scripted
 situations; the normal game simulation runs that campaign. BorderCrisis should
 become playable through the same government, supply, escalation, military and
