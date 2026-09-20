@@ -949,6 +949,16 @@ Generation is seeded and reproducible. The same starting principle applies to
 both recruit tracks; officer training provides leadership preparation and takes
 longer than enlisted training.
 
+Starting-world and scenario generation may create already-trained graduates,
+veterans and officers with stronger attributes and explicit completed certificates.
+These are initial conditions, not simulated training attempts. Recruits retain their
+low starting attributes and lack those certificates. Combat testing and personnel
+assignment must not depend on implementing or running the training pipeline first.
+PERS-02-T03 tests assignment with explicit mock certificates attached to ready soldiers;
+TRAIN-01 owns real certificate records and awards. Full world population
+remains GEN-01-T04. Generation profiles are configurable tuning, not a rule that
+military rank automatically grants attributes or qualifications.
+
 Training develops attributes. Configurable graduation standards set the required
 levels in relevant attributes, separately from training quality and gains. Raising
 a standard does not grant that score. With equivalent training, stricter standards

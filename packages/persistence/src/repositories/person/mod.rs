@@ -90,8 +90,8 @@ impl TransactionContext<'_> {
 #[cfg(test)]
 mod tests;
 
-const COLUMNS: &str = "id, campaign_id, country_id, citizenship_country_id, name, rank_id, birth_day, career_track, training_stage, status, wound_severity, marksmanship, fieldcraft, fitness, discipline, technical, leadership, experience, joined_at, created_at, updated_at, death_at, health_status, separation_reason";
-fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<PersonRecord> {
+pub(crate) const COLUMNS: &str = "id, campaign_id, country_id, citizenship_country_id, name, rank_id, birth_day, career_track, training_stage, status, wound_severity, marksmanship, fieldcraft, fitness, discipline, technical, leadership, experience, joined_at, created_at, updated_at, death_at, health_status, separation_reason";
+pub(crate) fn read_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<PersonRecord> {
     let country: Option<String> = row.get(2)?;
     let military_service = match country {
         Some(country_id) => Some(MilitaryServiceRecord {

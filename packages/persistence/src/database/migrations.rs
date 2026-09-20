@@ -54,6 +54,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "formation_templates",
         sql: include_str!("../../migrations/0009_formation_templates.sql"),
     },
+    Migration {
+        version: 10,
+        name: "personnel_assignment",
+        sql: include_str!("../../migrations/0010_personnel_assignment.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {
@@ -175,6 +180,63 @@ pub(crate) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn assignment_migration_preserves_populated_template_trees_without_guessing_rosters() {
+        let directory = tempfile::tempdir().unwrap();
+        let db = crate::Database::open(&directory.path().join("schema9.db")).unwrap();
+        super::apply(&mut db.connection.lock().unwrap(), &super::MIGRATIONS[..9]).unwrap();
+        db.transaction(|tx| {
+            tx.insert_campaign(&crate::campaign::CampaignRecord {
+                id: "campaign".into(),
+                name: "Test".into(),
+                seed: 1,
+                game_time_minutes: 18408960,
+                schema_version: 9,
+                simulation_version: "simulation-v1".into(),
+                status: "active".into(),
+            })?;
+            tx.insert_country(&crate::country::CountryRecord {
+                id: "home".into(),
+                campaign_id: "campaign".into(),
+                name: "Home".into(),
+                controller: "ai".into(),
+                government_id: None,
+                procurement_balance_minor: 0,
+            })?;
+            tx.create_formation_tree(&crate::formation::CreateFormationTree {
+                campaign_id: "campaign".into(),
+                country_id: "home".into(),
+                root_id: "squad".into(),
+                name: "Squad".into(),
+                template_id: "infantry-rifle-squad".into(),
+                revision: 1,
+            })?;
+            Ok(())
+        })
+        .unwrap();
+        let before = db.formations("campaign", "home").unwrap();
+        let billets = db.formation_billets("campaign", "squad/child/0").unwrap();
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        assert_eq!(db.formations("campaign", "home").unwrap(), before);
+        assert_eq!(
+            db.formation_billets("campaign", "squad/child/0").unwrap(),
+            billets
+        );
+        let conn = db.connection.lock().unwrap();
+        let assignments: i64 = conn
+            .query_row("SELECT count(*) FROM personnel_assignment", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(assignments, 0);
+        let violations: i64 = conn
+            .query_row("SELECT count(*) FROM pragma_foreign_key_check", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(violations, 0);
+    }
     use super::*;
     use crate::Database;
 

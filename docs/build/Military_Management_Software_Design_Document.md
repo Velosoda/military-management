@@ -217,8 +217,15 @@ the existing Personnel UI remains scoped to the player's serving-country records
 Migration catalog execution is tested separately from the later SAVE-01-T05
 player-facing upgrade flow; normal loading still does not rewrite older saves.
 
-TRAIN-01 owns per-person, per-course enrollment, progress, credited progress,
-interruptions and completed certificates. Required certificates become the source
+PERS-02-T03 consumes completed-certificate evidence through an explicit qualification
+boundary. Assignment tests may attach person- and campaign-scoped mock certificates
+to ready soldiers. Missing evidence fails qualification; training_stage is not a
+certificate substitute. Mocks are test fixtures, not client-supplied authority or
+persisted claims about existing soldiers. Production integration must use an
+authoritative provider and must not default to granting qualifications.
+TRAIN-01 owns certificate persistence and awards, as well as per-person, per-course
+enrollment, progress, credited progress and interruptions. It will implement the
+same evidence boundary used by assignment tests. Required certificates become the source
 of qualification; migrate/remove or derive the foundation training_stage field to
 avoid competing writable truths. Legacy qualified records must not silently invent
 completed courses: define supported migration/fixture mapping before conversion.
@@ -228,6 +235,43 @@ with current service, health and assignment requirements. Both deployable search
 and assignment commands use it; certificate-only search intentionally does not imply
 availability. Enrollment/partial progress cannot satisfy certification. Define
 additional command-role requirements in the owning rank/assignment configuration.
+
+### Personnel assignment boundary (PERS-02-T03)
+
+The native assignment service takes a campaign/country/person, target persistent
+billet (or none to release), expected previous billet and a causal reason. Schema 10
+stores one current primary assignment per person and one occupant per billet.
+Transactions atomically release/assign, update the command billet's formation leader
+projection and append immutable assignment history at the authoritative campaign time.
+Stale expectations, occupied slots, scope mismatches, unavailable people and failed
+qualification checks reject without changing the prior assignment, even when callers
+catch an error inside a larger transaction. Repeating an unchanged valid assignment
+does not append history. Personnel transfers retain person and billet IDs.
+
+`AssignmentQualifications` is a trusted application-owned evidence boundary:
+`has_completed_certificate` must attest completed person/campaign-specific evidence;
+`eligible_command_rank` checks the typed NCO/officer category. Missing/error evidence
+never authorizes an assignment. TRAIN supplies production certificate evidence and
+PERS-03 supplies production rank configuration; no permissive production implementation
+or frontend-supplied qualification flags are provided here. Integrators must evaluate
+evidence from the same authoritative transaction snapshot as the assignment. Tests
+use explicit mock evidence, including complete and incomplete certificate examples.
+No training_stage fallback, automatic certificate migration or training simulation
+is introduced by assignment. Availability and career track are read from stored people.
+
+Training-purpose recruit billets accept enlisted and officer trainees without requiring
+the certificate they are there to earn; program/track enrollment matching and facility
+capacity remain TRAIN-01. Operational billets require Basic Training plus their stored
+template requirements. Existing service must be current and healthy. Injury, separation
+or eligibility-changing service updates must release assignments in the same transaction
+first; automatic injury/replacement behavior belongs to the owning simulation tickets.
+
+Person search supports direct-formation assignment and unassigned filters. Bounded
+person-scoped assignment history is available separately; it is not yet the general
+HIST event feed. Legacy formations/leaders are preserved without guessed assignments;
+legacy command must be released before the person enters the billet system. Billet
+definitions cannot be edited in place to change occupied roles. Explicit reorganization
+and adoption remain future work. No Tauri command or new player screen is added here.
 
 HIST-02-T05 atomically records civilian losses, debits anonymous population and
 creates seeded permanent casualty identities linked to the causal incident. Existing
