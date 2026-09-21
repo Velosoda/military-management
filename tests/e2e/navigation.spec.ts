@@ -10,8 +10,7 @@ test('core navigation, global inbox and browser history', async ({ page }) => {
   for (const name of [
     'Strategic Map',
     'Operations',
-    'Military',
-    'Personnel',
+    'Military Organization',
     'Logistics / Procurement',
     'History'
   ]) {
@@ -20,6 +19,7 @@ test('core navigation, global inbox and browser history', async ({ page }) => {
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeFocused();
   }
+  await expect(navigation.getByRole('link', { name: 'Personnel', exact: true })).toHaveCount(0);
   const controls = page.getByRole('navigation', { name: 'Global controls' });
   await controls.getByRole('link', { name: 'Inbox', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox', exact: true })).toBeVisible();

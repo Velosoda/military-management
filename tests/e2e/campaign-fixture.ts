@@ -25,6 +25,48 @@ export async function installCampaignFixture(page: Page) {
         invoke: async (command: string, args: Record<string, unknown> = {}) => {
           const stored = records();
           const file = String(args.fileName);
+          if (command === 'read_military') {
+            const request = args.request as { fileName: string; campaignId: string };
+            if (stored[request.fileName]?.id !== request.campaignId)
+              throw new Error('Wrong campaign');
+            const names = ['1st Battalion', 'Alpha Company', '1st Platoon', '1st Squad', 'Team A'];
+            return {
+              formations: names.map((name, i) => ({
+                id: `formation-${i}`,
+                parentId: i ? `formation-${i - 1}` : null,
+                name,
+                kind: ['battalion', 'company', 'platoon', 'squad', 'team'][i],
+                leaderId: null,
+                assigned: 1,
+                slots: 9,
+                vacancies: 8
+              })),
+              people: [
+                {
+                  id: 'person-000',
+                  name: 'Alex Morgan 00',
+                  rank: 'private',
+                  career: 'enlisted',
+                  age: 21,
+                  status: 'available',
+                  leadership: 30,
+                  formationId: 'formation-4',
+                  role: 'rifleman'
+                },
+                {
+                  id: 'person-001',
+                  name: 'Alex Morgan 01',
+                  rank: 'recruit',
+                  career: 'enlisted',
+                  age: 18,
+                  status: 'available',
+                  leadership: 4,
+                  formationId: null,
+                  role: null
+                }
+              ]
+            };
+          }
           if (command === 'search_personnel') {
             const request = args.request as {
               fileName: string;
@@ -99,16 +141,20 @@ export async function installCampaignFixture(page: Page) {
                 return p.woundSeverity === null;
               });
             people.sort((a, b) => {
-              const value = (p: typeof a) =>
-                request.sort === 'leadership'
-                  ? p.attributes.leadership
-                  : request.sort === 'id'
-                    ? p.id
-                    : p.name;
+              const value = (p: typeof a) => {
+                switch (request.sort) {
+                  case 'leadership':
+                    return p.attributes.leadership;
+                  case 'id':
+                    return p.id;
+                  default:
+                    return p.name;
+                }
+              };
               const av = value(a),
                 bv = value(b);
               return (
-                (av < bv ? -1 : av > bv ? 1 : 0) * (request.descending ? -1 : 1) ||
+                (Number(av > bv) - Number(av < bv)) * (request.descending ? -1 : 1) ||
                 a.id.localeCompare(b.id)
               );
             });

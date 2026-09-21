@@ -16,11 +16,15 @@ import {
 export function PersonnelPage({
   saved,
   hash,
-  service = searchPersonnel
+  service = searchPersonnel,
+  backHref,
+  backLabel
 }: {
   saved: SavedCampaign;
   hash: string;
   service?: PersonnelService;
+  backHref?: string;
+  backLabel?: string;
 }) {
   // Keep the request dependency stable across response renders; only navigation changes it.
   const route = useMemo(() => {
@@ -45,6 +49,8 @@ export function PersonnelPage({
       query={route.query}
       personId={route.personId}
       service={service}
+      backHref={backHref}
+      backLabel={backLabel}
     />
   );
 }
@@ -52,12 +58,16 @@ function PersonnelContent({
   saved,
   query,
   personId,
+  backHref,
+  backLabel,
   service
 }: {
   saved: SavedCampaign;
   query: RosterQuery;
   personId?: string;
   service: PersonnelService;
+  backHref?: string;
+  backLabel?: string;
 }) {
   const [data, setData] = useState<PersonnelPageData>();
   const [error, setError] = useState('');
@@ -95,8 +105,8 @@ function PersonnelContent({
   return (
     <div className="grid gap-5">
       {personId ? (
-        <a className="text-primary-highlight underline" href={rosterHash(query)}>
-          Back to personnel
+        <a className="text-primary-highlight underline" href={backHref ?? rosterHash(query)}>
+          {backLabel ?? 'Back to personnel'}
         </a>
       ) : (
         <>

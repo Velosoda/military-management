@@ -240,6 +240,12 @@ pub(crate) fn search_ordered(
     })
 }
 
+pub(crate) fn age_on_day(birth_day: i64, current_day: i64) -> i64 {
+    let (birth_year, birth_month, birth_date) = civil(birth_day);
+    let (year, month, date) = civil(current_day);
+    year - birth_year - i64::from((month, date) < (birth_month, birth_date))
+}
+
 // Proleptic Gregorian calendar arithmetic over the same day range as Person.
 // March-based 400-year eras avoid host clocks, time zones and SQLite's limited strftime range.
 fn civil(days: i64) -> (i64, i64, i64) {

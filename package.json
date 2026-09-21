@@ -27,6 +27,7 @@
     "format:check": "prettier --check .",
     "test:native": "cargo test --locked --manifest-path packages/persistence/Cargo.toml --target-dir apps/desktop/src-tauri/target && cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml",
     "dev:personnel-fixture": "node ./scripts/db.mjs personnel-fixture",
+    "dev:military-fixture": "node ./scripts/db.mjs military-fixture",
     "db:seed": "node ./scripts/db.mjs seed",
     "test:e2e": "playwright test",
     "test:e2e:desktop": "corepack pnpm build:ui && cargo build --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --bin desktop-e2e --features desktop-e2e && playwright test --config playwright.desktop.config.ts",

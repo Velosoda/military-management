@@ -5,9 +5,16 @@ import { rootDir } from './environment.mjs';
 
 const [command = 'status', ...extra] = process.argv.slice(2);
 if (
-  !['status', 'migrate', 'seed', 'bootstrap', 'health', 'reset', 'personnel-fixture'].includes(
-    command
-  ) ||
+  ![
+    'status',
+    'migrate',
+    'seed',
+    'bootstrap',
+    'health',
+    'reset',
+    'personnel-fixture',
+    'military-fixture'
+  ].includes(command) ||
   extra.length
 ) {
   console.error('Usage: pnpm db:status | db:migrate | db:seed | db:reset | db:bootstrap.');

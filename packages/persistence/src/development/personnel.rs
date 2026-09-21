@@ -8,12 +8,16 @@ use crate::{
 };
 use std::path::Path;
 pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
+    create_named(directory, file, "Personnel development fixture")
+}
+
+pub(super) fn create_named(directory: &Path, file: &str, name: &str) -> PersistenceResult<()> {
     campaign_save::create(
         directory,
         file,
         &CampaignRecord {
             id: "personnel-fixture".into(),
-            name: "Personnel development fixture".into(),
+            name: name.into(),
             seed: 42,
             game_time_minutes: 18408960,
             schema_version: campaign_save::schema_version(),
@@ -50,11 +54,7 @@ pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
                 id: format!("person-{i:03}"),
                 campaign_id: "personnel-fixture".into(),
                 citizenship_country_id: "home".into(),
-                name: if foreign {
-                    "Hidden foreign person".into()
-                } else {
-                    format!("Alex Morgan {i:02}")
-                },
+                name: fixture_name(i as usize),
                 birth_day: 4000 + i,
                 health_status: match status {
                     "available" => "healthy",
@@ -91,4 +91,31 @@ pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
         }
         Ok(())
     })
+}
+
+fn fixture_name(index: usize) -> String {
+    const GIVEN: [&str; 16] = [
+        "James",
+        "Olivia",
+        "Noah",
+        "Amelia",
+        "Ethan",
+        "Sophia",
+        "Daniel",
+        "Charlotte",
+        "Benjamin",
+        "Isabella",
+        "Samuel",
+        "Maya",
+        "Gabriel",
+        "Grace",
+        "Nathan",
+        "Elena",
+    ];
+    const FAMILY: [&str; 4] = ["Carter", "Bennett", "Sullivan", "Foster"];
+    format!(
+        "{} {}",
+        GIVEN[index % GIVEN.len()],
+        FAMILY[index / GIVEN.len()]
+    )
 }

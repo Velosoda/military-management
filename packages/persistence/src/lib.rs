@@ -10,6 +10,6 @@ pub(crate) use database::test_support;
 pub use database::{Database, TransactionContext};
 pub use development::personnel as development_personnel;
 pub use repositories::{campaign, country, formation, geography, person};
-pub use saves::{campaign_files, campaign_save, personnel};
+pub use saves::{campaign_files, campaign_save, military, personnel};
 
 pub type PersistenceResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
