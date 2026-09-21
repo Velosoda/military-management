@@ -954,6 +954,10 @@ Each record retains progress, interruptions, attempts and credited progress;
 only completion earns a certificate. Advanced-course participation does not undo
 existing qualifications. Qualified status derives from required completed courses,
 rather than a single manually maintained training-stage flag.
+An earned certificate remains in the person's history with its course, earned date
+and origin, including when that person becomes unavailable or leaves service.
+Authored starting personnel may already hold certificates; this does not fabricate
+training attempts or award qualifications to existing people on loading an older save.
 
 A completed Basic Training certificate is required for assignment to a deployable
 unit. Partial progress or enrollment is insufficient. Certificate search returns

@@ -1,28 +1,10 @@
 //! Loadable UI fixture using real catalog creation and recruit assignment rules.
 use crate::{
-    formation::{
-        assignment::{AssignPerson, AssignmentQualifications, CommandCategory},
-        CreateFormationTree,
-    },
-    person::PersonRecord,
+    formation::{assignment::AssignPerson, CreateFormationTree},
+    training::EarnedCertificate,
     Database, PersistenceResult,
 };
 use std::path::Path;
-
-// No certificates or command eligibility are invented for this fixture.
-struct UnavailableQualifications;
-impl AssignmentQualifications for UnavailableQualifications {
-    fn has_completed_certificate(&self, _: &PersonRecord, _: &str) -> PersistenceResult<bool> {
-        Ok(false)
-    }
-    fn eligible_command_rank(
-        &self,
-        _: &PersonRecord,
-        _: CommandCategory,
-    ) -> PersistenceResult<bool> {
-        Ok(false)
-    }
-}
 
 pub fn create(directory: &Path, file: &str) -> PersistenceResult<()> {
     super::personnel::create_named(directory, file, "Military organization fixture")?;
@@ -36,6 +18,17 @@ fn populate(path: &Path) -> PersistenceResult<()> {
         .person(&campaign.id, "person-000")?
         .ok_or("Fixture person missing")?;
     db.transaction(|tx| {
+        for index in (0..60).step_by(6) {
+            tx.award_certificate(&EarnedCertificate {
+                id: format!("fixture-basic-{index}"),
+                campaign_id: campaign.id.clone(),
+                person_id: format!("person-{index:03}"),
+                course_id: "basic_training".into(),
+                earned_at: campaign.game_time_minutes,
+                provenance: "Authored completed Basic Training for Military organization fixture"
+                    .into(),
+            })?;
+        }
         tx.create_formation_tree(&CreateFormationTree {
             campaign_id: campaign.id.clone(),
             country_id: "home".into(),
@@ -90,7 +83,7 @@ fn populate(path: &Path) -> PersistenceResult<()> {
                     billet_id: Some(billet.id.clone()),
                     reason: "Development fixture recruit assignment".into(),
                 },
-                &UnavailableQualifications,
+                &tx.certificate_qualifications(),
             )?;
         }
         Ok(())
@@ -101,7 +94,7 @@ fn populate(path: &Path) -> PersistenceResult<()> {
 mod tests {
     use super::*;
     #[test]
-    fn loadable_organization_has_real_hierarchy_and_assigned_recruits_without_certificates() {
+    fn loadable_organization_has_real_hierarchy_recruits_and_certified_unassigned_soldiers() {
         let directory = tempfile::tempdir().unwrap();
         let file = "campaign-military-fixture.sqlite";
         create(directory.path(), file).unwrap();
@@ -137,6 +130,17 @@ mod tests {
             9
         );
         assert!(data.people.iter().any(|p| p.formation_id.is_none()));
+        let db = Database::open(&directory.path().join(file)).unwrap();
+        assert_eq!(
+            db.earned_certificates("personnel-fixture", "person-000")
+                .unwrap()[0]
+                .course_id,
+            "basic_training"
+        );
+        assert!(db
+            .earned_certificates("personnel-fixture", "fixture-recruit-0")
+            .unwrap()
+            .is_empty());
         let battalion = data
             .formations
             .iter()
