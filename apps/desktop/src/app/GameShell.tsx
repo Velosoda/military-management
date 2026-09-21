@@ -1,3 +1,5 @@
+import { MilitaryPage } from '../pages/military/MilitaryPage';
+import { defaultRosterQuery, rosterHash } from '../pages/personnel/personnel-service';
 import { PersonnelPage } from '../pages/personnel/PersonnelPage';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { emptyInbox, type InboxView } from './inbox-view';
@@ -47,6 +49,64 @@ export function GameShell({
     heading.current?.focus();
     heading.current?.scrollIntoView({ block: 'start' });
   }, [routePath, route?.title]);
+  function renderPage() {
+    switch (route?.id) {
+      case 'home':
+        return <HomePage inbox={inbox} onOpenReport={setReportId} saved={saved} />;
+      case 'settings':
+        return (
+          <SettingsPage
+            onTitle={onTitle}
+            busy={busy}
+            saved={saved}
+            onSave={onSave}
+            message={message}
+            error={error}
+          />
+        );
+      case 'military':
+        if (!saved) return <p>Load a campaign to view your military.</p>;
+        return <MilitaryPage key={saved.fileName} saved={saved} hash={hash} />;
+      case 'personnel':
+        if (!saved) return <p>Load a campaign to view personnel.</p>;
+        return <PersonnelPage saved={saved} hash={hash} />;
+      case 'history':
+        return (
+          <div>
+            <p>Service history and former personnel.</p>
+            <a
+              className="text-primary-highlight underline"
+              href={rosterHash({
+                ...defaultRosterQuery,
+                filters: [{ kind: 'in', field: 'service_state', values: ['former'] }]
+              })}
+            >
+              Former personnel
+            </a>
+          </div>
+        );
+      case 'inbox':
+        return <InboxPage inbox={inbox} onOpenReport={setReportId} />;
+      case 'simulation-lab':
+        if (SimulationLabPage)
+          return (
+            <Suspense fallback={<p role="status">Loading Simulation Lab…</p>}>
+              <SimulationLabPage />
+            </Suspense>
+          );
+        break;
+      default:
+        if (route) return <PlaceholderPage description={route.description} />;
+    }
+    return (
+      <div>
+        <p>This destination is unavailable.</p>
+        <a className="text-primary-highlight underline" href="#/home">
+          Return Home
+        </a>
+      </div>
+    );
+  }
   return (
     <div className="app-shell">
       <a
@@ -71,39 +131,7 @@ export function GameShell({
         <h1 ref={heading} tabIndex={-1} className="mb-6 text-2xl outline-none">
           {route?.title ?? 'Page not found'}
         </h1>
-        {route?.id === 'home' ? (
-          <HomePage inbox={inbox} onOpenReport={setReportId} saved={saved} />
-        ) : route?.id === 'settings' ? (
-          <SettingsPage
-            onTitle={onTitle}
-            busy={busy}
-            saved={saved}
-            onSave={onSave}
-            message={message}
-            error={error}
-          />
-        ) : route?.id === 'personnel' ? (
-          saved ? (
-            <PersonnelPage saved={saved} hash={hash} />
-          ) : (
-            <p>Load a campaign to view personnel.</p>
-          )
-        ) : route?.id === 'inbox' ? (
-          <InboxPage inbox={inbox} onOpenReport={setReportId} />
-        ) : route?.id === 'simulation-lab' && SimulationLabPage ? (
-          <Suspense fallback={<p role="status">Loading Simulation Lab…</p>}>
-            <SimulationLabPage />
-          </Suspense>
-        ) : route ? (
-          <PlaceholderPage description={route.description} />
-        ) : (
-          <div>
-            <p>This destination is unavailable.</p>
-            <a className="text-primary-highlight underline" href="#/home">
-              Return Home
-            </a>
-          </div>
-        )}
+        {renderPage()}
       </main>
       <Dialog
         open={Boolean(report)}

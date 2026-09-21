@@ -806,6 +806,27 @@ formation model, but requires explicit compatibility rules and persistence/test
 updates. Teams are now required beneath squads for combat; brigades and regiments
 remain future extensions. Teams are not independently player-commandable.
 
+### Military Organization screen
+
+Military Organization is the primary entry point for browsing the serving military,
+replacing the separate Personnel sidebar destination. Expand/collapse formation rows
+to reveal their directly assigned personnel and subordinate formations. Every row
+shows name, own leader, combined staffing and vacancies; there is no separate summary
+panel. Search responds to each character and exposes matches with their ancestor
+paths. A person link opens the existing record; returning preserves search, expansion,
+focus and browsing position. Teams can be inspected without becoming player-commandable.
+Soldiers appear in the same tabular row layout as personnel records: name, rank,
+career, age, status and leadership. Either their name or row opens the record.
+The planned Add action on an unassigned person opens a battalion picker showing only
+those with a compatible vacant team position. Submit assigns that person to the next
+eligible opening; no choice is shown when the person cannot fill any such vacancy.
+
+Awaiting Assignment is a permanent derived UI group for current unassigned personnel,
+not a stored formation: no leader, slots, deletion or operational orders. Recruits
+appear in their actual training formations or this group. Serving veterans remain in
+their assignments; former personnel (including deaths) are accessible through History.
+The existing personnel-record/search implementation is reused, not duplicated.
+
 ### MVP template scope and authoring
 
 Formation staffing summaries show assigned personnel versus defined positions,

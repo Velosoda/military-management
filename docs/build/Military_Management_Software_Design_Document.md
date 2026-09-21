@@ -363,6 +363,23 @@ below; person assignments, aggregation and UI remain their own PERS-02 tickets.
 
 ### Formation summary read model (PERS-02-T04)
 
+PERS-02-T05 exposes a read-only Military Organization transport through the selected
+compatible save and its player country, never a client-supplied country selector.
+Read formation summaries and lightweight current-service personnel/assignment rows
+in one snapshot. Local search filters that snapshot on each keystroke and reveals
+ancestor paths without altering staffing totals or issuing per-character SQL queries.
+Expanded rows and search belong to the page; person navigation preserves those controls
+and scroll/focus. Former service is excluded from organization and Awaiting Assignment.
+The latter is a derived group over null assignment references, not a fake formation.
+History links into retained person browsing. Existing Personnel links remain compatible
+but Personnel is removed from core navigation. No assignment mutation or scenario save
+generator is added by this screen; bulk/performance tuning remains its owning work.
+Its development-only military fixture composes the existing personnel fixture with
+catalog-generated operational formations and an assigned recruit squad. Operational
+positions remain empty until certificate evidence is available. Recruit assignments
+use the production assignment command with no certificate or command-rank grants;
+this does not replace the future playable scenario generator.
+
 Native `formation_summaries(campaign, country)` returns stable-ID-ordered summaries
 from a single read snapshot, or the caller's transaction context. It batches formation
 and direct billet/assignment reads, then rolls each direct contribution up the parent

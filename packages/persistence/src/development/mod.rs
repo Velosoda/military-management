@@ -1,4 +1,5 @@
 //! Development tooling only; no gameplay commands or frontend SQL surface.
+pub mod military;
 pub mod personnel;
 use crate::{Database, PersistenceResult};
 use std::{
@@ -69,7 +70,7 @@ fn reset_path(root: &Path, path: &Path) -> PersistenceResult<PathBuf> {
 }
 
 pub fn run(root: &Path, command: &str) -> PersistenceResult<String> {
-    if command == "personnel-fixture" {
+    if matches!(command, "personnel-fixture" | "military-fixture") {
         let path = database_path(root)?;
         let directory = path
             .parent()
@@ -78,10 +79,13 @@ pub fn run(root: &Path, command: &str) -> PersistenceResult<String> {
         let suffix = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_nanos();
-        let file = format!("campaign-personnel-fixture-{suffix}.sqlite");
-        crate::development_personnel::create(&directory, &file)?;
+        let file = format!("campaign-{command}-{suffix}.sqlite");
+        match command {
+            "military-fixture" => military::create(&directory, &file)?,
+            _ => crate::development_personnel::create(&directory, &file)?,
+        }
         return Ok(format!(
-            "Created Personnel development fixture: {}",
+            "Created {command}: {}",
             directory.join(file).display()
         ));
     }

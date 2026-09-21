@@ -4,7 +4,10 @@ test('personnel filters and page survive opening a record and going back', async
   await installCampaignFixture(page);
   await page.goto('/');
   await enterCampaign(page);
-  await page.getByRole('link', { name: 'Personnel', exact: true }).click();
+  // Retained personnel deep links still preserve advanced filters.
+  await page.evaluate(() => {
+    (globalThis as unknown as { location: { hash: string } }).location.hash = '#/personnel';
+  });
   await page.getByLabel('Name contains').fill('Alex');
   await page.getByRole('button', { name: 'Apply filters' }).click();
   await page.getByRole('button', { name: 'Leadership', exact: true }).click();

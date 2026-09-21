@@ -6,7 +6,6 @@ import {
   Shield,
   Target,
   Truck,
-  Users,
   type LucideIcon
 } from 'lucide-react';
 
@@ -27,16 +26,11 @@ export const coreRoutes: AppRoute[] = [
   },
   {
     id: 'military',
-    title: 'Military',
-    description: 'Branches, formations, readiness, and equipment will appear here.',
+    title: 'Military Organization',
+    description: 'Explore formations, staffing, and serving personnel.',
     icon: Shield
   },
-  {
-    id: 'personnel',
-    title: 'Personnel',
-    description: 'Personnel records and assignments will appear here.',
-    icon: Users
-  },
+
   {
     id: 'logistics',
     title: 'Logistics / Procurement',
@@ -65,6 +59,7 @@ export const navigationRoutes: AppRoute[] = [
 ];
 export const routes: AppRoute[] = [
   ...navigationRoutes,
+  { id: 'personnel', title: 'Personnel records', description: 'Retained personnel records.' },
   { id: 'inbox', title: 'Inbox', description: 'Reports, requests, and alerts.' },
   { id: 'settings', title: 'Settings', description: 'Game preferences will be available here.' },
   {
@@ -80,11 +75,10 @@ export function resolveRoute(hash: string, available: AppRoute[] = routes): AppR
     if (personnel)
       return hash.startsWith('#/personnel/') ? { ...personnel, title: 'Person record' } : personnel;
   }
-  const id =
-    hash === '' || hash === '#' || hash === '#/'
-      ? 'home'
-      : hash.startsWith('#/')
-        ? hash.slice(2)
-        : '';
+  if (hash.startsWith('#/military?')) return available.find((route) => route.id === 'military');
+  if (hash === '' || hash === '#' || hash === '#/')
+    return available.find((route) => route.id === 'home');
+  if (!hash.startsWith('#/')) return undefined;
+  const id = hash.slice(2);
   return available.find((route) => route.id === id);
 }

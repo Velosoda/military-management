@@ -3,6 +3,7 @@
 mod campaign_commands;
 #[cfg(debug_assertions)]
 mod development_database;
+mod military_commands;
 mod personnel_commands;
 
 #[tauri::command]
@@ -20,7 +21,8 @@ fn main() {
             campaign_commands::load_campaign_save,
             campaign_commands::save_current_campaign,
             campaign_commands::commit_campaign_clock_tick,
-            personnel_commands::search_personnel
+            personnel_commands::search_personnel,
+            military_commands::read_military
         ])
         .setup(|app| {
             use tauri::Manager;

@@ -66,7 +66,7 @@ impl TransactionContext<'_> {
     }
 }
 
-fn summarize(
+pub(crate) fn summarize(
     connection: &Connection,
     campaign: &str,
     country: &str,

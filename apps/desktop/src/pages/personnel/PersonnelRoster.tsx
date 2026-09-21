@@ -1,6 +1,7 @@
 import { personAge, personStatus, type Person } from '../../../../../packages/domain/src/index';
-import { DataTable, type GameColumnDef } from '../../components/game/shared/data-table';
+import { DataTable } from '../../components/game/shared/data-table';
 import { Button } from '../../components/ui/button';
+import { personnelColumns } from './personnel-columns';
 import { rosterHash, type PersonnelPageData, type RosterQuery } from './personnel-service';
 
 export function PersonnelRoster({
@@ -14,34 +15,18 @@ export function PersonnelRoster({
   query: RosterQuery;
   navigate: (query: RosterQuery) => void;
 }) {
-  const columns: GameColumnDef<Person>[] = [
-    {
-      accessorKey: 'name',
-      header: 'Name',
-      cell: ({ row }) => (
-        <a className="text-primary-highlight underline" href={rosterHash(query, row.original.id)}>
-          {row.original.name}
-        </a>
-      )
-    },
-    { id: 'rank_id', accessorFn: (p) => p.militaryService?.rankId ?? '', header: 'Rank' },
-    {
-      id: 'career_track',
-      accessorFn: (p) => p.militaryService?.careerTrack ?? '',
-      header: 'Career'
-    },
-    {
-      id: 'age',
-      header: 'Age',
-      cell: ({ row }) => personAge(row.original, data.gameTimeMinutes)
-    },
-    { id: 'status', accessorFn: personStatus, header: 'Status' },
-    {
-      id: 'leadership',
-      header: 'Leadership',
-      cell: ({ row }) => row.original.attributes.leadership
-    }
-  ];
+  const columns = personnelColumns<Person>(
+    (person) => ({
+      id: person.id,
+      name: person.name,
+      rank: person.militaryService?.rankId ?? '',
+      career: person.militaryService?.careerTrack ?? '',
+      age: personAge(person, data.gameTimeMinutes),
+      status: personStatus(person),
+      leadership: person.attributes.leadership
+    }),
+    (id) => rosterHash(query, id)
+  );
   return (
     <div className="grid gap-5" aria-busy={pending} aria-label="Personnel results">
       <DataTable
