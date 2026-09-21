@@ -59,6 +59,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "personnel_assignment",
         sql: include_str!("../../migrations/0010_personnel_assignment.sql"),
     },
+    Migration {
+        version: 11,
+        name: "training_certificate",
+        sql: include_str!("../../migrations/0011_training_certificate.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {
@@ -180,6 +185,38 @@ pub(crate) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn certificate_migration_preserves_people_without_inventing_completed_training() {
+        let directory = tempfile::tempdir().unwrap();
+        crate::development_personnel::create(directory.path(), "campaign-source.sqlite").unwrap();
+        let source =
+            crate::Database::open(&directory.path().join("campaign-source.sqlite")).unwrap();
+        let mut campaign = source.campaign().unwrap().unwrap();
+        campaign.schema_version = 10;
+        let person = source.person(&campaign.id, "person-000").unwrap().unwrap();
+        let countries = source.countries(&campaign.id).unwrap();
+        let db = crate::Database::open(&directory.path().join("schema10.db")).unwrap();
+        super::apply(&mut db.connection.lock().unwrap(), &super::MIGRATIONS[..10]).unwrap();
+        db.transaction(|tx| {
+            tx.insert_campaign(&campaign)?;
+            for country in &countries {
+                tx.insert_country(country)?;
+            }
+            tx.insert_person(&person)
+        })
+        .unwrap();
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        assert_eq!(db.person(&campaign.id, &person.id).unwrap(), Some(person));
+        assert!(db
+            .earned_certificates(&campaign.id, "person-000")
+            .unwrap()
+            .is_empty());
+        assert_eq!(
+            db.campaign().unwrap().unwrap().schema_version,
+            super::latest_version()
+        );
+    }
     #[test]
     fn assignment_migration_preserves_populated_template_trees_without_guessing_rosters() {
         let directory = tempfile::tempdir().unwrap();

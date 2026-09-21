@@ -223,6 +223,16 @@ to ready soldiers. Missing evidence fails qualification; training_stage is not a
 certificate substitute. Mocks are test fixtures, not client-supplied authority or
 persisted claims about existing soldiers. Production integration must use an
 authoritative provider and must not default to granting qualifications.
+TRAIN-01-T07 introduces immutable earned-certificate records, keyed by stable ID and
+uniquely scoped to campaign/person/course. Each record retains earned campaign time
+and provenance. An earned certificate is completed evidence; enrollment, attempts and
+credited progress remain separate course records in TRAIN-01-T01. This permits future
+course retakes without erasing the original qualification. Awards are trusted native
+repository operations, never frontend qualification flags. The assignment provider
+reads certificates within the same transaction; command-rank eligibility remains denied
+until PERS-03 supplies its policy. No certificate is inferred from legacy training_stage.
+Explicit development fixtures may author earned certificates through the same validated
+API. Migration adds an empty certificate table and preserves prior people/assignments.
 TRAIN-01 owns certificate persistence and awards, as well as per-person, per-course
 enrollment, progress, credited progress and interruptions. It will implement the
 same evidence boundary used by assignment tests. Required certificates become the source
@@ -376,8 +386,10 @@ but Personnel is removed from core navigation. No assignment mutation or scenari
 generator is added by this screen; bulk/performance tuning remains its owning work.
 Its development-only military fixture composes the existing personnel fixture with
 catalog-generated operational formations and an assigned recruit squad. Operational
-positions remain empty until certificate evidence is available. Recruit assignments
-use the production assignment command with no certificate or command-rank grants;
+positions remain empty for the future Add workflow. TRAIN-01-T07 explicitly authors
+Basic Training awards for its healthy unassigned enlisted samples; trainees receive
+none. Recruit assignments use the production command and transaction-scoped certificate
+reader, with command-rank eligibility still denied;
 this does not replace the future playable scenario generator.
 
 Native `formation_summaries(campaign, country)` returns stable-ID-ordered summaries
