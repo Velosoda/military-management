@@ -7,28 +7,49 @@ import {
   readMilitary,
   MilitaryResponseError,
   type MilitaryService,
-  type Organization
+  type Organization,
+  type PersonRow
 } from './military-service';
 import { OrganizationTree } from './OrganizationTree';
+import { AssignPersonDialog } from './AssignPersonDialog';
+import { assignmentService, type AssignmentService } from './assignment-service';
 
 export function MilitaryPage({
   saved,
   hash,
-  service = readMilitary
+  service = readMilitary,
+  assignments = assignmentService
 }: {
   saved: SavedCampaign;
   hash: string;
   service?: MilitaryService;
+  assignments?: AssignmentService;
 }) {
   const [data, setData] = useState<Organization>();
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [adding, setAdding] = useState<PersonRow>();
+  const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(new Set<string>());
   const [searchClosed, setSearchClosed] = useState(new Set<string>());
   const tree = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const lastAddedPerson = useRef<string>();
   const origin = useRef<{ scroll: number; href: string }>();
   const personId = new URLSearchParams(hash.split('?')[1]).get('person');
+  useLayoutEffect(() => {
+    if (adding) {
+      lastAddedPerson.current = adding.id;
+      return;
+    }
+    if (!lastAddedPerson.current) return;
+    const button = Array.from(
+      tree.current?.querySelectorAll<HTMLButtonElement>('button[data-add-person]') ?? []
+    ).find((element) => element.dataset.addPerson === lastAddedPerson.current);
+    (button ?? searchInput.current)?.focus({ preventScroll: true });
+    lastAddedPerson.current = undefined;
+  }, [adding]);
   useEffect(() => {
     let current = true;
     setError('');
@@ -75,6 +96,7 @@ export function MilitaryPage({
         hidden={Boolean(personId)}
         onClickCapture={(event) => {
           const clicked = event.target as HTMLElement;
+          if (clicked.closest('button')) return;
           const target =
             clicked.closest<HTMLAnchorElement>('a[href^="#/military?person="]') ??
             clicked
@@ -90,6 +112,7 @@ export function MilitaryPage({
         <label className="grid gap-2">
           Search formations or personnel
           <input
+            ref={searchInput}
             className="rounded border border-border bg-surface p-2"
             type="search"
             value={query}
@@ -109,6 +132,7 @@ export function MilitaryPage({
             <Button onClick={() => setAttempt((n) => n + 1)}>Retry</Button>
           </div>
         )}
+        {message && <p role="status">{message}</p>}
         {!data && !error && <p role="status">Loading military organization…</p>}
         {data && (
           <OrganizationTree
@@ -116,9 +140,28 @@ export function MilitaryPage({
             query={query}
             open={(id) => (query.trim() ? !searchClosed.has(id) : expanded.has(id))}
             toggle={toggle}
+            onAdd={setAdding}
           />
         )}
       </div>
+      {adding && (
+        <AssignPersonDialog
+          key={adding.id}
+          saved={saved}
+          person={adding}
+          service={assignments}
+          onClose={() => setAdding(undefined)}
+          onRefresh={() => setAttempt((n) => n + 1)}
+          onAssigned={(receipt) => {
+            setMessage(
+              `${adding.name} assigned to ${receipt.teamName} in ${receipt.battalionName}.`
+            );
+            setAdding(undefined);
+            setData(undefined);
+            setAttempt((n) => n + 1);
+          }}
+        />
+      )}
       {personId && (
         <PersonnelPage
           saved={saved}

@@ -1,4 +1,6 @@
-use military_management_persistence::{campaign::CampaignRecord, campaign_files, campaign_save};
+use military_management_persistence::{
+    campaign::CampaignRecord, campaign_files, campaign_save, new_campaign,
+};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
@@ -66,7 +68,7 @@ pub async fn create_campaign_save(
     let campaign = CampaignRecord::try_from(campaign)?;
     let path = directory.0.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        campaign_save::create(&path, &file_name, &campaign)
+        new_campaign::create(&path, &file_name, &campaign)
             .map(CampaignDto::from)
             .map_err(|error| error.to_string())
     })

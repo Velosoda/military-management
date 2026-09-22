@@ -17,7 +17,7 @@ pub struct EarnedCertificate {
 }
 
 pub struct CertificateQualifications<'a> {
-    connection: &'a Connection,
+    pub(crate) connection: &'a Connection,
 }
 
 impl AssignmentQualifications for CertificateQualifications<'_> {

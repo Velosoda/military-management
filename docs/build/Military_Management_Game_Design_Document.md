@@ -817,7 +817,7 @@ paths. A person link opens the existing record; returning preserves search, expa
 focus and browsing position. Teams can be inspected without becoming player-commandable.
 Soldiers appear in the same tabular row layout as personnel records: name, rank,
 career, age, status and leadership. Either their name or row opens the record.
-The planned Add action on an unassigned person opens a battalion picker showing only
+The Add action on an unassigned person opens a battalion picker showing only
 those with a compatible vacant team position. Submit assigns that person to the next
 eligible opening; no choice is shown when the person cannot fill any such vacancy.
 
@@ -868,6 +868,36 @@ custom template editing and an automatic worksheet converter are not MVP scope.
 See [formation template authoring](formation_template_authoring.md) for the worksheet,
 reference outline and proposed data format. This guide is a design aid, not a
 working generator or an approved full initial roster.
+
+### Initial leadership appointments (agreed, PERS-03 implementation pending)
+
+Each initial operational formation has one direct leadership position. Rank and
+completed qualifications determine eligibility; appointment gives the person that
+job. A vacant position stays vacant when no eligible person is available. Training
+squads retain their separate trainee/student-leadership rules.
+
+The agreed baseline uses typical US Army infantry leadership ranks:
+
+| Formation | Position | Baseline rank/category |
+| --- | --- | --- |
+| Team | Team leader | Sergeant, enlisted NCO |
+| Squad | Squad leader | Staff Sergeant, enlisted NCO |
+| Platoon | Platoon leader | Lieutenant, commissioned officer |
+| Company | Company commander | Captain, commissioned officer |
+| Battalion | Battalion commander | Lieutenant Colonel, commissioned officer |
+
+Reference: [US Army ranks and organization](https://www.army.mil/ranks/).
+These are typical appointments, not universal real-world restrictions. PERS-03-T01
+will encode approved ranks per position and settle adjacent-rank exceptions before
+implementation. Do not interpret this as a maximum rank for everyone in a formation
+or assume every higher-ranked person automatically qualifies for every smaller role.
+
+Promotion changes rank; appointment changes responsibility. Promotion does not
+silently move someone, grant command, or resize their formation. An arriving senior
+person does not automatically replace its appointed leader. Additional staff,
+deputies and senior-enlisted support positions are deferred. Temporary acting
+leadership remains separate PERS-03-T05 work, not a prerequisite for these initial
+appointments.
 
 ### Initial rifle-squad roles and qualification
 
@@ -1300,7 +1330,7 @@ a civilian behavior or civilian combat system.
 A save during movement or an ongoing engagement must retain enough state to resume
 consistently, including pending orders and the simulation's random progression.
 Full-world persistence is an MVP completion requirement, not a promise that the
-current metadata-only load implementation already handles unimplemented systems.
+current load implementation already handles unimplemented systems.
 
 ## Playable world generation (MVP requirement, planned)
 
@@ -1343,9 +1373,19 @@ is saved as full state, not reconstructed from its seed on every load.
 
 More than two countries, varied country sizes, historical diplomatic relationships,
 complex governments and separate markets are future expansion, not prerequisites
-for testing the core MVP loop. The existing metadata-only creation flow is an
-intermediate implementation; GEN-01 will replace it with generation and country
-selection once its dependencies exist. This does not expand WORLD-02-T03.
+for testing the core MVP loop. The interim New Campaign flow creates the starting military described below;
+GEN-01 will extend it with full world generation and country selection once its
+dependencies exist. This does not expand WORLD-02-T03.
+
+**Interim starting military:** Create 100 healthy personnel (80 enlisted soldiers
+and 20 officers) with authored completed Basic Training certificates, one infantry
+battalion hierarchy and the existing nine-person recruit training squad. Fill
+compatible vacant team billets automatically in stable order. Personnel who do
+not qualify or cannot fit remain in Awaiting Assignment. Officer/NCO command
+positions stay vacant until command eligibility is implemented; certificates alone
+do not confer command eligibility. This setup runs once during New Campaign, never
+when loading an existing save. It is a fixed starter roster, not the final seeded
+world generator or a requirement to run training before testing combat.
 
 
 **Save-file ownership (player decision):** The player can keep multiple save

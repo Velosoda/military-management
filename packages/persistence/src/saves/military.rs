@@ -1,4 +1,5 @@
 use crate::{campaign_files, country, formation::summary, PersistenceResult};
+pub mod assignment;
 use rusqlite::{params, Connection, OpenFlags};
 use serde::Serialize;
 use std::{path::Path, time::Duration};

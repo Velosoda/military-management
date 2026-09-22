@@ -1,6 +1,15 @@
 use super::super::{templates::BilletSpecification, FormationRecord};
 use crate::{person::PersonRecord, PersistenceResult};
 
+#[derive(Debug)]
+pub(super) struct EligibilityRejection(pub String);
+impl std::fmt::Display for EligibilityRejection {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for EligibilityRejection {}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandCategory {
     Nco,
@@ -31,12 +40,15 @@ pub fn validate_assignment_eligibility(
     let service = person
         .military_service
         .as_ref()
-        .ok_or("Person has no military service")?;
+        .ok_or_else(|| EligibilityRejection("Person has no military service".into()))?;
     if person.campaign_id != formation.campaign_id || service.country_id != formation.country_id {
-        return Err("Assignment must stay within the serving country and campaign".into());
+        return Err(EligibilityRejection(
+            "Assignment must stay within the serving country and campaign".into(),
+        )
+        .into());
     }
     if person.health_status != "healthy" || service.separation_reason.is_some() {
-        return Err("Person is unavailable for assignment".into());
+        return Err(EligibilityRejection("Person is unavailable for assignment".into()).into());
     }
     match billet.eligibility.as_str() {
         "recruit" if formation.purpose == "training" => {}
@@ -47,7 +59,12 @@ pub fn validate_assignment_eligibility(
         "officer" if service.career_track == "officer" => {
             require_command_rank(person, CommandCategory::Officer, qualifications)?;
         }
-        _ => return Err("Career track or formation purpose is incompatible with billet".into()),
+        _ => {
+            return Err(EligibilityRejection(
+                "Career track or formation purpose is incompatible with billet".into(),
+            )
+            .into())
+        }
     }
     if formation.purpose == "operational" {
         require_certificate(person, "basic_training", qualifications)?;
@@ -64,7 +81,9 @@ fn require_certificate(
     qualifications: &impl AssignmentQualifications,
 ) -> PersistenceResult<()> {
     if !qualifications.has_completed_certificate(person, certificate)? {
-        return Err(format!("Missing completed certificate: {certificate}").into());
+        return Err(
+            EligibilityRejection(format!("Missing completed certificate: {certificate}")).into(),
+        );
     }
     Ok(())
 }
@@ -75,7 +94,9 @@ fn require_command_rank(
     qualifications: &impl AssignmentQualifications,
 ) -> PersistenceResult<()> {
     if !qualifications.eligible_command_rank(person, category)? {
-        return Err("Person does not meet command rank requirements".into());
+        return Err(
+            EligibilityRejection("Person does not meet command rank requirements".into()).into(),
+        );
     }
     Ok(())
 }

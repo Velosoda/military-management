@@ -44,6 +44,15 @@ pub fn create(
     file_name: &str,
     campaign: &CampaignRecord,
 ) -> PersistenceResult<CampaignRecord> {
+    create_initialized(directory, file_name, campaign, |_| Ok(()))
+}
+
+pub(crate) fn create_initialized(
+    directory: &Path,
+    file_name: &str,
+    campaign: &CampaignRecord,
+    initialize: impl FnOnce(&crate::TransactionContext<'_>) -> PersistenceResult<()>,
+) -> PersistenceResult<CampaignRecord> {
     validate_file_name(file_name)?;
     fs::create_dir_all(directory)?;
     let path = directory.join(file_name);
@@ -69,6 +78,7 @@ pub fn create(
         database.migrate()?;
         database.transaction(|transaction| {
             transaction.insert_campaign(campaign)?;
+            initialize(transaction)?;
             transaction
                 .campaign()?
                 .ok_or_else(|| "Created campaign is missing".into())

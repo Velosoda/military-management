@@ -25,10 +25,29 @@ export async function installCampaignFixture(page: Page) {
         invoke: async (command: string, args: Record<string, unknown> = {}) => {
           const stored = records();
           const file = String(args.fileName);
+          if (command === 'read_battalion_vacancies' || command === 'assign_to_battalion') {
+            const request = args.request as {
+              fileName: string;
+              campaignId: string;
+              personId: string;
+              battalionId?: string;
+            };
+            if (stored[request.fileName]?.id !== request.campaignId)
+              throw new Error('Wrong campaign');
+            const key = `e2e-assignment-${request.fileName}`;
+            const eligible = request.personId === 'person-001' && !localStorage.getItem(key);
+            if (command === 'read_battalion_vacancies')
+              return eligible ? [{ id: 'formation-0', name: '1st Battalion', vacancies: 1 }] : [];
+            if (!eligible || request.battalionId !== 'formation-0')
+              throw new Error('No eligible vacancy');
+            localStorage.setItem(key, 'assigned');
+            return { battalionName: '1st Battalion', teamName: 'Team A' };
+          }
           if (command === 'read_military') {
             const request = args.request as { fileName: string; campaignId: string };
             if (stored[request.fileName]?.id !== request.campaignId)
               throw new Error('Wrong campaign');
+            const assigned = Boolean(localStorage.getItem(`e2e-assignment-${request.fileName}`));
             const names = ['1st Battalion', 'Alpha Company', '1st Platoon', '1st Squad', 'Team A'];
             return {
               formations: names.map((name, i) => ({
@@ -37,9 +56,9 @@ export async function installCampaignFixture(page: Page) {
                 name,
                 kind: ['battalion', 'company', 'platoon', 'squad', 'team'][i],
                 leaderId: null,
-                assigned: 1,
+                assigned: 1 + Number(assigned),
                 slots: 9,
-                vacancies: 8
+                vacancies: 8 - Number(assigned)
               })),
               people: [
                 {
@@ -56,13 +75,13 @@ export async function installCampaignFixture(page: Page) {
                 {
                   id: 'person-001',
                   name: 'Alex Morgan 01',
-                  rank: 'recruit',
+                  rank: 'private',
                   career: 'enlisted',
                   age: 18,
                   status: 'available',
                   leadership: 4,
-                  formationId: null,
-                  role: null
+                  formationId: assigned ? 'formation-4' : null,
+                  role: assigned ? 'rifleman' : null
                 }
               ]
             };
