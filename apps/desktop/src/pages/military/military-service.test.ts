@@ -27,10 +27,15 @@ it('validates table data and rejects responses from an older backend instead of 
     formationId: null,
     role: null
   };
-  vi.mocked(invoke).mockResolvedValue({ formations: [], people: [person] });
+  vi.mocked(invoke).mockResolvedValue({
+    countryName: 'Blue Republic',
+    formations: [],
+    people: [person]
+  });
   expect((await readMilitary(saved)).people).toEqual([person]);
   for (const field of ['career', 'age', 'status', 'leadership'] as const) {
     vi.mocked(invoke).mockResolvedValue({
+      countryName: 'Blue Republic',
       formations: [],
       people: [{ ...person, [field]: undefined }]
     });

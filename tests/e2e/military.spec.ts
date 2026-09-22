@@ -1,14 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { installCampaignFixture, enterCampaign } from './campaign-fixture';
 
-test('organization expands to a person and restores browsing state on return', async ({ page }) => {
+test('organization drills down to a person and restores browsing state on return', async ({
+  page
+}) => {
   await installCampaignFixture(page);
   await page.goto('/');
   await enterCampaign(page);
   await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Personnel', exact: true })).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/military-overview.png', fullPage: true });
   for (const name of ['1st Battalion', 'Alpha Company', '1st Platoon', '1st Squad', 'Team A']) {
-    await page.getByRole('button', { name: new RegExp(name) }).click();
+    await page.getByRole('button', { name: `Open ${name}`, exact: true }).click();
   }
   const person = page.getByRole('link', { name: 'Alex Morgan 00', exact: true });
   const soldierRow = page.getByRole('row', { name: /Alex Morgan 00/ });
@@ -25,6 +28,7 @@ test('organization expands to a person and restores browsing state on return', a
   await expect(page.getByRole('searchbox')).toHaveValue('Morgan 00');
   await expect(person).toBeVisible();
   await page.getByRole('searchbox').fill('01');
+  await page.getByRole('button', { name: 'Locate Alex Morgan 01', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Alex Morgan 01', exact: true })).toBeVisible();
   await expect(person).toHaveCount(0);
   await page.getByRole('link', { name: 'History', exact: true }).click();
@@ -40,6 +44,7 @@ test('an unassigned soldier can fill a battalion vacancy and remains assigned af
   await enterCampaign(page);
   await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
   await page.getByRole('searchbox').fill('Morgan 01');
+  await page.getByRole('button', { name: 'Locate Alex Morgan 01', exact: true }).click();
   await page.getByRole('button', { name: 'Add Alex Morgan 01', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Add Alex Morgan 01 to a battalion' });
   await dialog.getByRole('button', { name: 'Cancel' }).click();
@@ -51,6 +56,7 @@ test('an unassigned soldier can fill a battalion vacancy and remains assigned af
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText('Alex Morgan 01 assigned to Team A in 1st Battalion.')).toBeVisible();
   await expect(page.getByRole('searchbox')).toHaveValue('Morgan 01');
+  await page.getByRole('button', { name: 'Locate Alex Morgan 01', exact: true }).click();
   await expect(
     page
       .getByRole('table', { name: 'Team A personnel' })
@@ -64,9 +70,28 @@ test('an unassigned soldier can fill a battalion vacancy and remains assigned af
   await page.getByRole('button', { name: 'Load New Campaign', exact: true }).click();
   await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
   await page.getByRole('searchbox').fill('Morgan 01');
+  await page.getByRole('button', { name: 'Locate Alex Morgan 01', exact: true }).click();
   await expect(
     page
       .getByRole('table', { name: 'Team A personnel' })
       .getByRole('link', { name: 'Alex Morgan 01', exact: true })
   ).toBeVisible();
+});
+
+test('formation detail stays usable on narrow screens', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await installCampaignFixture(page);
+  await page.goto('/');
+  await enterCampaign(page);
+  await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
+  await page.getByRole('searchbox').fill('Morgan 00');
+  await page.getByRole('button', { name: 'Locate Alex Morgan 00', exact: true }).click();
+  const person = page.getByRole('link', { name: 'Alex Morgan 00', exact: true });
+  await expect(person).toBeFocused();
+  await expect(page.getByRole('row', { name: /Alex Morgan 00/ })).toHaveAttribute(
+    'aria-current',
+    'true'
+  );
+  expect((await page.locator('body').boundingBox())?.width).toBeLessThanOrEqual(700);
+  await page.screenshot({ path: testInfo.outputPath('military-narrow.png'), fullPage: true });
 });

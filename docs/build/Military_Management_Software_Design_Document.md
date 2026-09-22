@@ -385,6 +385,8 @@ below; person assignments, aggregation and UI remain their own PERS-02 tickets.
 
 ### Formation summary read model (PERS-02-T04)
 
+The formation overview and single-panel drill-down consume the authoritative military read model, including the saved player-country name (null if no player country exists). Formation-kind display labels are frontend presentation data; persisted identifiers remain unchanged. Selected formation, search and return context are local presentation state, never persisted as campaign truth. The selected roster is derived from direct assignments plus all descendant formation IDs, independently of navigation search; no duplicate person records or additional database queries are needed. Formation navigation does not issue simulation commands or change assignment eligibility. Keep the drill-down view mounted while showing person details to retain interaction context.
+
 PERS-02-T05 exposes a read-only Military Organization transport through the selected
 compatible save and its player country, never a client-supplied country selector.
 Read formation summaries and lightweight current-service personnel/assignment rows

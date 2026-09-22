@@ -7,6 +7,7 @@ use std::{path::Path, time::Duration};
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Organization {
+    pub country_name: Option<String>,
     pub formations: Vec<FormationRow>,
     pub people: Vec<PersonRow>,
 }
@@ -54,6 +55,7 @@ pub fn read(
     let countries = country::read(&snapshot, campaign_id)?;
     let Some(player) = countries.iter().find(|c| c.controller == "player") else {
         return Ok(Organization {
+            country_name: None,
             formations: vec![],
             people: vec![],
         });
@@ -97,7 +99,11 @@ pub fn read(
             })
         })?
         .collect::<rusqlite::Result<_>>()?;
-    Ok(Organization { formations, people })
+    Ok(Organization {
+        country_name: Some(player.name.clone()),
+        formations,
+        people,
+    })
 }
 
 #[cfg(test)]
@@ -128,6 +134,7 @@ mod tests {
         .unwrap();
         let before = db.search_people(&campaign.id, &Default::default()).unwrap();
         let result = read(dir.path(), file, &campaign.id, &campaign.simulation_version).unwrap();
+        assert_eq!(result.country_name.as_deref(), Some(player.name.as_str()));
         let company = result
             .formations
             .iter()

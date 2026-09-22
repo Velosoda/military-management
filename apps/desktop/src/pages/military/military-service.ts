@@ -19,7 +19,11 @@ export type PersonRow = PersonnelRowSummary & {
   formationId: string | null;
   role: string | null;
 };
-export type Organization = { formations: FormationRow[]; people: PersonRow[] };
+export type Organization = {
+  countryName: string | null;
+  formations: FormationRow[];
+  people: PersonRow[];
+};
 export type MilitaryService = (saved: SavedCampaign) => Promise<Organization>;
 export class MilitaryResponseError extends Error {}
 
@@ -35,6 +39,7 @@ const personRowSchema = z.object({
   role: z.string().nullable()
 });
 const organizationSchema = z.object({
+  countryName: z.string().min(1).nullable(),
   people: z.array(personRowSchema),
   formations: z.array(
     z.object({
@@ -82,4 +87,26 @@ export function searchOrganization(data: Organization, search: string) {
   for (const f of data.formations) if (matches(f.name)) reveal(f.id);
   for (const p of people) reveal(p.formationId);
   return { visible, people };
+}
+
+/** Include direct assignments and every descendant, independent of search/expansion. */
+export function formationPersonnel(data: Organization, formationId: string): PersonRow[] {
+  const children = new Map<string, string[]>();
+  for (const formation of data.formations) {
+    if (formation.parentId === null) continue;
+    const siblings = children.get(formation.parentId) ?? [];
+    siblings.push(formation.id);
+    children.set(formation.parentId, siblings);
+  }
+  const included = new Set<string>();
+  const pending = [formationId];
+  while (pending.length) {
+    const id = pending.pop()!;
+    if (included.has(id)) continue;
+    included.add(id);
+    pending.push(...(children.get(id) ?? []));
+  }
+  return data.people.filter(
+    (person) => person.formationId !== null && included.has(person.formationId)
+  );
 }

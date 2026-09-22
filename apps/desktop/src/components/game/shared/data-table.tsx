@@ -18,6 +18,7 @@ const features = tableFeatures({
 export type GameColumnDef<T extends RowData> = ColumnDef<typeof features, T>;
 
 type DataTableProps<T extends RowData> = {
+  highlightedRowId?: string;
   caption: string;
   rows: T[];
   columns: GameColumnDef<T>[];
@@ -33,6 +34,7 @@ type DataTableProps<T extends RowData> = {
 
 // A small headless-table adapter. Filtering/actions belong to its consumers.
 export function DataTable<T extends RowData>({
+  highlightedRowId,
   caption,
   rows,
   columns,
@@ -66,7 +68,7 @@ export function DataTable<T extends RowData>({
                   <th
                     key={header.id}
                     scope="col"
-                    className="px-3 py-2"
+                    className="px-3 py-2 text-left"
                     aria-sort={
                       canSort
                         ? sorted === 'asc'
@@ -81,6 +83,7 @@ export function DataTable<T extends RowData>({
                       <Button
                         variant="ghost"
                         size="sm"
+                        className="w-full justify-start border-0 px-0 text-left"
                         onClick={
                           remoteSort
                             ? () => remoteSort.onChange(header.column.id, sorted === 'asc')
@@ -103,7 +106,8 @@ export function DataTable<T extends RowData>({
           {table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
-              className={`border-t border-border ${onRowClick ? 'cursor-pointer hover:bg-panel-raised' : ''}`}
+              aria-current={row.id === highlightedRowId ? 'true' : undefined}
+              className={`border-t border-border aria-current:bg-selected ${onRowClick ? 'cursor-pointer hover:bg-panel-raised' : ''}`}
               onClick={(event) => {
                 if (
                   !(event.target instanceof Element) ||
@@ -113,7 +117,7 @@ export function DataTable<T extends RowData>({
               }}
             >
               {row.getAllCells().map((cell) => (
-                <td key={cell.id} className="px-3 py-3 align-top">
+                <td key={cell.id} className="px-3 py-3 text-left align-top">
                   <table.FlexRender cell={cell} />
                 </td>
               ))}
