@@ -31,3 +31,42 @@ test('organization expands to a person and restores browsing state on return', a
   await page.getByRole('link', { name: 'Former personnel', exact: true }).click();
   await expect(page.getByRole('searchbox')).toHaveCount(0);
 });
+
+test('an unassigned soldier can fill a battalion vacancy and remains assigned after loading again', async ({
+  page
+}) => {
+  await installCampaignFixture(page);
+  await page.goto('/');
+  await enterCampaign(page);
+  await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
+  await page.getByRole('searchbox').fill('Morgan 01');
+  await page.getByRole('button', { name: 'Add Alex Morgan 01', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add Alex Morgan 01 to a battalion' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('button', { name: 'Add Alex Morgan 01', exact: true })).toBeFocused();
+  await page.getByRole('button', { name: 'Add Alex Morgan 01', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Submit' })).toBeDisabled();
+  await dialog.getByRole('combobox', { name: 'Battalion' }).selectOption('formation-0');
+  await dialog.getByRole('button', { name: 'Submit' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText('Alex Morgan 01 assigned to Team A in 1st Battalion.')).toBeVisible();
+  await expect(page.getByRole('searchbox')).toHaveValue('Morgan 01');
+  await expect(
+    page
+      .getByRole('table', { name: 'Team A personnel' })
+      .getByRole('link', { name: 'Alex Morgan 01', exact: true })
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add Alex Morgan 01', exact: true })).toHaveCount(
+    0
+  );
+  await page.reload();
+  await page.getByRole('button', { name: 'Load Campaign', exact: true }).click();
+  await page.getByRole('button', { name: 'Load New Campaign', exact: true }).click();
+  await page.getByRole('link', { name: 'Military Organization', exact: true }).click();
+  await page.getByRole('searchbox').fill('Morgan 01');
+  await expect(
+    page
+      .getByRole('table', { name: 'Team A personnel' })
+      .getByRole('link', { name: 'Alex Morgan 01', exact: true })
+  ).toBeVisible();
+});

@@ -246,6 +246,18 @@ and assignment commands use it; certificate-only search intentionally does not i
 availability. Enrollment/partial progress cannot satisfy certification. Define
 additional command-role requirements in the owning rank/assignment configuration.
 
+### Assigning an unassigned person to a battalion
+
+PERS-02-T10 lists battalions containing a compatible vacant team billet for the
+selected current unassigned person. The desktop supplies save/campaign/person and
+selected battalion IDs; serving country is derived from the save's player country.
+Submission reevaluates eligibility and vacancy under the same immediate transaction
+as the existing assignment command, selecting the first eligible billet in stable
+ID order. It records ordinary assignment history and never advances time. Missing,
+foreign, occupied or stale destinations fail without transferring existing assignments.
+The modal closes after a successful commit and refreshes the authoritative organization;
+search and expansion state remain local. No certificate or command-rank override is added.
+
 ### Personnel assignment boundary (PERS-02-T03)
 
 The native assignment service takes a campaign/country/person, target persistent
@@ -382,13 +394,17 @@ Expanded rows and search belong to the page; person navigation preserves those c
 and scroll/focus. Former service is excluded from organization and Awaiting Assignment.
 The latter is a derived group over null assignment references, not a fake formation.
 History links into retained person browsing. Existing Personnel links remain compatible
-but Personnel is removed from core navigation. No assignment mutation or scenario save
-generator is added by this screen; bulk/performance tuning remains its owning work.
-Its development-only military fixture composes the existing personnel fixture with
-catalog-generated operational formations and an assigned recruit squad. Operational
-positions remain empty for the future Add workflow. TRAIN-01-T07 explicitly authors
-Basic Training awards for its healthy unassigned enlisted samples; trainees receive
-none. Recruit assignments use the production command and transaction-scoped certificate
+but Personnel is removed from core navigation. Assignments use the battalion command
+described below; playable scenario generation and bulk/performance tuning remain their
+own work.
+New Campaign and the development-only military fixture use a shared starting-roster builder with
+catalog-generated operational formations and an assigned nine-person recruit squad.
+It creates 100 healthy personnel (80 enlisted privates and 20 second
+lieutenants), each with an authored Basic Training award; trainees receive none.
+Both the fixture and New Campaign fill compatible team vacancies in stable
+person/billet order using the production assignment service and persisted
+certificate evidence. Only automated assignment tests create an unassigned variant. Officers remain in Awaiting
+Assignment while officer command eligibility is deferred. Recruit assignments use the production command and transaction-scoped certificate
 reader, with command-rank eligibility still denied;
 this does not replace the future playable scenario generator.
 
@@ -482,6 +498,22 @@ classification and exact compatibility policy consumed by assignment commands.
 The template contract records these requirements before implementation; current
 schema 8 leader checks do not yet enforce them. Acting succession is now planned separately under PERS-03-T05; it changes duty,
 not permanent rank, and does not weaken regular appointment requirements.
+
+The first appointment implementation keeps one direct leader billet per operational
+formation. Use the GDD's US Army baseline (Sergeant/team, Staff Sergeant/squad,
+Lieutenant/platoon, Captain/company, Lieutenant Colonel/battalion). Store approved
+rank compatibility with billet policy in shared configuration rather than assigning
+a maximum rank to a whole formation. PERS-03-T01 must explicitly settle allowed
+rank ranges/exceptions; ordinal rank comparison alone does not prove eligibility.
+No suitable candidate means a vacant billet, not a fallback qualification override.
+
+Rank mutation and billet appointment are separate commands with their own causal
+history. Promotion must not implicitly transfer personnel, replace leaders or alter
+formation templates. Appointment must not confer a rank. Preserve existing primary
+assignment uniqueness and current leader projection. Staff/deputy/support billets
+and acting succession are separate scope. The current production qualification
+provider continues to reject command appointments until PERS-03 implements this
+policy; documenting the baseline does not enable officer assignments.
 
 The initial operational rifle-squad course requirement is completed Basic Training;
 do not add weapon-role certificate gates ahead of later training design. Use the
@@ -1533,8 +1565,16 @@ initial simulation compatibility label is `simulation-v1` (loading policy
 remains WORLD-01-T03). Creation time affects the filename, not simulation time.
 
 A narrow Tauri adapter transports seeds as decimal strings. Native persistence
-reserves a new file exclusively, applies migrations and inserts root metadata
-in a transaction. Only a committed record is returned. Existing paths are
+reserves a new file exclusively and applies migrations. The metadata-only
+`campaign_save::create` remains available for minimal scenarios/tests. The desktop
+New Campaign command calls `new_campaign::create`, inserting metadata, placeholder
+country records, the fixed starter roster, certificates, formations and initial
+assignments in one transaction through shared repository APIs. Dates derive from
+the supplied campaign time; IDs remain stable within each separate campaign save.
+The shared builder also creates the automatically assigned development fixture. Any setup
+failure rolls back and removes the newly reserved file; loads never invoke setup.
+Only a committed record is returned. This interim roster does not implement GEN-01
+map/government/equipment generation, seeded variation or country selection. Existing paths are
 never opened for replacement; ordinary creation failure cleans up only the
 newly reserved file. A process crash can leave an incomplete file, which must
 not be considered a usable campaign by future loading code. Filenames use
@@ -1659,7 +1699,8 @@ Generation previews must not assign two player controllers or reveal enemy world
 truth during gameplay. Country selection finalizes exactly one player controller
 and one AI controller through application commands before entering Home. Decide
 preview persistence/cancellation and allowed country-summary fields in the owning
-UI ticket. The current creation command remains metadata-only until GEN-01-T05.
+UI ticket. Until GEN-01-T05, creation uses the fixed starting military and
+placeholder countries described above, with no country-selection preview.
 
 Government differences use existing leader tendencies and Directive services;
 initial bilateral relationship and a bounded ceasefire use campaign-scoped

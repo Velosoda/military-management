@@ -1,4 +1,5 @@
 import { DataTable } from '../../components/game/shared/data-table';
+import { Button } from '../../components/ui/button';
 import { personnelColumns } from '../personnel/personnel-columns';
 import {
   searchOrganization,
@@ -11,12 +12,14 @@ export function OrganizationTree({
   data,
   query,
   open,
-  toggle
+  toggle,
+  onAdd
 }: {
   data: Organization;
   query: string;
   open: (id: string) => boolean;
   toggle: (id: string) => void;
+  onAdd: (person: PersonRow) => void;
 }) {
   const result = searchOrganization(data, query);
   const children = new Map<string | null, FormationRow[]>();
@@ -91,7 +94,11 @@ export function OrganizationTree({
         {open('group:awaiting') && (
           <ul className="pl-4">
             <li>
-              <SoldierTable people={waiting} caption="Awaiting Assignment personnel" />
+              <SoldierTable
+                people={waiting}
+                caption="Awaiting Assignment personnel"
+                onAdd={onAdd}
+              />
             </li>
             {!waiting.length && <li>No matching personnel awaiting assignment.</li>}
           </ul>
@@ -100,13 +107,40 @@ export function OrganizationTree({
     </>
   );
 }
-function SoldierTable({ people, caption }: { people: PersonRow[]; caption: string }) {
+function SoldierTable({
+  people,
+  caption,
+  onAdd
+}: {
+  people: PersonRow[];
+  caption: string;
+  onAdd?: (person: PersonRow) => void;
+}) {
   const href = (id: string) => `#/military?person=${encodeURIComponent(id)}`;
+  const columns = personnelColumns<PersonRow>((person) => person, href);
+  if (onAdd)
+    columns.push({
+      id: 'actions',
+      header: 'Assignment',
+      enableSorting: false,
+      cell: ({ row }) => (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-label={`Add ${row.original.name}`}
+          data-add-person={row.original.id}
+          onClick={() => onAdd(row.original)}
+        >
+          Add
+        </Button>
+      )
+    });
   return (
     <DataTable
       caption={caption}
       rows={people}
-      columns={personnelColumns<PersonRow>((person) => person, href)}
+      columns={columns}
       getRowId={(person) => person.id}
       emptyMessage="No matching personnel."
       onRowClick={(person) => {

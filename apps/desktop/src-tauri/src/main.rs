@@ -22,7 +22,9 @@ fn main() {
             campaign_commands::save_current_campaign,
             campaign_commands::commit_campaign_clock_tick,
             personnel_commands::search_personnel,
-            military_commands::read_military
+            military_commands::read_military,
+            military_commands::read_battalion_vacancies,
+            military_commands::assign_to_battalion
         ])
         .setup(|app| {
             use tauri::Manager;

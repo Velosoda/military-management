@@ -1,5 +1,6 @@
 mod history;
 mod policy;
+pub mod vacancies;
 use super::templates::BilletSpecification;
 use crate::{person, Database, PersistenceResult, TransactionContext};
 pub use history::AssignmentHistoryEntry;
