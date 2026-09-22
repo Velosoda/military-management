@@ -1823,14 +1823,40 @@ Extract reusable setup from backend tests where useful, but keep test assertions
 negative fixtures and qualification mocks outside the loadable-save path. Avoid
 another scenario-only implementation of gameplay or direct SQL fixture shortcuts.
 
-PERS-02-T06 will introduce a root command, proposed as
-`corepack pnpm scenario:generate peaceful-small-army --seed 12345` (not implemented
-yet). Resolve the registered definition, construct against the current schema and
+PERS-02-T06 introduces the root command
+`corepack pnpm scenario:generate peaceful-small-army --seed 12345`, with optional
+`--config <json-file>` country configuration. Resolve the registered definition, construct against the current schema and
 rules, validate declared requirements/references, and publish a fresh independent
 campaign save. Print its identity and path; existing saves must never be overwritten
-and failed generation must not leave a loadable partial campaign. Exact native/TS
-orchestration and staging are implementation decisions; do not move SQLite into React
-or import Rust unit-test modules as runtime code.
+and failed generation must not leave a loadable partial campaign. The TypeScript scenario registry uses shared seeded RNG/person factories to build
+a versioned JSON plan. A dedicated native `mm-scenario` CLI validates its supported
+capabilities and country/person counts, then calls the existing new-file transaction
+boundary and repositories. Export UUID/timestamp identify the save only; they do not
+influence generated content. Schema 12 adds optional immutable `scenario_origin`
+metadata with definition ID/version, seed, country configuration and capability
+declarations; existing saves gain no invented origin. SQLite remains native and
+Rust unit-test modules are not imported as runtime code.
+
+PeacefulSmallArmy defaults to two country configurations, each with three infantry
+battalions, 600 enlisted graduates, 40 officers and nine recruits. Configurable
+country identity/controller/funds and population/formation counts are validated
+before export; exactly one controller is the player. Population size does not
+implicitly enlarge formation capacity. Use ordinary persistent certificate and
+assignment APIs; unplaceable people remain unassigned. Include fixed country/region/
+sector geography only; actual operational cells and formation positions remain GRID.
+The scenario definition must declare unsupported governments, diplomacy, combat,
+equipment and other not-yet-populated systems; peaceful means no authored active
+orders/fighting, not an implemented diplomatic treaty.
+
+Follow-up inspection reads expose supported person data, real earned certificates
+and existing personnel_assignment_history. Transfers record history in the same
+transaction as the assignment, independently of the history UI. Checkbox transfer
+commands must revalidate each selected person's authoritative current assignment;
+batch atomicity is an explicit kickoff decision, not a frontend assumption. Country
+inspection is a separate read contract under the initial perfect-knowledge phase;
+player management commands retain their country ownership restrictions. Do not
+weaken current personnel reads merely to expose enemy rosters. No geographic marker
+may be synthesized from a formation with an unset location.
 
 Definitions and builders are the maintained source, not checked-in binary saves.
 Grow them with implemented systems while retaining small focused test fixtures.

@@ -827,6 +827,37 @@ appear in their actual training formations or this group. Serving veterans remai
 their assignments; former personnel (including deaths) are accessible through History.
 The existing personnel-record/search implementation is reused, not duplicated.
 
+### Initial-load inspection and organization (planned follow-ups)
+
+The PeacefulSmallArmy development scenario defaults to two countries, each with
+three infantry battalions, 600 enlisted graduates, 40 officers and a nine-person
+recruit squad. Current templates fit 486 regular enlisted personnel per country;
+remaining enlisted personnel and currently ineligible officers await assignment.
+Counts and country identity/controller/funds belong in scenario configuration.
+The scenario begins without fighting or active orders and runs through ordinary
+campaign systems as they become available; it is not a separate simulation.
+
+Military Organization will support creating an empty top-level infantry battalion
+and its template-defined children. It creates positions, not people. Checkboxes on
+personnel rows select enlisted soldiers for transfer to a destination battalion's
+compatible vacancies. Preserve identities and certificates, and record each actual
+transfer's former/new position, campaign date and reason. Service history should be
+captured immediately even when its presentation is delivered later.
+
+Person detail should expose all currently supported meaningful data: identity,
+birthday/age/citizenship, attributes, service dates/rank/track/status/experience,
+health, current assignment, completed certificates and assignment history. Scenario
+generation populates coherent supported fields; future or absent information is
+shown as unavailable/empty rather than inventing injuries, combat, deployments or
+promotions. A healthy person need not have a wound history.
+
+The first Map improvement is a country overview with formation drill-down for either
+country. This initial inspection phase uses perfect knowledge to verify generated
+state, without enemy-management actions. Actual geographic markers and formation
+locations remain later grid/map work; the inspection view must not imply that
+formations already occupy cells. Formation creation/transfers, person-detail work
+and country browsing are separate tickets from scenario generation.
+
 ### MVP template scope and authoring
 
 Formation staffing summaries show assigned personnel versus defined positions,

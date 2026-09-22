@@ -22,6 +22,7 @@ Common starting points:
 - [Persistence source layout](persistence/source_layout.md)
 - [Database bootstrap and doctor](persistence/database_bootstrap.md)
 - [Testing standards](testing/testing_standards.md)
+- [Generate configurable scenario saves](testing/scenario_saves.md)
 - [Ticket workflow](workflow/ticket_kickoff.md)
 - [Project audit](audits/project_audit.md)
 
