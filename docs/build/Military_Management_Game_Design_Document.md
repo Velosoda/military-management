@@ -970,25 +970,61 @@ does not disband it or delete personnel/history. These are organizational change
 not physical movement orders. The agreed adjacent-level, same-country and same-purpose
 rules remain in force, and strength targets are not hard membership limits.
 
+### Formation reorganization and deployment
+
+Player-directed formation organization is an important management activity, but
+is allowed only for undeployed formations. Personnel transfers and hierarchy
+changes must not reorganize a deployed source or destination, including deployed
+subordinate elements affected by the change. A playable formation is always physically somewhere, whether deployed or
+undeployed. It starts at an explicitly assigned location or its country's Primary
+Base; undeployed never means locationless. Reorganization does not change
+physical locations or teleport personnel. Undeployed does not imply that two
+formations share a location; location compatibility or movement requirements must
+be resolved before location-aware transfers are implemented.
+
+Consolidation and absorption remain deferred. Future high-level player commands
+must respect this same undeployed-only boundary and preserve historical identities.
+The authoritative definition of deployed (including operation assignment, travel
+and partially deployed hierarchies) must be settled with deployment/order work;
+do not infer it solely from being in combat or from a screen selection. This
+restriction concerns player reorganization, not automatic casualty handling or
+acting-leader succession during deployment.
+
 ### Formation names and retained identities (future)
 
-Official formation names follow researched US military conventions for the
-applicable service branch, adapted explicitly to supported game echelons, rather
-than unrestricted player-entered text. Numbers are persistent designations, not
-combat deployment order, current active-unit counts, or necessarily a count of
-previously established units of that specialization. Allocation scope, regimental
-affiliation versus operational parentage, reuse and renaming on transfer require
-later design. The 75th Ranger Regiment is not a sequential-numbering rule or a
-requirement to implement regiments.
+Official formation names are system-controlled and follow branch-appropriate US
+military conventions, explicitly adapted to supported game echelons. The agreed
+initial Army example is **1st Infantry Battalion -> A Company -> 1st Platoon ->
+1st Squad -> Team A**. Top-level numbering is unique within each country's service
+branch; subordinate names are scoped to their parent. Different companies can
+both contain a 1st Platoon; the full organizational path supplies context. These
+are persistent designations, not deployment order or active formation counts.
+The 75th Ranger Regiment is not a sequential-numbering rule or a requirement to
+implement regiments. Regimental affiliation and other service-branch templates remain future design.
 
-Disbanded formations should remain searchable with their identity and history
-intact. Disbandment conditions and their effects on personnel, equipment and
-subordinates are not yet defined. Nicknames are separate from official names;
-the desired direction is meaningful names arising from a formation's actions and
-history. A fixed collection of stock nicknames is not the agreed generation
-mechanism; the mechanism remains deferred.
-Whether players may supply nicknames, and the criteria for earning names, remain
-open design questions. This does not add naming or disbandment mechanics now.
+On an allowed hierarchy transfer, retain the incoming formation's local name if
+it is available in the destination. If A Company joins a battalion already
+containing A Company, allocate the next available company letter to the incoming
+formation. Existing destination formations are not renamed. Preserve the incoming
+formation's stable identity, nickname and history, and record the old/new official
+name and parent. Children retain their own local names; their displayed ancestor
+path changes with their parent. Reorganization remains undeployed-only and never
+changes physical location.
+
+Disbanded formations retain searchable identity, names and history. New formations
+receive new numbers rather than reusing retired designations. Reactivation is a
+separate future possibility. When and why a formation disbands, and the effects on
+personnel, equipment and children, remain deferred and are not required by this
+naming ticket or established as MVP mechanics.
+
+Nicknames are optional and separate from official designations; a formation without a nickname
+is valid. No nickname generator or invented nickname is required now.
+The desired future direction is major, recorded events creating an opportunity
+to earn a name and potentially a distinctive logo or patch. This is an exploratory
+post-MVP feature, not a promised image-generation service or gameplay mechanic.
+A stock nickname pool is not the intended approach. Player nickname permissions,
+event thresholds and generation/approval rules remain undecided for that future
+work. Official identity must remain intact regardless of nickname or insignia.
 
 ## Civilian population and recruitment
 
