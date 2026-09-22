@@ -620,6 +620,23 @@ team orders; squad commands apply through their teams. No sub-cell positions are
 introduced. Other combat-element types require explicit future design.
 
 
+### Reorganization eligibility boundary
+
+Player organization commands must validate authoritative deployment eligibility
+for source, destination and affected descendants; UI disabling alone is not an
+authorization boundary. Reject changes affecting deployed formations and recheck
+eligibility transactionally alongside capacity, qualifications and stale-assignment
+checks. This is a shared application/domain policy for human and AI commands.
+Playable formations retain authoritative physical location independently of
+deployment status, including while undeployed. Creation uses an explicit starting
+cell or the country's Primary Base as already specified by the movement contract.
+Current nullable location scaffolding does not represent intended locationless
+gameplay. Organization mutations preserve physical location; being undeployed is
+not proof of co-location. Deployment state ownership and location compatibility must be
+resolved in their implementation tickets rather than guessed from absent location
+data. Existing assignment APIs do not yet implement a deployment model; this is
+an accepted requirement for integration, not a claim of current enforcement.
+
 ### Future formation naming and history boundary
 
 Stable formation IDs remain independent of human-readable names. Later naming
@@ -627,15 +644,26 @@ work must distinguish generated official designations from optional nicknames an
 record earned-name provenance through history. Use branch-appropriate US military
 naming conventions; designation numbers do not encode deployment order or require
 a sequence of earlier units of the same specialization. Numbering must not be
-computed from the current active formation count; its allocation scope and
-transactional persistence require design before implementation. Any randomized
+computed from the current active formation count; allocation is scoped to the country's service branch for top-level designations
+and to the parent for subordinate labels. Allocation must persist independently
+of active counts, retain retired numbers and occur transactionally. On transfer, keep a non-conflicting local designation; otherwise allocate the
+next available destination designation only for the incoming formation. Commit
+parent change, allocation and dated rename history atomically. Child local names
+and all stable IDs remain unchanged; ancestor paths are derived. Existing display
+names must be preserved during migration rather than parsed as authoritative
+allocation state. See [formation naming specification](../design/formation_naming.md)
+for the initial templates, allocation and migration contract. Any randomized
 name selection must be seeded and reproducible.
 
 Disbandment is intended to retain a queryable historical identity, not delete a
 formation or break references to its past. Lifecycle state, archival queries,
-number reuse/reconstitution, and disposition of personnel, equipment and child
+reconstitution and disposition of personnel, equipment and child
 formations need an explicit design. The current name field and stable ID support
 future migration, but there is no naming generator or disbandment command today.
+Nicknames remain optional and independent of official designations. Future earned
+names or insignia should reference their causal historical events and persist
+the chosen result; do not regenerate identity on reads or require external image
+generation to load a campaign. No asset generator is introduced by this design.
 
 ## Country persistence contract (WORLD-02-T01)
 
