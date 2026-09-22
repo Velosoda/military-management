@@ -50,6 +50,7 @@ export async function installCampaignFixture(page: Page) {
             const assigned = Boolean(localStorage.getItem(`e2e-assignment-${request.fileName}`));
             const names = ['1st Battalion', 'Alpha Company', '1st Platoon', '1st Squad', 'Team A'];
             return {
+              countryName: 'Blue Republic',
               formations: names.map((name, i) => ({
                 id: `formation-${i}`,
                 parentId: i ? `formation-${i - 1}` : null,

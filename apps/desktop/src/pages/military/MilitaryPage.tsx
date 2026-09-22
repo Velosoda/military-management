@@ -10,7 +10,7 @@ import {
   type Organization,
   type PersonRow
 } from './military-service';
-import { OrganizationTree } from './OrganizationTree';
+import { OrganizationBrowser } from './OrganizationBrowser';
 import { AssignPersonDialog } from './AssignPersonDialog';
 import { assignmentService, type AssignmentService } from './assignment-service';
 
@@ -31,8 +31,6 @@ export function MilitaryPage({
   const [adding, setAdding] = useState<PersonRow>();
   const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
-  const [expanded, setExpanded] = useState(new Set<string>());
-  const [searchClosed, setSearchClosed] = useState(new Set<string>());
   const tree = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const lastAddedPerson = useRef<string>();
@@ -79,16 +77,6 @@ export function MilitaryPage({
     link?.focus({ preventScroll: true });
     if (main) main.scrollTop = origin.current.scroll;
   }, [personId]);
-  function toggle(id: string) {
-    const update = (previous: Set<string>) => {
-      const next = new Set(previous);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    };
-    if (query.trim()) setSearchClosed(update);
-    else setExpanded(update);
-  }
   return (
     <>
       <div
@@ -118,7 +106,6 @@ export function MilitaryPage({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
-              setSearchClosed(new Set());
             }}
           />
         </label>
@@ -135,11 +122,10 @@ export function MilitaryPage({
         {message && <p role="status">{message}</p>}
         {!data && !error && <p role="status">Loading military organization…</p>}
         {data && (
-          <OrganizationTree
+          <OrganizationBrowser
+            key={saved.campaign.id}
             data={data}
             query={query}
-            open={(id) => (query.trim() ? !searchClosed.has(id) : expanded.has(id))}
-            toggle={toggle}
             onAdd={setAdding}
           />
         )}
@@ -157,7 +143,6 @@ export function MilitaryPage({
               `${adding.name} assigned to ${receipt.teamName} in ${receipt.battalionName}.`
             );
             setAdding(undefined);
-            setData(undefined);
             setAttempt((n) => n + 1);
           }}
         />

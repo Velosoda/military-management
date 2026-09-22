@@ -810,7 +810,7 @@ remain future extensions. Teams are not independently player-commandable.
 
 Military Organization is the primary entry point for browsing the serving military,
 replacing the separate Personnel sidebar destination. Expand/collapse formation rows
-to reveal their directly assigned personnel and subordinate formations. Every row
+to reveal their all personnel assigned to the selected formation or any descendant and subordinate formations. Every row
 shows name, own leader, combined staffing and vacancies; there is no separate summary
 panel. Search responds to each character and exposes matches with their ancestor
 paths. A person link opens the existing record; returning preserves search, expansion,
@@ -826,6 +826,8 @@ not a stored formation: no leader, slots, deletion or operational orders. Recrui
 appear in their actual training formations or this group. Serving veterans remain in
 their assignments; former personnel (including deaths) are accessible through History.
 The existing personnel-record/search implementation is reused, not duplicated.
+
+Military navigation uses a single full-width drill-down view. The overview presents top-level formation cards with real type, leader, staffing and vacancy context, under a country-named military heading. Formation cards occupy a bounded scrollable area; Awaiting Assignment is the last card at every level. Formation types use readable display labels separate from stored identifiers. Selecting a card shows that formation, immediate child cards and everyone assigned directly or through descendants. Breadcrumbs return to ancestors or the overview; there is no formation sidebar. Search offers direct formation and person destinations. Person inspection preserves selection, search and scroll on return. Formation history and earned identity belong in this context when supported by real records; do not invent historical achievements. Cards and breadcrumbs have clear hover/focus states and sections are visually separated.
 
 ### Initial-load inspection and organization (planned follow-ups)
 
