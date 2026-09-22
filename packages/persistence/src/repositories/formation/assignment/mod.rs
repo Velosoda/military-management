@@ -1,5 +1,6 @@
 mod history;
 mod policy;
+pub(crate) use policy::EligibilityRejection;
 pub mod vacancies;
 use super::templates::BilletSpecification;
 use crate::{person, Database, PersistenceResult, TransactionContext};

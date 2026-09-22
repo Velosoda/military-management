@@ -4,7 +4,8 @@ use crate::{Database, PersistenceResult, TransactionContext};
 use rusqlite::{params, OptionalExtension};
 pub use search::{PersonFilter, PersonPage, PersonSearch};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MilitaryServiceRecord {
     pub country_id: String,
     pub rank_id: String,
@@ -13,7 +14,8 @@ pub struct MilitaryServiceRecord {
     pub joined_at: i64,
     pub separation_reason: Option<String>,
 }
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct PersonRecord {
     pub id: String,
     pub campaign_id: String,

@@ -64,6 +64,11 @@ const MIGRATIONS: &[Migration] = &[
         name: "training_certificate",
         sql: include_str!("../../migrations/0011_training_certificate.sql"),
     },
+    Migration {
+        version: 12,
+        name: "scenario_origin",
+        sql: include_str!("../../migrations/0012_scenario_origin.sql"),
+    },
 ];
 
 pub(crate) fn latest_version() -> u32 {
@@ -185,6 +190,33 @@ pub(crate) fn reset(connection: &mut Connection) -> PersistenceResult<u32> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn scenario_origin_migration_preserves_existing_campaign_without_inventing_origin() {
+        let directory = tempfile::tempdir().unwrap();
+        let db = crate::Database::open(&directory.path().join("schema11.db")).unwrap();
+        super::apply(&mut db.connection.lock().unwrap(), &super::MIGRATIONS[..11]).unwrap();
+        db.transaction(|tx| {
+            tx.insert_campaign(&crate::campaign::CampaignRecord {
+                id: "existing".into(),
+                name: "Existing campaign".into(),
+                seed: 42,
+                game_time_minutes: 18408960,
+                schema_version: 11,
+                simulation_version: "simulation-v1".into(),
+                status: "active".into(),
+            })
+        })
+        .unwrap();
+        db.migrate().unwrap();
+        db.migrate().unwrap();
+        assert_eq!(db.campaign().unwrap().unwrap().name, "Existing campaign");
+        assert_eq!(
+            db.campaign().unwrap().unwrap().schema_version,
+            super::latest_version()
+        );
+        assert!(db.scenario_origin("existing").unwrap().is_none());
+    }
+
     #[test]
     fn certificate_migration_preserves_people_without_inventing_completed_training() {
         let directory = tempfile::tempdir().unwrap();

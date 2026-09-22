@@ -2,7 +2,7 @@ use super::super::{templates::BilletSpecification, FormationRecord};
 use crate::{person::PersonRecord, PersistenceResult};
 
 #[derive(Debug)]
-pub(super) struct EligibilityRejection(pub String);
+pub(crate) struct EligibilityRejection(pub String);
 impl std::fmt::Display for EligibilityRejection {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(&self.0)

@@ -4,3 +4,4 @@ pub mod campaign_save;
 pub mod military;
 pub mod new_campaign;
 pub mod personnel;
+pub mod scenario;
