@@ -622,6 +622,20 @@ introduced. Other combat-element types require explicit future design.
 
 ### Reorganization eligibility boundary
 
+T11 interim exception: the current starter military, before authoritative
+location/deployment exists, is treated as undeployed and co-located for formation
+creation and enlisted transfers. This is an explicit temporary workflow, not a
+general inference that unknown location means eligibility. Located formations
+are excluded until real location/deployment checks replace this policy. No map
+or movement implementation is required for this ticket. Preview who fits and why
+others remain; confirmation revalidates assignments and vacancies. Transfer all
+eligible selections in stable ID order, leave rejected people in place and report
+the result. Unexpected errors roll back all writes. Every successful transfer
+records old/new assignment, campaign time and reason. Creating a battalion makes
+only its empty template hierarchy, never personnel or equipment. Official naming
+allocation remains T13; this ticket uses provisional system-generated labels.
+
+
 Player organization commands must validate authoritative deployment eligibility
 for source, destination and affected descendants; UI disabling alone is not an
 authorization boundary. Reject changes affecting deployed formations and recheck

@@ -6,7 +6,7 @@ use crate::{
 use rusqlite::{Connection, OpenFlags};
 use std::{path::Path, sync::Mutex, time::Duration};
 
-fn selected_country(
+pub(super) fn selected_country(
     connection: &Connection,
     campaign: &str,
     simulation: &str,

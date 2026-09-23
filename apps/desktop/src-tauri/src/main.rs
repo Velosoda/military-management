@@ -4,6 +4,7 @@ mod campaign_commands;
 #[cfg(debug_assertions)]
 mod development_database;
 mod military_commands;
+mod organization_commands;
 mod personnel_commands;
 
 #[tauri::command]
@@ -23,6 +24,9 @@ fn main() {
             campaign_commands::commit_campaign_clock_tick,
             personnel_commands::search_personnel,
             military_commands::read_military,
+            organization_commands::create_battalion,
+            organization_commands::preview_personnel_transfer,
+            organization_commands::transfer_personnel,
             military_commands::read_battalion_vacancies,
             military_commands::assign_to_battalion
         ])

@@ -8,9 +8,9 @@ use serde::Deserialize;
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct MilitaryRequest {
-    file_name: String,
-    campaign_id: String,
-    simulation_version: String,
+    pub file_name: String,
+    pub campaign_id: String,
+    pub simulation_version: String,
 }
 
 #[derive(Deserialize)]

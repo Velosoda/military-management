@@ -12,7 +12,8 @@ export type FormationRow = {
   slots: number | null;
   vacancies: number | null;
 };
-export type PersonRow = PersonnelRowSummary & {
+export type PersonRow = Omit<PersonnelRowSummary, 'status'> & {
+  healthStatus: 'healthy' | 'wounded' | 'recovering' | 'unknown';
   id: string;
   name: string;
   rank: string;
@@ -33,7 +34,7 @@ const personRowSchema = z.object({
   rank: z.string(),
   career: z.enum(['enlisted', 'officer']),
   age: z.number().int().nonnegative(),
-  status: z.enum(['available', 'wounded', 'recovering', 'unknown']),
+  healthStatus: z.enum(['healthy', 'wounded', 'recovering', 'unknown']),
   leadership: z.number().int().min(0).max(100),
   formationId: z.string().nullable(),
   role: z.string().nullable()
