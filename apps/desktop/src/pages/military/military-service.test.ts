@@ -22,7 +22,7 @@ it('validates table data and rejects responses from an older backend instead of 
     rank: 'private',
     career: 'enlisted',
     age: 24,
-    status: 'available',
+    healthStatus: 'healthy',
     leadership: 0,
     formationId: null,
     role: null
@@ -33,7 +33,7 @@ it('validates table data and rejects responses from an older backend instead of 
     people: [person]
   });
   expect((await readMilitary(saved)).people).toEqual([person]);
-  for (const field of ['career', 'age', 'status', 'leadership'] as const) {
+  for (const field of ['career', 'age', 'healthStatus', 'leadership'] as const) {
     vi.mocked(invoke).mockResolvedValue({
       countryName: 'Blue Republic',
       formations: [],

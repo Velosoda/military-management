@@ -85,11 +85,7 @@ export function MilitaryPage({
         onClickCapture={(event) => {
           const clicked = event.target as HTMLElement;
           if (clicked.closest('button')) return;
-          const target =
-            clicked.closest<HTMLAnchorElement>('a[href^="#/military?person="]') ??
-            clicked
-              .closest('tr')
-              ?.querySelector<HTMLAnchorElement>('a[href^="#/military?person="]');
+          const target = clicked.closest<HTMLAnchorElement>('a[href^="#/military?person="]');
           if (target)
             origin.current = {
               href: target.getAttribute('href') ?? '',
@@ -124,6 +120,8 @@ export function MilitaryPage({
         {data && (
           <OrganizationBrowser
             key={saved.campaign.id}
+            saved={saved}
+            onRefresh={() => setAttempt((n) => n + 1)}
             data={data}
             query={query}
             onAdd={setAdding}

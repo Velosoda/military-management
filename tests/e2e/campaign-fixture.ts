@@ -68,7 +68,7 @@ export async function installCampaignFixture(page: Page) {
                   rank: 'private',
                   career: 'enlisted',
                   age: 21,
-                  status: 'available',
+                  healthStatus: 'healthy',
                   leadership: 30,
                   formationId: 'formation-4',
                   role: 'rifleman'
@@ -79,7 +79,7 @@ export async function installCampaignFixture(page: Page) {
                   rank: 'private',
                   career: 'enlisted',
                   age: 18,
-                  status: 'available',
+                  healthStatus: 'healthy',
                   leadership: 4,
                   formationId: assigned ? 'formation-4' : null,
                   role: assigned ? 'rifleman' : null

@@ -19,6 +19,7 @@ export type GameColumnDef<T extends RowData> = ColumnDef<typeof features, T>;
 
 type DataTableProps<T extends RowData> = {
   highlightedRowId?: string;
+  selectedRowIds?: ReadonlySet<string>;
   caption: string;
   rows: T[];
   columns: GameColumnDef<T>[];
@@ -35,6 +36,7 @@ type DataTableProps<T extends RowData> = {
 // A small headless-table adapter. Filtering/actions belong to its consumers.
 export function DataTable<T extends RowData>({
   highlightedRowId,
+  selectedRowIds,
   caption,
   rows,
   columns,
@@ -106,8 +108,9 @@ export function DataTable<T extends RowData>({
           {table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
+              data-selected={selectedRowIds?.has(row.id) || undefined}
               aria-current={row.id === highlightedRowId ? 'true' : undefined}
-              className={`border-t border-border aria-current:bg-selected ${onRowClick ? 'cursor-pointer hover:bg-panel-raised' : ''}`}
+              className={`border-t border-border aria-current:bg-selected data-[selected=true]:bg-selected ${onRowClick ? 'cursor-pointer hover:bg-panel-raised' : ''}`}
               onClick={(event) => {
                 if (
                   !(event.target instanceof Element) ||

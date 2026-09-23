@@ -1,4 +1,11 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import type { SavedCampaign } from '../../../../../packages/application/src/create-campaign';
+import {
+  organizationService,
+  type OrganizationService,
+  type TransferOutcome
+} from './organization-service';
+import { TransferDialog } from './TransferDialog';
 import { ChevronRight, Shield } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { formationKindLabel } from './formation-labels';
@@ -14,18 +21,64 @@ import {
 export function OrganizationBrowser({
   data,
   query,
-  onAdd
+  onAdd,
+  saved,
+  onRefresh,
+  commands = organizationService
 }: {
   data: Organization;
+  saved: SavedCampaign;
+  onRefresh: () => void;
+  commands?: OrganizationService;
   query: string;
   onAdd: (person: PersonRow) => void;
 }) {
+  const [peopleSelected, setPeopleSelected] = useState(new Set<string>());
+  const [transferring, setTransferring] = useState(false);
+  const addPeople = useCallback(
+    (person: PersonRow) => {
+      if (peopleSelected.size > 0) {
+        setTransferring(true);
+        return;
+      }
+      onAdd(person);
+    },
+    [peopleSelected, onAdd]
+  );
+  const [creating, setCreating] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [remaining, setRemaining] = useState<TransferOutcome[]>([]);
+  const [mutationError, setMutationError] = useState('');
+  async function createBattalion() {
+    setCreating(true);
+    setMutationError('');
+    try {
+      const created = await commands.create(saved);
+      setNotice(`${created.name} created with empty positions.`);
+      onRefresh();
+    } catch {
+      setMutationError(
+        'Could not confirm creation. Check the refreshed organization before retrying.'
+      );
+      onRefresh();
+    } finally {
+      setCreating(false);
+    }
+  }
+  const togglePerson = useCallback((id: string) => {
+    setPeopleSelected((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
   const [selected, setSelected] = useState<string | null>(null);
   const [awaiting, setAwaiting] = useState(false);
   const [highlighted, setHighlighted] = useState<string>();
   const formations = new Map(data.formations.map((f) => [f.id, f]));
   const current = selected ? formations.get(selected) : undefined;
-  const waiting = data.people.filter((p) => p.formationId === null);
+  const waiting = useMemo(() => data.people.filter((p) => p.formationId === null), [data.people]);
   const children = data.formations.filter((f) => f.parentId === (current?.id ?? null));
   const ancestors: FormationRow[] = [];
   let parent = current;
@@ -44,7 +97,11 @@ export function OrganizationBrowser({
   }
   const militaryName = data.countryName ? `${data.countryName}'s Military` : 'Military';
   const title = current?.name ?? (awaiting ? 'Awaiting Assignment' : militaryName);
-  const people = current ? formationPersonnel(data, current.id) : data.people;
+  const currentId = current?.id;
+  const people = useMemo(
+    () => (currentId ? formationPersonnel(data, currentId) : data.people),
+    [data, currentId]
+  );
   const roster = awaiting ? waiting : people;
   const matches = searchOrganization(data, query);
   const matchingFormations = data.formations.filter((f) =>
@@ -52,6 +109,57 @@ export function OrganizationBrowser({
   );
   return (
     <section aria-label="Formation details" className="min-w-0 space-y-5">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button disabled={creating} onClick={() => void createBattalion()}>
+          {creating ? 'Creating...' : 'Create Battalion'}
+        </Button>
+        <Button
+          variant="outline"
+          disabled={!peopleSelected.size}
+          onClick={() => setTransferring(true)}
+        >
+          Transfer selected ({peopleSelected.size})
+        </Button>
+        {peopleSelected.size > 0 && (
+          <Button variant="ghost" onClick={() => setPeopleSelected(new Set())}>
+            Clear selection
+          </Button>
+        )}
+      </div>
+      {notice && <p role="status">{notice}</p>}
+      {remaining.length > 0 && (
+        <details className="rounded border border-border p-3">
+          <summary className="cursor-pointer">Why personnel remained</summary>
+          <ul className="mt-2 max-h-60 overflow-y-auto">
+            {remaining.map((row) => (
+              <li key={row.personId}>
+                {row.name}: {row.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {mutationError && <p role="alert">{mutationError}</p>}
+      {transferring && (
+        <TransferDialog
+          saved={saved}
+          people={[...peopleSelected]}
+          battalions={data.formations.filter((f) => f.kind === 'battalion')}
+          service={commands}
+          onClose={() => setTransferring(false)}
+          onTransferred={(rows) => {
+            setTransferring(false);
+            const moved = rows.filter((r) => r.destinationBilletId !== null);
+            setNotice(`${moved.length} transferred; ${rows.length - moved.length} remained.`);
+            setRemaining(rows.filter((r) => r.reason !== null));
+            setPeopleSelected(
+              new Set(rows.filter((r) => r.destinationBilletId === null).map((r) => r.personId))
+            );
+            onRefresh();
+          }}
+        />
+      )}
+
       <nav aria-label="Formation breadcrumb" className="flex flex-wrap items-center gap-2">
         <Button variant="outline" onClick={() => select(null)}>
           {militaryName}
@@ -160,8 +268,8 @@ export function OrganizationBrowser({
       <section aria-label="Personnel roster" className="min-w-0 border-t border-border pt-5">
         <h3 className="font-semibold">Personnel ({roster.length})</h3>
         <p className="mb-3 text-sm text-muted">
-          Everyone in this view, including subordinate formations. Select a name or row to inspect
-          their record.
+          Everyone in this view, including subordinate formations. Click an enlisted row to select
+          it; use its Info button to open the personnel record.
         </p>
         {highlighted && (
           <p role="status" className="mb-3">
@@ -169,10 +277,12 @@ export function OrganizationBrowser({
           </p>
         )}
         <SoldierTable
+          selected={peopleSelected}
+          onToggle={togglePerson}
           people={roster}
           caption={`${title} personnel`}
           highlighted={highlighted}
-          onAdd={awaiting ? onAdd : undefined}
+          onAdd={addPeople}
         />
       </section>
     </section>

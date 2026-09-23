@@ -1,5 +1,6 @@
 use crate::{campaign_files, country, formation::summary, PersistenceResult};
 pub mod assignment;
+pub mod organization;
 use rusqlite::{params, Connection, OpenFlags};
 use serde::Serialize;
 use std::{path::Path, time::Duration};
@@ -31,7 +32,7 @@ pub struct PersonRow {
     pub rank: String,
     pub career: String,
     pub age: i64,
-    pub status: String,
+    pub health_status: String,
     pub leadership: i64,
     pub formation_id: Option<String>,
     pub role: Option<String>,
@@ -75,7 +76,7 @@ pub fn read(
         .collect();
     let mut query=snapshot.prepare("SELECT p.id,p.name,s.rank_id,b.formation_id,json_extract(b.specification,'$.role'),
       s.career_track, p.birth_day,
-      CASE p.health_status WHEN 'healthy' THEN 'available' ELSE p.health_status END, p.leadership
+      p.health_status, p.leadership
       FROM person p JOIN military_service s ON s.person_id=p.id AND s.campaign_id=p.campaign_id
       LEFT JOIN personnel_assignment a ON a.person_id=p.id AND a.campaign_id=p.campaign_id
       LEFT JOIN formation_billet b ON b.id=a.billet_id AND b.campaign_id=a.campaign_id
@@ -94,7 +95,7 @@ pub fn read(
                     r.get(6)?,
                     campaign.game_time_minutes.div_euclid(1440),
                 ),
-                status: r.get(7)?,
+                health_status: r.get(7)?,
                 leadership: r.get(8)?,
             })
         })?
@@ -155,7 +156,7 @@ mod tests {
             .find(|person| person.id == "person-000")
             .unwrap();
         assert_eq!(first.age, 24);
-        assert_eq!(first.status, "available");
+        assert_eq!(first.health_status, "healthy");
         for row in result.people {
             let person = db.person(&campaign.id, &row.id).unwrap().unwrap();
             assert_ne!(person.health_status, "dead");

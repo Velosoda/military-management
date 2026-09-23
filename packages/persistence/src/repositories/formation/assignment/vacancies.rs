@@ -34,6 +34,24 @@ pub(crate) fn read(
     country: &str,
     person_id: &str,
 ) -> PersistenceResult<Vec<BattalionVacancy>> {
+    read_for_transfer(
+        connection,
+        campaign,
+        country,
+        person_id,
+        false,
+        &BTreeSet::new(),
+    )
+}
+
+pub(crate) fn read_for_transfer(
+    connection: &Connection,
+    campaign: &str,
+    country: &str,
+    person_id: &str,
+    allow_assigned: bool,
+    reserved: &BTreeSet<String>,
+) -> PersistenceResult<Vec<BattalionVacancy>> {
     let person = connection
         .query_row(
             &format!(
@@ -53,7 +71,7 @@ pub(crate) fn read(
     {
         return Err("Person does not serve the selected country".into());
     }
-    if current(connection, campaign, person_id)?.is_some() {
+    if !allow_assigned && current(connection, campaign, person_id)?.is_some() {
         return Err("Person is already assigned; refresh Military Organization".into());
     }
     let formations: BTreeMap<_, _> = read_country(connection, campaign, country)?
@@ -72,6 +90,9 @@ pub(crate) fn read(
     let mut choices: BTreeMap<String, BattalionVacancy> = BTreeMap::new();
     for billet in billets {
         let (id, team_id, definition) = billet?;
+        if reserved.contains(&id) {
+            continue;
+        }
         let team = formations.get(&team_id).ok_or("Team hierarchy changed")?;
         let specification: BilletSpecification = serde_json::from_str(&definition)?;
         match validate_assignment_eligibility(&person, team, &specification, &evidence) {

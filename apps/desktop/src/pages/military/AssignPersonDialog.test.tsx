@@ -20,7 +20,7 @@ const person = {
   rank: 'private',
   career: 'enlisted',
   age: 24,
-  status: 'available',
+  healthStatus: 'healthy' as const,
   leadership: 10,
   formationId: null,
   role: null

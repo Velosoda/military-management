@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { renderWithUser } from '../../test/render';
 import { createCampaign } from '../../../../../packages/domain/src';
 import { MilitaryPage } from './MilitaryPage';
+import { OrganizationBrowser } from './OrganizationBrowser';
 import { searchOrganization, type Organization } from './military-service';
 
 const saved = {
@@ -47,7 +48,7 @@ const data: Organization = {
       rank: 'sergeant',
       career: 'enlisted',
       age: 28,
-      status: 'available',
+      healthStatus: 'healthy',
       leadership: 65,
       formationId: 'child',
       role: 'squad_leader'
@@ -58,7 +59,7 @@ const data: Organization = {
       rank: 'recruit',
       career: 'enlisted',
       age: 18,
-      status: 'available',
+      healthStatus: 'healthy',
       leadership: 4,
       formationId: null,
       role: null
@@ -74,8 +75,10 @@ it('searches each character without refetching and locates the person in their f
   expect(screen.queryByRole('button', { name: /First Squad/ })).not.toBeInTheDocument();
   await user.type(screen.getByRole('searchbox'), 'Alex');
   await user.click(screen.getByRole('button', { name: 'Locate Alex Morgan' }));
-  expect(screen.getByRole('link', { name: 'Alex Morgan' })).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Sam Waiting' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'View details for Alex Morgan' })).toBeVisible();
+  expect(
+    screen.queryByRole('link', { name: 'View details for Sam Waiting' })
+  ).not.toBeInTheDocument();
   expect(
     within(screen.getByRole('table', { name: 'First Squad personnel' })).getByRole('columnheader', {
       name: /Leadership/
@@ -83,11 +86,11 @@ it('searches each character without refetching and locates the person in their f
   ).toBeVisible();
   expect(screen.getByRole('row', { name: /Alex Morgan/ })).toHaveAttribute('aria-current', 'true');
   expect(service).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('link', { name: 'Alex Morgan' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'View details for Alex Morgan' })).toBeVisible();
   await user.clear(screen.getByRole('searchbox'));
   await user.click(screen.getByRole('button', { name: "Blue Republic's Military" }));
   await user.click(screen.getByRole('button', { name: /Awaiting Assignment/ }));
-  expect(screen.getByRole('link', { name: 'Sam Waiting' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'View details for Sam Waiting' })).toBeVisible();
 });
 
 it('keeps the awaiting group for an empty military and can recover from errors', async () => {
@@ -149,11 +152,11 @@ it('supports keyboard drill-down and breadcrumb return', async () => {
   expect(within(details).getByRole('heading', { name: 'Alpha Company' })).toBeVisible();
   expect(screen.getByText('Company', { exact: true })).toBeVisible();
   await user.click(within(details).getByRole('button', { name: 'Open First Squad' }));
-  expect(within(details).getByRole('link', { name: 'Alex Morgan' })).toBeVisible();
+  expect(within(details).getByRole('link', { name: 'View details for Alex Morgan' })).toBeVisible();
   expect(screen.getByRole('button', { name: /Awaiting Assignment/ })).toBeVisible();
   const breadcrumb = screen.getByRole('navigation', { name: 'Formation breadcrumb' });
   await user.click(within(breadcrumb).getByRole('button', { name: 'Alpha Company' }));
-  expect(within(details).getByRole('link', { name: 'Alex Morgan' })).toBeVisible();
+  expect(within(details).getByRole('link', { name: 'View details for Alex Morgan' })).toBeVisible();
   await user.click(screen.getByRole('button', { name: "Blue Republic's Military" }));
   await user.click(screen.getByRole('button', { name: /Awaiting Assignment/ }));
   expect(within(details).getByRole('button', { name: 'Add Sam Waiting' })).toBeVisible();
@@ -181,13 +184,90 @@ it('narrows the complete formation roster when drilling down and excludes other 
   await user.click(within(navigator).getByRole('button', { name: 'Open Alpha Company' }));
   const details = screen.getByRole('region', { name: 'Formation details' });
   expect(within(details).getAllByRole('link')).toHaveLength(3);
-  expect(within(details).getByRole('link', { name: 'Company Leader' })).toBeVisible();
-  expect(within(details).getByRole('link', { name: 'Team Soldier' })).toBeVisible();
-  expect(within(details).queryByRole('link', { name: 'Outside Soldier' })).not.toBeInTheDocument();
-  expect(within(details).queryByRole('link', { name: 'Sam Waiting' })).not.toBeInTheDocument();
+  expect(
+    within(details).getByRole('link', { name: 'View details for Company Leader' })
+  ).toBeVisible();
+  expect(
+    within(details).getByRole('link', { name: 'View details for Team Soldier' })
+  ).toBeVisible();
+  expect(
+    within(details).queryByRole('link', { name: 'View details for Outside Soldier' })
+  ).not.toBeInTheDocument();
+  expect(
+    within(details).queryByRole('link', { name: 'View details for Sam Waiting' })
+  ).not.toBeInTheDocument();
   await user.click(within(details).getByRole('button', { name: 'Open First Squad' }));
   expect(within(details).getAllByRole('link')).toHaveLength(2);
   await user.click(within(details).getByRole('button', { name: 'Open Team A' }));
   expect(within(details).getAllByRole('link')).toHaveLength(1);
-  expect(within(details).getByRole('link', { name: 'Team Soldier' })).toBeVisible();
+  expect(
+    within(details).getByRole('link', { name: 'View details for Team Soldier' })
+  ).toBeVisible();
+});
+
+it('toggles an enlisted row without navigation and keeps Info separate from selection', async () => {
+  const { user } = renderWithUser(
+    <MilitaryPage saved={saved} hash="#/military" service={async () => data} />
+  );
+  const row = await screen.findByRole('row', { name: /Alex Morgan/ });
+  expect(screen.getByRole('columnheader', { name: /Health/ })).toBeVisible();
+  expect(within(row).getByRole('cell', { name: 'Healthy' })).toBeVisible();
+  const checkbox = () => screen.getByRole('checkbox', { name: 'Select Alex Morgan' });
+  await user.click(within(row).getByRole('cell', { name: 'Alex Morgan' }));
+  expect(checkbox()).toBeChecked();
+  await user.click(within(row).getByRole('cell', { name: 'sergeant' }));
+  expect(checkbox()).not.toBeChecked();
+  await user.click(checkbox());
+  expect(checkbox()).toBeChecked();
+  expect(checkbox()).toHaveFocus();
+  await user.keyboard(' ');
+  expect(checkbox()).not.toBeChecked();
+  expect(checkbox()).toHaveFocus();
+  expect(within(row).getByRole('link', { name: 'View details for Alex Morgan' })).toHaveAttribute(
+    'href',
+    '#/military?person=alex'
+  );
+});
+
+it('uses every selected person when clicking a row assignment action', async () => {
+  const preview = vi.fn().mockResolvedValue([]);
+  const onAdd = vi.fn();
+  const { user } = renderWithUser(
+    <OrganizationBrowser
+      data={{ ...data, formations: [{ ...data.formations[0], kind: 'battalion' }] }}
+      saved={saved}
+      query=""
+      onRefresh={vi.fn()}
+      onAdd={onAdd}
+      commands={{ create: vi.fn(), preview, transfer: vi.fn() }}
+    />
+  );
+  await user.click(screen.getByRole('checkbox', { name: 'Select Alex Morgan' }));
+  await user.click(screen.getByRole('checkbox', { name: 'Select Sam Waiting' }));
+  const add = screen.getByRole('button', { name: 'Add Sam Waiting' });
+  expect(add).toHaveAttribute('title', 'Assign 2 selected personnel to a battalion');
+  await user.click(add);
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Destination battalion' }), 'root');
+  await user.click(screen.getByRole('button', { name: 'Preview transfers' }));
+  await waitFor(() => expect(preview).toHaveBeenCalledWith(saved, 'root', ['alex', 'sam']));
+  expect(onAdd).not.toHaveBeenCalled();
+});
+
+it('keeps unavailable assignment actions visible and explains how to transfer', async () => {
+  const onAdd = vi.fn();
+  const { user } = renderWithUser(
+    <OrganizationBrowser data={data} saved={saved} query="" onRefresh={vi.fn()} onAdd={onAdd} />
+  );
+  const add = screen.getByRole('button', { name: 'Add Alex Morgan' });
+  expect(add).toHaveAttribute('aria-disabled', 'true');
+  expect(add).toHaveAttribute(
+    'title',
+    'Already assigned. Select this soldier to transfer them to another battalion.'
+  );
+  await user.click(add);
+  expect(onAdd).not.toHaveBeenCalled();
+  expect(screen.getByRole('checkbox', { name: 'Select Alex Morgan' })).not.toBeChecked();
+  await user.click(screen.getByRole('checkbox', { name: 'Select Alex Morgan' }));
+  expect(add).toHaveAttribute('aria-disabled', 'false');
+  expect(add).toHaveAttribute('title', 'Assign 1 selected personnel to a battalion');
 });

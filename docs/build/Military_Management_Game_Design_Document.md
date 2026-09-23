@@ -829,7 +829,7 @@ The existing personnel-record/search implementation is reused, not duplicated.
 
 Military navigation uses a single full-width drill-down view. The overview presents top-level formation cards with real type, leader, staffing and vacancy context, under a country-named military heading. Formation cards occupy a bounded scrollable area; Awaiting Assignment is the last card at every level. Formation types use readable display labels separate from stored identifiers. Selecting a card shows that formation, immediate child cards and everyone assigned directly or through descendants. Breadcrumbs return to ancestors or the overview; there is no formation sidebar. Search offers direct formation and person destinations. Person inspection preserves selection, search and scroll on return. Formation history and earned identity belong in this context when supported by real records; do not invent historical achievements. Cards and breadcrumbs have clear hover/focus states and sections are visually separated.
 
-### Initial-load inspection and organization (planned follow-ups)
+### Initial-load inspection and organization
 
 The PeacefulSmallArmy development scenario defaults to two countries, each with
 three infantry battalions, 600 enlisted graduates, 40 officers and a nine-person
@@ -839,9 +839,8 @@ Counts and country identity/controller/funds belong in scenario configuration.
 The scenario begins without fighting or active orders and runs through ordinary
 campaign systems as they become available; it is not a separate simulation.
 
-Military Organization will support creating an empty top-level infantry battalion
-and its template-defined children. It creates positions, not people. Checkboxes on
-personnel rows select enlisted soldiers for transfer to a destination battalion's
+Military Organization supports creating an empty top-level infantry battalion
+and its template-defined children. It creates positions, not people. Clicks on enlisted personnel rows toggle selection; larger checkboxes remain directly usable. A trailing Info icon opens the person record without changing selection. Selected rows are highlighted and selections survive person inspection. Personnel rows select enlisted soldiers for transfer to a destination battalion's
 compatible vacancies. Preserve identities and certificates, and record each actual
 transfer's former/new position, campaign date and reason. Service history should be
 captured immediately even when its presentation is delivered later.
@@ -971,6 +970,20 @@ not physical movement orders. The agreed adjacent-level, same-country and same-p
 rules remain in force, and strength targets are not hard membership limits.
 
 ### Formation reorganization and deployment
+
+T11 interim exception: the current starter military, before authoritative
+location/deployment exists, is treated as undeployed and co-located for formation
+creation and enlisted transfers. This is an explicit temporary workflow, not a
+general inference that unknown location means eligibility. Located formations
+are excluded until real location/deployment checks replace this policy. No map
+or movement implementation is required for this ticket. Preview who fits and why
+others remain; confirmation revalidates assignments and vacancies. Transfer all
+eligible selections in stable ID order, leave rejected people in place and report
+the result. Unexpected errors roll back all writes. Every successful transfer
+records old/new assignment, campaign time and reason. Creating a battalion makes
+only its empty template hierarchy, never personnel or equipment. Official naming
+allocation remains T13; this ticket uses provisional system-generated labels.
+
 
 Player-directed formation organization is an important management activity, but
 is allowed only for undeployed formations. Personnel transfers and hierarchy
